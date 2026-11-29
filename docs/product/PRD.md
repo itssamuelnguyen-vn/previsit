@@ -104,8 +104,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 **US-09** As a patient, I want to describe my symptoms before the visit, so that the doctor understands my problem.
 
-- I should submit the form at least 1 hour before the visit. If I submit later, the form is still accepted but marked as late. (BR-042)
-- I cannot submit or edit the form after the visit starts. (BR-043)
+- I should submit the form at least 1 hour before the visit. If I submit or edit it later, the form is still accepted but marked as late. (BR-042)
+- I can submit and edit the form until 10 minutes before the visit starts. After that, the form is locked. (BR-043)
 - If my form mentions emergency signs, I see a message to call 115 right away. (BR-054)
 
 ### F-05 AI pre-visit summary
@@ -164,6 +164,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Several LLM providers with automatic fallback, local model (Ollama)
 - Vietnamese and Japanese user interface
 - Mobile app and public API
+- Several intake question sets (`form_version` column on `intake_forms`, default 1)
 
 ## 12. Open questions
 
