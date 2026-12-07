@@ -31,24 +31,27 @@
 - HTML views in Slim instead of ERB, `slim-rails` (PR #18)
 - Generators make only model and request specs; new work split in `CLAUDE.md` (PR #20)
 - Rails 8 authentication, `users.role` (patient/doctor, `users_role_check`), home page with sign in/out, first model specs (PR #19)
+- Active Storage variant processing disabled, no more `image_processing` boot warning (PR #21)
+- `doctor_profiles` with `display_name`, demo seeds (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`),
+  DoctorProfile specs, RSpec in random order (PR #22)
 
 ## In progress
 
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
-  - Done: authentication, `users.role`, home page (PR #19).
-  - Waiting for merge (CI green, not merged yet):
-    - PR #21 `fix: disable Active Storage variant processing` (removes the `image_processing` boot warning from PR #16)
-    - PR #22 `feat: add doctor profiles and demo seeds`: `doctor_profiles` with `display_name`, demo seeds
-      (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`), DoctorProfile specs, RSpec in random order
+  - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
+  - Now: English and Vietnamese UI (F-07, BR-070 to BR-072, ADR-0004), branch `feat/i18n-en-vi`.
+  - Paused: patient sign up on `feat/patient-sign-up` (route, form and BR-006 done; `create` to write).
+    It is rebased onto develop after the i18n PR is merged, and its strings move to en.yml / vi.yml.
 
 ## Next 3 tasks
 
-1. Patient sign up: `RegistrationsController` (US-01, BR-002). The new user is always a `patient`; the form must not accept a `role` param. Sign the user in after sign up.
+1. Finish patient sign up: `RegistrationsController#create` (US-01, BR-002, BR-006), with `t(...)` messages. The new user is always a `patient`; the form must not accept a `role` param. Sign the user in after sign up.
 2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 
 Later (not blocking v0.1):
-- ADR-0004 Sidekiq instead of Solid Queue, ADR-0005 provider-agnostic LLM layer.
+- ADR-0005 Sidekiq instead of Solid Queue, ADR-0006 provider-agnostic LLM layer (ADR-0004 is now i18n).
+- Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 - Set a real `from` address in `ApplicationMailer` (still `from@example.com` from the Rails template).
 
 ## Milestones
