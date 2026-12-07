@@ -76,4 +76,7 @@ the rest of that transaction cannot run any query.
 ## Related
 
 - `docs/architecture/data-model.md` — `appointments` table
+- `docs/architecture/data-model.md` — `availability_slots` table: soft delete with a partial unique index on
+  `[doctor_id, starts_at] WHERE deleted_at IS NULL` (BR-012, BR-013). Same idea: deleted rows stay for history
+  but do not block a new slot at the same time.
 - ADR-0002 — editable form and versioned summaries (uses the same idea: let the database enforce the rule)
