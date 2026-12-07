@@ -15,6 +15,7 @@ The owner is a Rails developer who is **learning** with this project and will ex
 | `docs/business-rules.md` | Rules `BR-xxx`. Code and tests must follow them. |
 | `docs/architecture/` | Data model and architecture (when they exist) |
 | `docs/adr/` | Decisions already made and why. Do not reverse them without asking. |
+| `docs/release.md` | Branches, versions and the release steps (`develop` → `main`, tags `v*`) |
 
 ## Stack
 
