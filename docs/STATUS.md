@@ -40,7 +40,9 @@
 2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 
-Later (not blocking v0.1): ADR-0004 Sidekiq instead of Solid Queue, ADR-0005 provider-agnostic LLM layer.
+Later (not blocking v0.1):
+- ADR-0004 Sidekiq instead of Solid Queue, ADR-0005 provider-agnostic LLM layer.
+- Set a real `from` address in `ApplicationMailer` (still `from@example.com` from the Rails template).
 
 ## Milestones
 
