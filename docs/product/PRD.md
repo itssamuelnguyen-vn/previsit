@@ -166,6 +166,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Mobile app and public API
 - Several intake question sets (`form_version` column on `intake_forms`, default 1)
 - Slots with variable length (needs a PostgreSQL exclusion constraint on `availability_slots` instead of the partial unique index on `[doctor_id, starts_at]`)
+- Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
 
 ## 12. Open questions
