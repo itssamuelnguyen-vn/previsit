@@ -28,7 +28,7 @@ Every rule must have at least one automated test.
 | BR-010 | A slot is always **30 minutes**. It starts at minute :00 or :30. |
 | BR-011 | A doctor can create slots only in the future and at most **30 days** ahead. |
 | BR-012 | Slots of the same doctor cannot overlap. |
-| BR-013 | A doctor can delete a slot only if it has no active appointment. |
+| BR-013 | A doctor can delete a slot only if it has no active appointment. A deleted slot stays in the database (soft delete), so its cancelled appointments keep their history. Patients cannot see or book a deleted slot, and the doctor can create a new slot at the same time. |
 | BR-014 | All times are stored in UTC and shown in the clinic time zone `Asia/Ho_Chi_Minh`. |
 
 ## 3. Booking
@@ -88,6 +88,6 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.3 | 2026-12-07 | Editable form with versions and versioned summaries (BR-042, BR-043, BR-044, BR-050, BR-051, BR-052, BR-054, BR-057). Fixed list for "when it started" (BR-041). Retry limits (BR-052). New: BR-058 (job skips old versions), BR-059 (doctor sees newest ready summary, "stale" mark) |
+| 0.3 | 2026-12-07 | Editable form with versions and versioned summaries (BR-042, BR-043, BR-044, BR-050, BR-051, BR-052, BR-054, BR-057). Fixed list for "when it started" (BR-041). Retry limits (BR-052). Soft delete of slots (BR-013). New: BR-058 (job skips old versions), BR-059 (doctor sees newest ready summary, "stale" mark) |
 | 0.2 | 2026-11-17 | Confirmed all default values (BR-011, BR-021, BR-022, BR-041, BR-052, BR-054) |
 | 0.1 | 2026-11-15 | First draft |

@@ -70,13 +70,16 @@ The user must have `role = 'doctor'`. A check constraint cannot look at another 
 |---|---|---|---|---|
 | `doctor_id` | bigint | no | | FK → `users`. The user must be a doctor (validated in Ruby) |
 | `starts_at` | datetime | no | | UTC. Minute :00 or :30 (BR-010) |
+| `deleted_at` | datetime | yes | | Set when the doctor deletes the slot (soft delete, BR-013) |
 | `created_at`, `updated_at` | datetime | no | | |
 
 There is no `ends_at`. Every slot is 30 minutes, so the end is derived: `starts_at + 30 minutes` (BR-010).
 
 **Indexes**
 
-- Unique index on `[doctor_id, starts_at]`: no overlapping slots for one doctor (BR-012). The same index also serves "slots of this doctor, sorted by time".
+- Partial unique index on `[doctor_id, starts_at]` `WHERE deleted_at IS NULL`: no overlapping **active** slots for one doctor (BR-012).
+  Deleted slots are not in the index, so a doctor can delete a 9:00 slot and create a new 9:00 slot. Same idea as ADR-0001.
+  The same index also serves "active slots of this doctor, sorted by time".
 
 **Constraints**
 
@@ -89,6 +92,16 @@ There is no `ends_at`. Every slot is 30 minutes, so the end is derived: `starts_
 
 **Why a unique index is enough for BR-012:** two 30-minute slots on a :00/:30 grid either start at the same time or do not overlap at all. So "no overlap" is the same as "no two slots with the same start". This is true **only because of the grid**, so the grid check above is part of BR-012 too.
 If slot length becomes variable, this is no longer true and we need a PostgreSQL exclusion constraint (PRD "Later").
+
+**Soft delete (BR-013).** Slots are never deleted from the table. "Delete" sets `deleted_at`.
+
+- Why: cancelled appointments stay forever (BR-024), and they point to their slot with a foreign key.
+  A real `DELETE` would fail on that foreign key, even when the slot has only cancelled appointments.
+- Active slots: the explicit scope `AvailabilitySlot.active` (`where(deleted_at: nil)`).
+  **No `default_scope`.** A default scope also applies to associations and to every query, so
+  `appointment.availability_slot` would return `nil` for a deleted slot, and the history would break.
+  Every query that needs active slots says `.active` on purpose.
+- Deleting and booking both lock the slot row first. See [Book a slot](#book-a-slot) and [Delete a slot](#delete-a-slot).
 
 ### appointments
 
@@ -115,7 +128,7 @@ Rows are never deleted (BR-024).
 **BR-022 and BR-023 are checked in Ruby, not in the database.**
 BR-022: at most 3 upcoming active appointments. BR-023: no two active appointments at the same time.
 
-- Inside the booking transaction, lock the patient row first (`patient.lock!`, which is `SELECT ... FOR UPDATE`), then check both rules, then insert.
+- Inside the booking transaction, lock the patient row (`patient.lock!`, which is `SELECT ... FOR UPDATE`), then check both rules, then insert. See [Book a slot](#book-a-slot).
   Two bookings by the same patient wait for each other, so they cannot both pass the check.
 - **Why not the database:** if a race breaks these rules, the harm is low: the patient has one appointment too many and can cancel it.
   BR-020 (double booking) is different: two patients would come for the same slot, so it is enforced by the database (ADR-0001).
@@ -186,6 +199,7 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 | Value | Rule | Definition |
 |---|---|---|
 | Slot end time | BR-010 | `availability_slots.starts_at + 30 minutes` |
+| Active slot | BR-013 | `availability_slots.deleted_at IS NULL` (scope `AvailabilitySlot.active`) |
 | Active appointment | BR-020 | `appointments.status = 'booked'` |
 | Form is late | BR-042 | `last_submitted_at > slot start − 1 hour` |
 | Form is locked | BR-043, BR-045 | `now ≥ slot start − 10 minutes`, or the appointment is cancelled |
@@ -194,6 +208,31 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 | Current summary status | BR-051 | Status of the summary where `intake_form_version = intake_forms.version` |
 
 ## Lifecycles
+
+### Book a slot
+
+In **one** database transaction:
+
+1. Lock the slot row (`slot.lock!`).
+2. Check the slot is active (`deleted_at IS NULL`, BR-013) and starts in 1 hour or more (BR-021).
+3. Lock the patient row (`patient.lock!`). Check BR-022 and BR-023.
+4. Insert the appointment with `status = 'booked'`.
+
+Rescue `ActiveRecord::RecordNotUnique` **outside** the transaction: another patient booked the slot first (BR-020, ADR-0001).
+
+Always lock in the same order, **slot first, then patient**. Two transactions that take the same locks in a different order can deadlock.
+
+### Delete a slot (doctor)
+
+In **one** database transaction:
+
+1. Lock the slot row (`slot.lock!`).
+2. Check the slot has no `booked` appointment (BR-013).
+3. Set `deleted_at` to now.
+
+**Why both lock the slot:** without the lock, a booking can check "slot is active" while a delete checks "no booked appointment".
+Both checks pass, and we get a booked appointment on a deleted slot. The partial unique index on `appointments` does not catch this.
+With the lock, the second transaction waits, then sees the result of the first one.
 
 ### Submit or edit the form
 
