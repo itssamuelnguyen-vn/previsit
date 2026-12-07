@@ -53,6 +53,8 @@
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
 Later (not blocking v0.1):
+- When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
+  because nothing used it yet and it had no authentication).
 - ADR-0005 Sidekiq instead of Solid Queue, ADR-0006 provider-agnostic LLM layer (ADR-0004 is now i18n).
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 - Set a real `from` address in `ApplicationMailer` (still `from@example.com` from the Rails template).
