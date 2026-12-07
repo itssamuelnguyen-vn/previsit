@@ -1,0 +1,88 @@
+# ADR-0002: Editable intake form with one summary per form version
+
+- Status: Accepted
+- Date: 2026-12-07
+
+## Context
+
+The patient can edit the intake form until 10 minutes before the visit (BR-043, BR-044).
+Each submit or edit needs an AI summary, made by a background job (BR-050).
+
+This creates some problems:
+
+- **Jobs can finish in the wrong order.** The patient submits (version 1) and edits a minute later (version 2).
+  The LLM call for version 1 is slow, so it finishes **after** the call for version 2.
+  If both jobs write into the same summary row, the doctor sees the old summary for the new answers.
+- **Jobs can run twice.** Sidekiq retries a job when it fails, and a job can also run again after a crash.
+  A second run must not create a second summary (BR-057).
+- **LLM calls can fail.** The doctor must see the status and be able to retry (BR-051, BR-052).
+- **The doctor needs something to read**, even while a new summary for the latest edit is still `pending`.
+
+## Decision
+
+1. `intake_forms.version` starts at 1 and goes up by 1 on each edit.
+2. Each submit or edit creates a **new** `visit_summaries` row with `status = 'pending'` and
+   `intake_form_version` set to the new form version.
+   This happens **in the same database transaction** as the form change.
+3. A **unique index** on `[intake_form_id, intake_form_version]` allows only one summary per form version (BR-057).
+   The database enforces idempotency. Ruby code does not have to remember it.
+4. The job is enqueued **after the transaction commits**, with the **summary id** as its only argument.
+   - If we enqueue before the commit, the job can start before the row is visible, or the transaction can roll back
+     and leave a job for a row that does not exist.
+5. When the job starts and its summary is **not `pending`** (for example, the same job runs twice and the summary
+   is already `ready` or `skipped`), the job writes a log line and exits. It does not call the LLM (BR-057).
+6. When the job starts and the form already has a newer version, the job sets the summary to `skipped`
+   and does **not** call the LLM (BR-058). This saves free-tier quota.
+7. The job saves the LLM result with a **conditional update**: it updates the row only if its status is still
+   `pending` (`UPDATE ... WHERE id = ? AND status = 'pending'`). If 0 rows change, another run already finished,
+   and the job discards its result.
+   - The check in point 5 alone is not enough: two runs can both see `pending` at the start,
+     because the LLM call takes seconds. The conditional update closes this gap in the database.
+8. **Retry** (BR-052) is allowed only for the `failed` summary of the **current** form version,
+   and only by the **doctor of the appointment**. The Pundit policy enforces both.
+   A retry on an older version would only end as `skipped`, so it is not offered.
+9. The doctor sees the `ready` summary with the **highest form version**, not the newest by time (BR-059).
+   If its version is older than the form's current version, it is shown as **stale**.
+10. Values that come from two stored values are **computed, not stored**: "late" (BR-042) and "stale" (BR-059).
+    `red_flags` **is** stored, because it records what the patient was warned about at that moment (BR-054).
+
+Choosing by **version** (point 9) solves the out-of-order problem:
+if the version 1 job finishes last, its summary still has version 1, and the doctor still sees version 2.
+
+## Alternatives considered
+
+- **One summary row per form, updated in place.** Simpler: no versions, no `skipped`.
+  Rejected because a slow old job can overwrite a newer summary, and we lose the history.
+  To make it safe we would need a version check anyway.
+  *This is the fallback if v1.0 runs out of time*: one row, and the job writes only if the form version did not change.
+  If we fall back, we will write a new ADR that supersedes this one.
+- **Lock the form while a summary is `pending`.** Rejected. The patient cannot fix a typo, and a failed LLM call
+  could block the form for a long time.
+- **Make the summary during the web request.** Rejected. The patient waits for the AI (breaks BR-050),
+  and an LLM error would break the form submit.
+- **Cancel the old job when the form changes.** Rejected. Sidekiq has no simple way to cancel an enqueued job.
+  Checking the version when the job starts (point 5) gives the same result with less code.
+- **Store "late" and "stale" as columns.** Rejected. They can get out of sync with the times and versions they come from.
+
+## Consequences
+
+### Positive
+
+- Idempotency is enforced by the database (unique index), even with retries and many Sidekiq processes.
+- Out-of-order jobs cannot show the wrong summary.
+- We keep every summary, so we can see what the doctor was shown and when.
+- The doctor always has something to read: the last `ready` summary, marked stale if needed.
+
+### Negative
+
+- More states to handle: `skipped`, and "stale" in the doctor's view. Each needs tests.
+- More rows: one summary per edit. This is fine for a small clinic app.
+- Two edits at the same moment: one of them fails on the unique index, and its whole transaction is rolled back.
+  The code must rescue `ActiveRecord::RecordNotUnique` **outside** the transaction and ask the patient to try again.
+  (In PostgreSQL, after an error, the rest of that transaction cannot run any query.)
+
+## Related
+
+- `docs/business-rules.md`: BR-042 to BR-045, BR-050 to BR-059
+- `docs/architecture/data-model.md`: `intake_forms`, `visit_summaries` and the lifecycles
+- ADR-0001: same idea, let the database enforce the rule
