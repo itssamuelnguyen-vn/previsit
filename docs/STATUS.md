@@ -41,6 +41,7 @@
 - `CONVENTION.md`: binding rules for branches, commits, PRs, code and specs; PR template; Dependabot prefixes (PR #26).
   The 24 earlier commits on `develop` were reworded to the convention, and all authors set to Samuel Cruz
 - Sidekiq web dashboard unmounted until v0.2 (PR #28); sidekiq 8.1.8 (PR #27)
+- Development emails written to `tmp/mails`, read with `bin/rails mails:last ADDRESS=...` (PR #30)
 - Email confirmation and sign up that does not reveal existing accounts (PR #29, BR-002, BR-006 to BR-008, BR-072,
   ADR-0005): same response for new and existing emails, confirm page with a button, unconfirmed accounts cannot sign
   in, every email in Vietnamese then English. Checked in the browser on 2026-12-07, all items passed
@@ -50,13 +51,15 @@
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
-  - Waiting for merge: development emails written to `tmp/mails`, read with `bin/rails mails:last` (PR #30).
-  - Open decision: improve the UI (layout, shared form and button styles) before the slot screens.
+  - Now: UI redesign in 3 steps. Step 1 done: a mock of every main screen with two directions (PR #32,
+    `docs/design/`). Waiting for the owner to choose A Jade or B Cobalt. Step 2: the UI foundation PR (design tokens,
+    layout, shared components, accessibility, the 6 existing pages). Step 3: new screens follow the mock.
   - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+1. UI foundation PR after the direction is chosen (`docs/design/README.md`, rules 1 to 4); then
+   `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
