@@ -63,6 +63,7 @@ bin/rails db:prepare        # create and migrate the database
 ## Code conventions
 
 - Each business rule has at least one test. Name the rule in the test, for example `describe "BR-020: one active appointment per slot"`.
+- Test our business rules and our own constraints, not the framework. Skip specs that only prove Rails works (for example, that a nullable column accepts `nil`, or that `has_one` returns the record).
 - HTML views are **Slim** (`*.html.slim`), never `*.html.erb`. Put Tailwind classes in `class="..."`, not the `.class` shortcut: a class with a decimal point like `px-3.5` breaks the shortcut. Plain-text emails (`*.text.erb`) and `pwa/manifest.json.erb` stay ERB.
 - Prefer request specs over controller specs. Write policy specs for every Pundit policy.
 - Enforce important rules in the database too (unique indexes, foreign keys, NOT NULL).
