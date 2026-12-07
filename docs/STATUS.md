@@ -63,6 +63,11 @@
     `docs/design/index.html`.
   - Now: availability slots (branch `feat/availability-slots`): migration and Pundit set up by Claude; policy,
     BR-011 validation and slot deletion written by the owner; then the Schedule page.
+    Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
+    `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
+    `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
+    method, a deleted slot gives 404. **The "no active appointment" check of BR-013 and its race spec come with the
+    booking PR**, because `appointments` does not exist yet.
   - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
