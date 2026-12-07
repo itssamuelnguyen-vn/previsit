@@ -5,8 +5,15 @@ updates:
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+  # CONVENTION.md 2.3 / 3.6: "build(deps): bump <gem> from x to y"
+  commit-message:
+    prefix: build
+    include: scope
 - package-ecosystem: github-actions
   directory: "/"
   schedule:
     interval: weekly
   open-pull-requests-limit: 10
+  # CONVENTION.md 2.3: "ci: bump <action> from x to y" (ci takes no scope)
+  commit-message:
+    prefix: ci
