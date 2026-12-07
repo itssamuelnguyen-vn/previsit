@@ -29,6 +29,7 @@ ActiveRecord::Base.transaction do
     user = User.find_or_create_by!(email_address: attrs[:email_address]) do |u|
       u.password = DEMO_PASSWORD
       u.role = "doctor"
+      u.confirmed_at = Time.current # BR-002: demo accounts are confirmed
     end
 
     DoctorProfile.find_or_create_by!(user: user) do |profile|
@@ -42,6 +43,7 @@ ActiveRecord::Base.transaction do
     User.find_or_create_by!(email_address: email) do |u|
       u.password = DEMO_PASSWORD
       u.role = "patient"
+      u.confirmed_at = Time.current
     end
   end
 end
