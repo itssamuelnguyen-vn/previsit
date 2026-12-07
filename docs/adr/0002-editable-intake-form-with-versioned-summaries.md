@@ -33,11 +33,15 @@ This creates some problems:
    is already `ready` or `skipped`), the job writes a log line and exits. It does not call the LLM (BR-057).
 6. When the job starts and the form already has a newer version, the job sets the summary to `skipped`
    and does **not** call the LLM (BR-058). This saves free-tier quota.
-7. The job saves the LLM result with a **conditional update**: it updates the row only if its status is still
-   `pending` (`UPDATE ... WHERE id = ? AND status = 'pending'`). If 0 rows change, another run already finished,
-   and the job discards its result.
+7. **Every status change is a conditional update** on the status we expect:
+   - `pending` → `ready`, `failed` or `skipped`: `UPDATE ... WHERE id = ? AND status = 'pending'`
+   - `failed` → `pending` (Retry): `UPDATE ... WHERE id = ? AND status = 'failed'`
+
+   If 0 rows change, someone else already changed the status, so the code stops.
+   For the LLM result this means the job discards it. For Retry it means the job is not enqueued again.
    - The check in point 5 alone is not enough: two runs can both see `pending` at the start,
      because the LLM call takes seconds. The conditional update closes this gap in the database.
+     Without it, a duplicate run could also write `failed` over a `ready` summary.
 8. **Retry** (BR-052) is allowed only for the `failed` summary of the **current** form version,
    and only by the **doctor of the appointment**. The Pundit policy enforces both.
    A retry on an older version would only end as `skipped`, so it is not offered.
