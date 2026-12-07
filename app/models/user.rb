@@ -7,4 +7,11 @@ class User < ApplicationRecord
   enum :role, { patient: "patient", doctor: "doctor" }, validate: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  # BR-006. Emails are normalized to lowercase first, so uniqueness ignores letter case.
+  # The unique index on email_address still guards against two requests at the same time.
+  validates :email_address, presence: true, uniqueness: true,
+                            format: { with: URI::MailTo::EMAIL_REGEXP }
+  # has_secure_password already requires a password on create and caps it at 72 bytes.
+  validates :password, length: { minimum: 8 }, allow_nil: true
 end

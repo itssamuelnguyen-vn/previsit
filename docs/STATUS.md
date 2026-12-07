@@ -34,18 +34,18 @@
 - Active Storage variant processing disabled, no more `image_processing` boot warning (PR #21)
 - `doctor_profiles` with `display_name`, demo seeds (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`),
   DoctorProfile specs, RSpec in random order (PR #22)
+- English and Vietnamese UI, locale in the URL `/en`, `/vi` (PR #23, ADR-0004, BR-070 to BR-072)
 
 ## In progress
 
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
-  - Now: English and Vietnamese UI (F-07, BR-070 to BR-072, ADR-0004), branch `feat/i18n-en-vi`.
-  - Paused: patient sign up on `feat/patient-sign-up` (route, form and BR-006 done; `create` to write).
-    It is rebased onto develop after the i18n PR is merged, and its strings move to en.yml / vi.yml.
+  - Done: English and Vietnamese UI with the locale in the URL (PR #23, ADR-0004).
+  - Now: patient sign up (US-01, BR-002, BR-006), branch `feat/patient-sign-up`.
 
 ## Next 3 tasks
 
-1. Finish patient sign up: `RegistrationsController#create` (US-01, BR-002, BR-006), with `t(...)` messages. The new user is always a `patient`; the form must not accept a `role` param. Sign the user in after sign up.
+1. Patient sign up: open the PR, then the owner writes the BR-002 and BR-006 request specs.
 2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 

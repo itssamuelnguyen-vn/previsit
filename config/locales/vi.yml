@@ -18,6 +18,7 @@ vi:
       signed_in_as: "Đang đăng nhập với"
       sign_out: "Đăng xuất"
       sign_in: "Đăng nhập"
+      sign_up: "Tạo tài khoản bệnh nhân"
 
   sessions:
     new:
@@ -26,8 +27,25 @@ vi:
       password_placeholder: "Nhập mật khẩu"
       submit: "Đăng nhập"
       forgot_password: "Quên mật khẩu?"
+      sign_up: "Tạo tài khoản"
     create:
       invalid: "Email hoặc mật khẩu không đúng. Vui lòng thử lại."
+
+  registrations:
+    new:
+      title: "Đăng ký"
+      heading: "Tạo tài khoản bệnh nhân"
+      errors_heading:
+        one: "Có 1 lỗi nên chưa tạo được tài khoản:"
+        other: "Có %{count} lỗi nên chưa tạo được tài khoản:"
+      email_placeholder: "Nhập địa chỉ email của bạn"
+      password_placeholder: "Ít nhất 8 ký tự"
+      password_confirmation_placeholder: "Nhập lại mật khẩu"
+      submit: "Đăng ký"
+      have_account: "Đã có tài khoản?"
+      sign_in: "Đăng nhập"
+    create:
+      success: "Chào mừng bạn! Tài khoản bệnh nhân của bạn đã sẵn sàng."
 
   passwords:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
