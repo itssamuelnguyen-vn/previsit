@@ -10,6 +10,7 @@
 
 - All times are `datetime` columns stored in **UTC** and shown in `Asia/Ho_Chi_Minh` (BR-014).
 - Enums are **string** columns with a **check constraint** that lists the allowed values (ADR-0003). They are never integers.
+- Check constraints are named `<table>_<column>_check` (the PostgreSQL style), and the migrations pass the same name with `name:`.
 - Every `*_id` column is `NOT NULL` with a **foreign key**, unless the table says otherwise.
 - Important rules are enforced in the database too, not only in Ruby. Each constraint below names its rule.
 - Some values are **derived** (computed when needed, never stored): see [Derived values](#derived-values).
@@ -39,7 +40,7 @@ Created by the Rails 8 authentication generator, plus `role`.
 
 **Constraints**
 
-- Check: `role IN ('patient', 'doctor')` (BR-001, ADR-0003)
+- Check `users_role_check`: `role IN ('patient', 'doctor')` (BR-001, ADR-0003)
 
 ### doctors, availability_slots
 
@@ -62,8 +63,8 @@ Not designed yet (milestone v0.1, BR-010 to BR-013). `appointments.availability_
 
 **Constraints**
 
-- Check: `status IN ('booked', 'cancelled')` (BR-024)
-- Check: `(status = 'cancelled') = (cancelled_at IS NOT NULL)`. A booked appointment has no `cancelled_at`, and a cancelled one always has it.
+- Check `appointments_status_check`: `status IN ('booked', 'cancelled')` (BR-024, ADR-0003)
+- Check `appointments_cancelled_at_check`: `(status = 'cancelled') = (cancelled_at IS NOT NULL)`. A booked appointment has no `cancelled_at`, and a cancelled one always has it.
 
 Rows are never deleted (BR-024).
 
@@ -84,7 +85,7 @@ Rows are never deleted (BR-024).
 
 **Constraints**
 
-- Check: every required field of BR-041 (main symptom, when it started, severity) has a value in `answers`:
+- Check `intake_forms_answers_required_check`: every required field of BR-041 (main symptom, when it started, severity) has a value in `answers`:
   ```sql
   COALESCE(answers ->> 'main_symptom', '') <> ''
   AND COALESCE(answers ->> 'symptom_start', '') <> ''
@@ -116,7 +117,7 @@ Rows are never deleted (BR-024).
 
 **Constraints**
 
-- Check: `status IN ('pending', 'ready', 'failed', 'skipped')` (BR-051)
+- Check `visit_summaries_status_check`: `status IN ('pending', 'ready', 'failed', 'skipped')` (BR-051, ADR-0003)
 
 ## Derived values
 
@@ -147,14 +148,17 @@ If two edits of the same form arrive at the same time, both try to create a summ
 ### Summary job
 
 1. Load the summary by id.
-2. If `intake_forms.version > intake_form_version`: set the status to `skipped` and stop. No LLM call (BR-058).
-3. Send only the form answers to the LLM (BR-055).
-4. Success: `status = 'ready'`, save `content`.
-5. Error: retry up to 3 times with backoff. After that: `status = 'failed'`, save `error_message` (BR-052).
+2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
+3. If `intake_forms.version > intake_form_version`: set the status to `skipped` and stop. No LLM call (BR-058).
+4. Send only the form answers to the LLM (BR-055).
+5. Success: save `status = 'ready'` and `content` with a **conditional update**, only if the status is still `pending` (`WHERE id = ? AND status = 'pending'`). If 0 rows change, another run already finished: discard the result (BR-057, ADR-0002).
+6. Error: retry up to 3 times with backoff. After that: `status = 'failed'`, save `error_message` (BR-052).
 
 ### Retry (doctor)
 
 `failed` → `pending`, clear `error_message`, enqueue the job again with the same summary id. No new row (BR-052).
+
+Allowed only for the `failed` summary of the **current** form version, and only by the **doctor of the appointment**. The Pundit policy enforces both (ADR-0002).
 
 ### Status flow
 
@@ -170,7 +174,5 @@ stateDiagram-v2
 ## Open questions
 
 1. **`symptom_start` type.** Is it free text ("3 days ago") or a date?
-2. **Job and a summary that is not `pending`.** What should the job do if it starts and the summary is already `ready` or `skipped`, for example when the same job runs twice? (BR-057)
-3. **Retry on an old version.** Should the Retry button show only for the summary of the current form version? On an older version, the job would only set it to `skipped`.
-4. **`doctors` and `availability_slots`.** Is there a separate `doctors` table, or is a doctor a `users` row with `role = 'doctor'`? Which constraints enforce BR-012 (no overlapping slots)?
-5. **BR-022 and BR-023** (max 3 upcoming appointments, no two at the same time): database or Ruby only?
+2. **`doctors` and `availability_slots`.** Is there a separate `doctors` table, or is a doctor a `users` row with `role = 'doctor'`? Which constraints enforce BR-012 (no overlapping slots)?
+3. **BR-022 and BR-023** (max 3 upcoming appointments, no two at the same time): database or Ruby only?
