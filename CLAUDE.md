@@ -40,11 +40,14 @@ bin/rails db:prepare        # create and migrate the database
 
 | Kind of work | Who writes it | Claude's role |
 |---|---|---|
-| UI: views, layouts, Tailwind classes | Claude | Write it, then explain the Rails parts (forms, partials, Turbo, Stimulus, N+1 risks) |
-| Business logic, models, validations | Owner | Give hints, ask questions, review |
+| Migrations, model setup (associations, enums, scopes, simple validations), factories | Claude | Write it, explain it line by line. The owner reviews |
+| UI: views, layouts, Tailwind classes | Claude | Write it, then explain the Rails parts (forms, partials, Turbo, Stimulus, N+1 risks). The owner reviews |
+| Business logic (rules, transactions, locking, policies) | Owner | Give hints, ask questions, review |
 | Sidekiq jobs, Redis | Owner | Give hints, ask questions, review |
-| Tests for business rules | Owner | Suggest cases, review |
+| Specs (model, request, policy) | Owner | Suggest cases, review |
 | Config, CI, Docker, boilerplate | Claude | Write it, explain briefly |
+
+**Exception:** Claude may write the **first spec of each kind** (model, request, policy, job) as an example. The owner writes the rest.
 
 - Before writing code, explain the approach in a few lines and ask the owner to choose.
 - When the owner writes code, point out mistakes and ask "why" questions.
