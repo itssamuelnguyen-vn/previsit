@@ -39,6 +39,11 @@ module Previsit
     # Don't generate system test files.
     config.generators.system_tests = nil
 
+    # We only write model specs and request specs (see CLAUDE.md).
+    config.generators do |g|
+      g.test_framework :rspec, view_specs: false, helper_specs: false
+    end
+
     config.active_job.queue_adapter = :sidekiq
   end
 end
