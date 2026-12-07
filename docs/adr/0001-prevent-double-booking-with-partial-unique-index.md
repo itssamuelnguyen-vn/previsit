@@ -43,6 +43,8 @@ validates :availability_slot_id,
 
 The booking code rescues `ActiveRecord::RecordNotUnique` and shows
 "This slot was just booked by someone else."
+The rescue must be **outside** any `transaction do ... end` block: in PostgreSQL, after an error,
+the rest of that transaction cannot run any query.
 
 ## Alternatives considered
 
