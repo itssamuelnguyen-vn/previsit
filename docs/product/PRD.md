@@ -68,7 +68,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 **US-01** As a patient, I want to create an account, so that I can book appointments.
 
-- Given I am not logged in, when I sign up with a valid email and password, then I am logged in as a patient.
+- Given I am not logged in, when I sign up with a valid email and password, then I see "check your email" and receive a confirmation link. After I confirm, I can sign in as a patient. (BR-002, BR-007)
+- The sign-up page never tells me whether an email already has an account. (BR-007)
 - A user cannot choose the doctor role when signing up. (BR-002)
 
 **US-02** As a user, I want to log in and log out, so that my data is safe.
@@ -166,6 +167,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Mobile app and public API
 - Several intake question sets (`form_version` column on `intake_forms`, default 1)
 - Slots with variable length (needs a PostgreSQL exclusion constraint on `availability_slots` instead of the partial unique index on `[doctor_id, starts_at]`)
+- Delete accounts that are not confirmed after a number of days
+- A separate "send the confirmation link again" page (today: sign in with the correct password)
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
 - Reset the demo data on a schedule (deployed demo)

@@ -44,8 +44,22 @@ vi:
       submit: "Đăng ký"
       have_account: "Đã có tài khoản?"
       sign_in: "Đăng nhập"
-    create:
-      success: "Chào mừng bạn! Tài khoản bệnh nhân của bạn đã sẵn sàng."
+    check_email:
+      title: "Kiểm tra email"
+      heading: "Kiểm tra email của bạn"
+      body: "Nếu địa chỉ email này dùng được, chúng tôi đã gửi một thư tới đó. Hãy mở thư để xác nhận tài khoản, rồi đăng nhập."
+      no_email: "Sau vài phút vẫn chưa nhận được thư? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận lại liên kết xác nhận."
+      sign_in: "Đến trang đăng nhập"
+
+  confirmations:
+    invalid_token: "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy đăng nhập bằng email và mật khẩu để nhận liên kết mới."
+    show:
+      title: "Xác nhận email"
+      heading: "Xác nhận email của bạn"
+      body: "Bấm nút bên dưới để xác nhận địa chỉ email và hoàn tất việc tạo tài khoản."
+      submit: "Xác nhận email của tôi"
+    update:
+      success: "Email của bạn đã được xác nhận. Bây giờ bạn có thể đăng nhập."
 
   passwords:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
@@ -63,6 +77,25 @@ vi:
     update:
       success: "Mật khẩu đã được đặt lại."
       mismatch: "Mật khẩu nhập lại không khớp."
+
+  registrations_mailer:
+    confirmation:
+      subject: "Xác nhận tài khoản PreVisit"
+      intro: "Cảm ơn bạn đã tạo tài khoản bệnh nhân PreVisit."
+      action_html: "Vui lòng xác nhận địa chỉ email của bạn tại %{link}."
+      link_text: "trang xác nhận này"
+      action_text: "Vui lòng xác nhận địa chỉ email của bạn tại trang sau:"
+      expires: "Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần."
+      ignore: "Nếu bạn không tạo tài khoản này, bạn có thể bỏ qua email này."
+    already_registered:
+      subject: "Có người đăng ký bằng email của bạn"
+      intro: "Có người vừa thử tạo tài khoản PreVisit bằng địa chỉ email này, nhưng email này đã có tài khoản."
+      action_html: "Nếu đó là bạn, hãy %{sign_in_link} hoặc %{reset_link}."
+      sign_in_link_text: "đăng nhập"
+      reset_link_text: "đặt lại mật khẩu"
+      sign_in_text: "Nếu đó là bạn, hãy đăng nhập:"
+      reset_text: "Hoặc đặt lại mật khẩu:"
+      ignore: "Nếu đó không phải là bạn, bạn có thể bỏ qua email này. Tài khoản của bạn không thay đổi gì."
 
   passwords_mailer:
     reset:

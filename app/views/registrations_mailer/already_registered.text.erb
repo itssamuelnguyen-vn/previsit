@@ -1,0 +1,12 @@
+<% ApplicationMailer::MAIL_LOCALES.each_with_index do |locale, index| -%>
+<% if index.positive? -%>
+
+----
+
+<% end -%>
+<%= t(".intro", locale: locale) %>
+<%= t(".sign_in_text", locale: locale) %> <%= new_session_url %>
+<%= t(".reset_text", locale: locale) %> <%= new_password_url %>
+
+<%= t(".ignore", locale: locale) %>
+<% end -%>

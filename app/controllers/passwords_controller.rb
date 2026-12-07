@@ -20,6 +20,8 @@ class PasswordsController < ApplicationController
   def update
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
+      # BR-008: the reset link proves the user reads this inbox.
+      @user.confirm! unless @user.confirmed?
       redirect_to new_session_path, notice: t(".success")
     else
       redirect_to edit_password_path(params[:token]), alert: t(".mismatch")

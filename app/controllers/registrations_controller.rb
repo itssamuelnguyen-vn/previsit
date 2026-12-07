@@ -1,26 +1,38 @@
 class RegistrationsController < ApplicationController
-  allow_unauthenticated_access only: %i[ new create ]
+  allow_unauthenticated_access only: %i[ new create check_email ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_registration_path, alert: t("rate_limit.try_again_later") }
+  # BR-007: at most 5 attempts per hour for one email, so nobody can flood one inbox with notices.
+  rate_limit to: 5, within: 1.hour, only: :create, name: "per-email",
+             by: -> { params.dig(:user, :email_address).to_s.strip.downcase },
+             with: -> { redirect_to new_registration_path, alert: t("rate_limit.try_again_later") }
 
   def new
     @user = User.new
   end
 
+  # BR-007, ADR-0005: a new email and an existing email give the same response (303 to the
+  # check-email page). Only the email sent to that address is different.
   def create
-    # BR-002: the role never comes from the form. Everyone who signs up is a patient.
+    # Assigning the password runs bcrypt here, for both branches, so they take about the same time.
+    # BR-002: the role never comes from the form.
     @user = User.new(registration_params.merge(role: :patient))
+    return render(:new, status: :unprocessable_content) unless @user.valid?
 
-    if @user.save
-      start_new_session_for @user
-      redirect_to root_path, notice: t(".success")
+    if (existing_user = User.find_by(email_address: @user.email_address))
+      RegistrationsMailer.already_registered(existing_user).deliver_later
     else
-      render :new, status: :unprocessable_content
+      @user.save!
+      RegistrationsMailer.confirmation(@user).deliver_later
     end
+
+    redirect_to check_email_registration_path, status: :see_other
   rescue ActiveRecord::RecordNotUnique
-    # Two sign ups with the same email at the same time: the validation passes for both,
-    # and the unique index on users.email_address stops the second one (BR-006).
-    @user.errors.add(:email_address, :taken)
-    render :new, status: :unprocessable_content
+    # A parallel sign up created the account between find_by and save!: treat it as existing.
+    RegistrationsMailer.already_registered(User.find_by!(email_address: @user.email_address)).deliver_later
+    redirect_to check_email_registration_path, status: :see_other
+  end
+
+  def check_email
   end
 
   private

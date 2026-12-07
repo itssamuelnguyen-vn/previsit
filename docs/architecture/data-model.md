@@ -38,11 +38,16 @@ Created by the Rails 8 authentication generator, plus `role`. Column names check
 | `email_address` | string | no | | Unique index (from the generator) |
 | `password_digest` | string | no | | From the generator |
 | `role` | string | no | `'patient'` | `patient` or `doctor` (BR-001). Doctors are created by the seed script |
+| `confirmed_at` | datetime | yes | | Set when the email is confirmed (BR-002, BR-008). `NULL` = cannot sign in (ADR-0005) |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Constraints**
 
 - Check `users_role_check`: `role IN ('patient', 'doctor')` (BR-001, ADR-0003)
+
+**One account per email** is enforced only by the unique index on `email_address`. There is no uniqueness validation, so the sign-up page never says that an email is taken (BR-007, ADR-0005).
+
+**Confirmation token**: `generates_token_for :email_confirmation, expires_in: 24.hours` from `[email_address, confirmed_at]`; signed, not stored, usable once.
 
 There is **no `doctors` table**. A doctor is a `users` row with `role = 'doctor'` (BR-001).
 Data that only doctors have lives in `doctor_profiles`.

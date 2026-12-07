@@ -44,8 +44,22 @@ en:
       submit: "Sign up"
       have_account: "Already have an account?"
       sign_in: "Sign in"
-    create:
-      success: "Welcome! Your patient account is ready."
+    check_email:
+      title: "Check your email"
+      heading: "Check your email"
+      body: "If this email address can be used, we have sent a message to it. Open it to confirm your account, then sign in."
+      no_email: "No email after a few minutes? Check your spam folder, or try to sign in with your email and password to get the confirmation link again."
+      sign_in: "Go to sign in"
+
+  confirmations:
+    invalid_token: "The confirmation link is invalid or has expired. Sign in with your email and password to get a new one."
+    show:
+      title: "Confirm your email"
+      heading: "Confirm your email"
+      body: "Press the button to confirm your email address and finish creating your account."
+      submit: "Confirm my email"
+    update:
+      success: "Your email is confirmed. You can sign in now."
 
   passwords:
     invalid_token: "Password reset link is invalid or has expired."
@@ -63,6 +77,25 @@ en:
     update:
       success: "Password has been reset."
       mismatch: "Passwords did not match."
+
+  registrations_mailer:
+    confirmation:
+      subject: "Confirm your PreVisit account"
+      intro: "Thanks for creating a PreVisit patient account."
+      action_html: "Please confirm your email address on %{link}."
+      link_text: "this confirmation page"
+      action_text: "Please confirm your email address on this page:"
+      expires: "The link is valid for 24 hours and works once."
+      ignore: "If you did not create this account, you can ignore this email."
+    already_registered:
+      subject: "Someone tried to sign up with your email"
+      intro: "Someone tried to create a PreVisit account with this email address, but it already has an account."
+      action_html: "If it was you, %{sign_in_link} or %{reset_link}."
+      sign_in_link_text: "sign in"
+      reset_link_text: "reset your password"
+      sign_in_text: "If it was you, sign in:"
+      reset_text: "Or reset your password:"
+      ignore: "If it was not you, you can ignore this email. Your account has not changed."
 
   passwords_mailer:
     reset:

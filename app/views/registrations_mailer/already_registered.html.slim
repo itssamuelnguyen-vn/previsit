@@ -1,0 +1,9 @@
+- ApplicationMailer::MAIL_LOCALES.each_with_index do |locale, index|
+  - if index.positive?
+    hr
+  div lang=locale
+    p = t(".intro", locale: locale)
+    p = t(".action_html", locale: locale,
+          sign_in_link: link_to(t(".sign_in_link_text", locale: locale), new_session_url),
+          reset_link: link_to(t(".reset_link_text", locale: locale), new_password_url))
+    p = t(".ignore", locale: locale)

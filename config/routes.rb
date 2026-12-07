@@ -13,8 +13,11 @@ Rails.application.routes.draw do
   # redirected by the Localization concern; an unknown locale (/xx/...) matches no route (404).
   scope "(:locale)", locale: /en|vi/ do
     resource :session
-    resource :registration, only: %i[new create]
+    resource :registration, only: %i[new create] do
+      get :check_email
+    end
     resources :passwords, param: :token
+    resources :confirmations, only: %i[ show update ], param: :token
 
     root "home#index"
   end
