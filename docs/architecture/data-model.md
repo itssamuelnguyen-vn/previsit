@@ -31,14 +31,14 @@ erDiagram
 
 ### users
 
-Created by the Rails 8 authentication generator, plus `role`.
-**To verify:** when we run the generator, check that the column names below match what it creates.
+Created by the Rails 8 authentication generator, plus `role`. Column names checked against the generator on 2026-12-07.
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `email_address` | string | no | | Unique index (from the generator) |
 | `password_digest` | string | no | | From the generator |
-| `role` | string | no | | `patient` or `doctor` (BR-001) |
+| `role` | string | no | `'patient'` | `patient` or `doctor` (BR-001). Doctors are created by the seed script |
+| `created_at`, `updated_at` | datetime | no | | |
 
 **Constraints**
 
