@@ -16,7 +16,9 @@ class SessionsController < ApplicationController
         redirect_to check_email_registration_path, status: :see_other
       end
     else
-      redirect_to new_session_path, alert: t(".invalid")
+      # Render, not redirect, so the email stays in the field (the password field is never filled again).
+      flash.now[:alert] = t(".invalid")
+      render :new, status: :unprocessable_content
     end
   end
 

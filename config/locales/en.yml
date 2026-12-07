@@ -3,6 +3,7 @@
 
 en:
   locale_name: English
+  doctor_name: Dr. %{name}
   layout:
     skip_to_content: Skip to main content
     menu: Menu
@@ -18,12 +19,13 @@ en:
     index:
       title: Your doctor knows why you're coming, before you walk in.
       intro: Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.
-      signed_in_note: You're signed in. Booking opens soon.
+      signed_in_note_patient: You're signed in. Booking opens soon.
+      signed_in_note_doctor: You're signed in. Managing your work schedule opens soon.
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
       example_date: Thursday 10 December 2026
-      example_doctor: Dr. Lan Pham (demo)
+      example_doctor: Lan Pham (demo)
       example_specialty: General practice · 30 minutes
       example_status: Form sent
       steps:
@@ -141,14 +143,11 @@ en:
         user:
           attributes:
             email_address:
-              format: "%{message}"
               blank: Please enter your email.
               invalid: This email doesn't look right. Please check it.
             password:
-              format: "%{message}"
               blank: Please enter a password.
               too_short: Your password needs at least %{count} characters.
               password_too_long: Your password is too long. Please use a shorter one.
             password_confirmation:
-              format: "%{message}"
               confirmation: Passwords don't match. Please enter both again.

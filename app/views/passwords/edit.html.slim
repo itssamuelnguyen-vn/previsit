@@ -1,7 +1,8 @@
 - content_for :title, t(".heading")
 
-div class="w-full max-w-md mx-auto grid gap-5"
+div class="page-column"
   h1.page-title = t(".heading")
+  = render_flash_once
 
   = form_with url: password_path(params[:token]), method: :put, class: "card grid gap-4" do |form|
     div

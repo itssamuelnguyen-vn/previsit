@@ -1,0 +1,35 @@
+require "rails_helper"
+
+RSpec.describe "Home", type: :request do
+  # TEST FIXTURE ONLY — not a real secret
+  def sign_in_as(user)
+    post session_path, params: { email_address: user.email_address, password: "password123" }
+  end
+
+  describe "the note for a signed-in user" do
+    it "tells a doctor about the work schedule, not about booking", :aggregate_failures do
+      sign_in_as(create(:user, :doctor, password: "password123"))
+      get root_path(locale: :vi)
+
+      expect(response.body).to include("Bạn đã đăng nhập. Sắp có chức năng quản lý lịch làm việc.")
+      expect(response.body).not_to include("đặt lịch hẹn.")
+    end
+
+    it "tells a patient that booking opens soon" do
+      sign_in_as(create(:user, password: "password123"))
+      get root_path
+
+      expect(response.body).to include("You&#39;re signed in. Booking opens soon.")
+    end
+  end
+
+  describe "the sample appointment card" do
+    it "adds the doctor title from the locale", :aggregate_failures do
+      get root_path
+      expect(response.body).to include("Dr. Lan Pham (demo)")
+
+      get root_path(locale: :vi)
+      expect(response.body).to include("BS. Lan Pham (demo)")
+    end
+  end
+end

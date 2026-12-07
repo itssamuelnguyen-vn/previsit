@@ -3,7 +3,7 @@ div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-cen
     h1 class="text-[clamp(1.875rem,5vw,3rem)] leading-[1.05] font-bold tracking-tight" = t(".title")
     p class="text-lg text-muted" = t(".intro")
     - if Current.user
-      p class="flash flash-info" = t(".signed_in_note")
+      p class="flash flash-info" = t(Current.user.doctor? ? ".signed_in_note_doctor" : ".signed_in_note_patient")
     - else
       div class="flex flex-wrap gap-3"
         = link_to t(".sign_up"), new_registration_path, class: "btn btn-primary"
@@ -15,7 +15,7 @@ div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-cen
     span class="text-4xl font-bold text-ink leading-none" 09:30
     span = t(".example_date")
     hr class="border-0 border-t border-dashed border-soft-ink/40 my-1"
-    b class="text-ink" = t(".example_doctor")
+    b class="text-ink" = doctor_name(t(".example_doctor"))
     span class="text-sm" = t(".example_specialty")
     span class="badge bg-surface text-ok justify-self-start" = t(".example_status")
 

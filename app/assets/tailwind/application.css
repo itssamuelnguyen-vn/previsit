@@ -66,6 +66,15 @@
     letter-spacing: -0.02em;
   }
 
+  /* The narrow column of a form page; the flash goes inside it (render_flash_once). */
+  .page-column {
+    display: grid;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+  }
+
   .page-sub {
     margin-top: 0.25rem;
     color: var(--color-muted);

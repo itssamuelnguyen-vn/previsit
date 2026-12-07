@@ -16,12 +16,12 @@ module FormErrorsHelper
     end
   end
 
-  # One message per field: each one is already a full sentence (docs/design/README.md, voice),
-  # so a second one ("Please enter your email." and "This email doesn't look right.") only adds noise.
+  # The message only, not the full message: the label above the field already names it
+  # (docs/design/README.md, voice). One message per field, each one a full sentence.
   def field_error(record, attribute)
     return if record.errors[attribute].empty?
 
-    tag.p(record.errors.full_messages_for(attribute).first, id: field_error_id(record, attribute), class: "field-error")
+    tag.p(record.errors.messages_for(attribute).first, id: field_error_id(record, attribute), class: "field-error")
   end
 
   private
