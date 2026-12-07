@@ -3,5 +3,5 @@ nav class="flex items-center gap-3 text-sm" aria-label=t("layout.language")
     - if locale == I18n.locale
       span class="font-semibold text-ink" aria-current="true" = t("locale_name", locale: locale)
     - else
-      = link_to t("locale_name", locale: locale), locale_switch_path(locale), lang: locale,
+      = link_to t("locale_name", locale: locale), locale_switch_path(locale), lang: locale, hreflang: locale,
           class: "text-muted underline hover:no-underline"

@@ -11,7 +11,7 @@ class User < ApplicationRecord
   # BR-006, BR-007. No uniqueness validation: its "has already been taken" message would tell
   # anyone that an email has an account. The unique index on email_address keeps one account
   # per email (emails are lowercased first, so letter case does not matter).
-  validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
   # has_secure_password already requires a password on create and caps it at 72 bytes.
   validates :password, length: { minimum: 8 }, allow_nil: true
 

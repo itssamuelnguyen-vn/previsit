@@ -11,7 +11,7 @@ header class="bg-surface border-b border-line"
         span class="text-muted"
           span.sr-only = t("layout.signed_in_as")
           '
-          = Current.user.email_address
+          = account_name(Current.user)
         = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary btn-sm"
       - else
         = link_to t("layout.sign_in"), new_session_path, class: "btn btn-secondary btn-sm"
@@ -27,7 +27,7 @@ header class="bg-surface border-b border-line"
           p class="text-sm text-muted break-all"
             span.sr-only = t("layout.signed_in_as")
             '
-            = Current.user.email_address
+            = account_name(Current.user)
           = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
         - else
           = link_to t("layout.sign_up"), new_registration_path, class: "btn btn-primary w-full"

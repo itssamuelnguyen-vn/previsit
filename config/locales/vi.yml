@@ -2,158 +2,153 @@
 # Rails' own messages (validation errors, dates) come from the rails-i18n gem.
 
 vi:
-  locale_name: "Tiếng Việt"
-
+  locale_name: Tiếng Việt
   layout:
-    skip_to_content: "Bỏ qua, tới nội dung chính"
-    menu: "Menu"
-    language: "Ngôn ngữ"
-    signed_in_as: "Đang đăng nhập với"
-    sign_in: "Đăng nhập"
-    sign_up: "Tạo tài khoản"
-    sign_out: "Đăng xuất"
-    footer_note: "PreVisit là bản demo cho portfolio, dữ liệu giả. Tóm tắt AI không bao giờ đưa ra chẩn đoán."
-
+    skip_to_content: Chuyển đến nội dung chính
+    menu: Menu
+    language: Ngôn ngữ
+    signed_in_as: 'Đang đăng nhập:'
+    sign_in: Đăng nhập
+    sign_up: Đăng ký
+    sign_out: Đăng xuất
+    footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
   rate_limit:
-    try_again_later: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau."
-
+    try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
   home:
     index:
-      title: "Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám."
-      intro: "Đặt lịch khám 30 phút, cho chúng tôi biết triệu chứng trước khi đến, và bác sĩ sẽ đọc một bản tóm tắt ngắn trước."
-      signed_in_note: "Bạn đã đăng nhập. Tính năng đặt lịch khám sẽ sớm có."
-      sign_up: "Tạo tài khoản"
-      sign_in: "Đăng nhập"
-      example_label: "Lịch hẹn mẫu"
-      example_date: "Thứ Năm, 10 tháng 12, 2026"
-      example_doctor: "BS. Lan Pham (demo)"
-      example_specialty: "Đa khoa · 30 phút"
-      example_status: "Đã gửi phiếu"
+      title: Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám.
+      intro: Đặt lịch hẹn 30 phút, kể triệu chứng trước khi đến, và bác sĩ sẽ đọc bản tóm tắt ngắn trước buổi khám.
+      signed_in_note: Bạn đã đăng nhập. Sắp có chức năng đặt lịch hẹn.
+      sign_up: Đăng ký
+      sign_in: Đăng nhập
+      example_label: Lịch hẹn mẫu
+      example_date: Thứ Năm, 10 tháng 12, 2026
+      example_doctor: BS. Lan Pham (demo)
+      example_specialty: Đa khoa · 30 phút
+      example_status: Đã gửi phiếu khám
       steps:
         book:
-          title: "Chọn giờ khám"
-          body: "Chọn bác sĩ và một khung giờ 30 phút còn trống."
+          title: Đặt lịch hẹn
+          body: Chọn bác sĩ và một khung giờ còn trống.
         form:
-          title: "Điền phiếu khám"
-          body: "Triệu chứng, từ khi nào, nặng ra sao. Sửa được tới 10 phút trước giờ khám."
+          title: Điền phiếu khám
+          body: Kể triệu chứng, bắt đầu từ khi nào và nặng ra sao. Bạn có thể sửa đến 10 phút trước giờ hẹn.
         ready:
-          title: "Bác sĩ đã sẵn sàng"
-          body: "Bản tóm tắt AI ngắn gọn từ chính lời bạn, không bao giờ là chẩn đoán."
-
+          title: Bác sĩ đã sẵn sàng
+          body: Bác sĩ đọc bản tóm tắt ngắn do AI viết lại từ lời bạn. AI không đưa ra chẩn đoán.
   sessions:
     new:
-      heading: "Đăng nhập"
-      intro: "Dùng địa chỉ email bạn đã xác nhận."
-      email_label: "Địa chỉ email"
-      password_label: "Mật khẩu"
-      email_placeholder: "Nhập địa chỉ email của bạn"
-      password_placeholder: "Nhập mật khẩu"
-      submit: "Đăng nhập"
-      forgot_password: "Quên mật khẩu?"
-      sign_up: "Tạo tài khoản"
+      heading: Đăng nhập
+      intro: Dùng email bạn đã xác nhận khi đăng ký.
+      email_label: Email
+      password_label: Mật khẩu
+      submit: Đăng nhập
+      forgot_password: Quên mật khẩu?
+      sign_up: Đăng ký
     create:
-      invalid: "Email hoặc mật khẩu không đúng. Vui lòng thử lại."
-
+      invalid: Email hoặc mật khẩu không đúng. Vui lòng thử lại.
   registrations:
     new:
-      title: "Đăng ký"
-      heading: "Tạo tài khoản bệnh nhân"
-      errors_heading:
-        one: "Có 1 lỗi nên chưa tạo được tài khoản:"
-        other: "Có %{count} lỗi nên chưa tạo được tài khoản:"
-      email_placeholder: "Nhập địa chỉ email của bạn"
-      password_placeholder: "Ít nhất 8 ký tự"
-      password_confirmation_placeholder: "Nhập lại mật khẩu"
-      submit: "Đăng ký"
-      have_account: "Đã có tài khoản?"
-      sign_in: "Đăng nhập"
+      title: Đăng ký
+      heading: Đăng ký tài khoản bệnh nhân
+      errors_heading: Vui lòng kiểm tra lại thông tin bên dưới.
+      password_hint: Ít nhất 8 ký tự
+      submit: Đăng ký
+      have_account: Đã có tài khoản?
+      sign_in: Đăng nhập
     check_email:
-      title: "Kiểm tra email"
-      heading: "Kiểm tra email của bạn"
-      body: "Nếu địa chỉ email này dùng được, chúng tôi đã gửi một thư tới đó. Hãy mở thư để xác nhận tài khoản, rồi đăng nhập."
-      no_email: "Sau vài phút vẫn chưa nhận được thư? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận lại liên kết xác nhận."
-      sign_in: "Đến trang đăng nhập"
-
+      title: Kiểm tra email
+      heading: Kiểm tra email của bạn
+      body: Chúng tôi đã gửi email đến địa chỉ bạn vừa nhập. Bạn hãy mở email và làm theo hướng dẫn.
+      no_email: Chưa nhận được email sau vài phút? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận liên kết mới.
+      sign_in: Đến trang đăng nhập
   confirmations:
-    invalid_token: "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy đăng nhập bằng email và mật khẩu để nhận liên kết mới."
+    invalid_token: Liên kết xác nhận không còn dùng được. Bạn hãy đăng nhập bằng email và mật khẩu để nhận liên kết mới.
     show:
-      title: "Xác nhận email"
-      heading: "Xác nhận email của bạn"
-      body: "Bấm nút bên dưới để xác nhận địa chỉ email và hoàn tất việc tạo tài khoản."
-      submit: "Xác nhận email của tôi"
+      title: Xác nhận email
+      heading: Xác nhận email của bạn
+      body: Bấm nút bên dưới để xác nhận email và hoàn tất đăng ký.
+      submit: Xác nhận email
     update:
-      success: "Email của bạn đã được xác nhận. Bây giờ bạn có thể đăng nhập."
-
+      success: Đã xác nhận email. Bạn có thể đăng nhập ngay.
   passwords:
-    invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
+    invalid_token: Liên kết đặt lại mật khẩu không còn dùng được. Bạn hãy yêu cầu liên kết mới.
     new:
-      heading: "Quên mật khẩu?"
-      intro: "Chúng tôi gửi liên kết đặt lại nếu email này có tài khoản."
-      email_label: "Địa chỉ email"
-      email_placeholder: "Nhập địa chỉ email của bạn"
-      submit: "Gửi hướng dẫn đặt lại mật khẩu"
+      heading: Quên mật khẩu?
+      intro: Chúng tôi sẽ gửi liên kết đặt lại mật khẩu nếu email này có tài khoản.
+      email_label: Email
+      submit: Gửi liên kết đặt lại mật khẩu
     create:
-      sent: "Nếu email này có tài khoản, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."
+      sent: Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu. Bạn hãy kiểm tra hộp thư.
     edit:
-      heading: "Đặt mật khẩu mới"
-      password_label: "Mật khẩu mới"
-      password_confirmation_label: "Nhập lại mật khẩu mới"
-      password_placeholder: "Nhập mật khẩu mới"
-      password_confirmation_placeholder: "Nhập lại mật khẩu mới"
-      submit: "Lưu"
+      heading: Đặt mật khẩu mới
+      password_label: Mật khẩu mới
+      password_confirmation_label: Nhập lại mật khẩu mới
+      submit: Lưu mật khẩu mới
     update:
-      success: "Mật khẩu đã được đặt lại."
-      mismatch: "Mật khẩu nhập lại không khớp."
-
+      success: Đã đổi mật khẩu. Bạn hãy đăng nhập lại.
+      mismatch: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.
   registrations_mailer:
     confirmation:
-      subject: "Xác nhận tài khoản PreVisit"
-      intro: "Cảm ơn bạn đã tạo tài khoản bệnh nhân PreVisit."
-      action_html: "Vui lòng xác nhận địa chỉ email của bạn tại %{link}."
-      link_text: "trang xác nhận này"
-      action_text: "Vui lòng xác nhận địa chỉ email của bạn tại trang sau:"
-      expires: "Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần."
-      ignore: "Nếu bạn không tạo tài khoản này, bạn có thể bỏ qua email này."
+      subject: Xác nhận tài khoản PreVisit
+      intro: Cảm ơn bạn đã đăng ký tài khoản bệnh nhân tại PreVisit.
+      action_html: Vui lòng xác nhận email của bạn tại %{link}.
+      link_text: trang xác nhận này
+      action_text: 'Vui lòng xác nhận email của bạn tại trang sau:'
+      expires: Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần.
+      ignore: Nếu bạn không đăng ký, hãy bỏ qua email này.
     already_registered:
-      subject: "Có người đăng ký bằng email của bạn"
-      intro: "Có người vừa thử tạo tài khoản PreVisit bằng địa chỉ email này, nhưng email này đã có tài khoản."
-      action_html: "Nếu đó là bạn, hãy %{sign_in_link} hoặc %{reset_link}."
-      sign_in_link_text: "đăng nhập"
-      reset_link_text: "đặt lại mật khẩu"
-      sign_in_text: "Nếu đó là bạn, hãy đăng nhập:"
-      reset_text: "Hoặc đặt lại mật khẩu:"
-      ignore: "Nếu đó không phải là bạn, bạn có thể bỏ qua email này. Tài khoản của bạn không thay đổi gì."
-
+      subject: Có người vừa đăng ký bằng email của bạn
+      intro: Có người vừa dùng email này để đăng ký PreVisit, nhưng email này đã có tài khoản.
+      action_html: Nếu đó là bạn, hãy %{sign_in_link} hoặc %{reset_link}.
+      sign_in_link_text: đăng nhập
+      reset_link_text: đặt lại mật khẩu
+      sign_in_text: 'Nếu đó là bạn, hãy đăng nhập:'
+      reset_text: 'Hoặc đặt lại mật khẩu:'
+      ignore: Nếu không phải bạn, hãy bỏ qua email này. Tài khoản của bạn không có gì thay đổi.
   passwords_mailer:
     reset:
-      subject: "Đặt lại mật khẩu"
-      body_html: "Bạn có thể đặt lại mật khẩu tại %{link}."
-      link_text: "trang đặt lại mật khẩu"
-      body_text: "Bạn có thể đặt lại mật khẩu tại đường dẫn sau:"
-      expires: "Liên kết này sẽ hết hạn sau %{time}."
-
+      subject: Đặt lại mật khẩu
+      body_html: Bạn có thể đặt lại mật khẩu tại %{link}.
+      link_text: trang đặt lại mật khẩu
+      body_text: 'Bạn có thể đặt lại mật khẩu tại liên kết sau:'
+      expires: Liên kết này sẽ hết hạn sau %{time}.
   activerecord:
     models:
       user:
-        one: "Người dùng"
-        other: "Người dùng"
+        one: Người dùng
+        other: Người dùng
       doctor_profile:
-        one: "Hồ sơ bác sĩ"
-        other: "Hồ sơ bác sĩ"
+        one: Hồ sơ bác sĩ
+        other: Hồ sơ bác sĩ
     attributes:
       user:
-        email_address: "Địa chỉ email"
-        password: "Mật khẩu"
-        password_confirmation: "Xác nhận mật khẩu"
-        role: "Vai trò"
+        email_address: Email
+        password: Mật khẩu
+        password_confirmation: Nhập lại mật khẩu
+        role: Vai trò
       doctor_profile:
-        user: "Người dùng"
-        display_name: "Tên hiển thị"
-        specialty: "Chuyên khoa"
-        bio: "Giới thiệu"
+        user: Người dùng
+        display_name: Tên hiển thị
+        specialty: Chuyên khoa
+        bio: Giới thiệu
     errors:
       models:
         doctor_profile:
           attributes:
             user:
-              not_a_doctor: "phải là bác sĩ"
+              not_a_doctor: phải là bác sĩ
+        user:
+          attributes:
+            email_address:
+              format: "%{message}"
+              blank: Vui lòng nhập email.
+              invalid: Email chưa đúng định dạng. Bạn vui lòng kiểm tra lại.
+            password:
+              format: "%{message}"
+              blank: Vui lòng nhập mật khẩu.
+              too_short: Mật khẩu cần ít nhất %{count} ký tự.
+              password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
+            password_confirmation:
+              format: "%{message}"
+              confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

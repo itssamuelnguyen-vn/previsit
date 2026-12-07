@@ -29,8 +29,8 @@ RSpec.describe RegistrationsMailer, type: :mailer do
     end
 
     it "BR-072: has the Vietnamese text before the English text", :aggregate_failures do
-      vietnamese = text.index("Cảm ơn bạn đã tạo tài khoản bệnh nhân PreVisit.")
-      english = text.index("Thanks for creating a PreVisit patient account.")
+      vietnamese = text.index("Cảm ơn bạn đã đăng ký tài khoản bệnh nhân tại PreVisit.")
+      english = text.index("Thanks for signing up for a PreVisit patient account.")
 
       expect(vietnamese).to be_present
       expect(english).to be_present
@@ -45,7 +45,7 @@ RSpec.describe RegistrationsMailer, type: :mailer do
 
     it "goes to the existing account, in Vietnamese and English", :aggregate_failures do
       expect(mail.to).to eq([ "taken@example.com" ])
-      expect(mail.subject).to eq("Có người đăng ký bằng email của bạn / Someone tried to sign up with your email")
+      expect(mail.subject).to eq("Có người vừa đăng ký bằng email của bạn / Someone tried to sign up with your email")
     end
 
     it "links to sign in and to reset the password, and has no confirmation link", :aggregate_failures do

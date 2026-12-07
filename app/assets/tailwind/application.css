@@ -159,6 +159,8 @@
     margin-top: 0.25rem;
     font-size: 13px;
     color: var(--color-urgent);
+    /* Avoids one short word alone on the last line ("cả hai / ô."). */
+    text-wrap: pretty;
   }
 
   .flash {

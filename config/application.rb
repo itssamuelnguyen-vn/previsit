@@ -50,6 +50,10 @@ module Previsit
     config.i18n.available_locales = %i[en vi]
     config.i18n.default_locale = :en
 
+    # Lets a locale give one attribute its own full error sentence ("format": "%{message}"),
+    # instead of "<attribute> <message>" (docs/design/README.md, voice).
+    config.active_model.i18n_customize_full_message = true
+
     # The app has no image uploads, and image_processing was removed in PR #16.
     # Without this, Rails tries the default :vips processor and logs a warning at boot.
     config.active_storage.variant_processor = :disabled

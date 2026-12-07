@@ -17,7 +17,7 @@ div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-cen
     hr class="border-0 border-t border-dashed border-soft-ink/40 my-1"
     b class="text-ink" = t(".example_doctor")
     span class="text-sm" = t(".example_specialty")
-    span class="badge badge-ok justify-self-start" = t(".example_status")
+    span class="badge bg-surface text-ok justify-self-start" = t(".example_status")
 
 ol class="grid gap-3 sm:grid-cols-3 list-none p-0"
   - %w[book form ready].each_with_index do |step, index|

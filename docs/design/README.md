@@ -32,7 +32,7 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 
 1. Doctor schedule on a phone: the "Add a slot" box goes **below** the slot list. Layouts use classes, never an inline
    `grid-template-columns`, so responsive rules can work.
-2. The ☰ menu on a phone holds the navigation links, the language link and Sign out (or Sign in / Create account).
+2. The ☰ menu on a phone holds the navigation links, the language link and Sign out (or Sign in / Sign up).
 3. The doctor's page shows the **patient's email**: `users` has no name column, and the data model does not change.
    A patient name is in the PRD "Later" list (never sent to the LLM).
 4. Doctor names match the seeds: "Dr. Lan Pham (demo)".
@@ -55,7 +55,7 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 | Doctor: pre-visit summary | Patient's answers beside the summary; pending, ready, stale, failed + Retry, no form yet; urgent mark; "AI-generated" label | BR-051 to BR-059 |
 | Errors and notices | Success, info, warning, error flashes; 404 page | BR-071 |
 
-Header variants: signed out (language, sign in, create account), patient (Book a visit, My appointments),
+Header variants: signed out (language, sign in, sign up), patient (Book a visit, My appointments),
 doctor (Schedule, Today). On a phone everything moves into the ☰ menu, Sign out included. Every page has the footer line "fake data, the AI summary never gives a diagnosis".
 
 ## What is built (UI foundation, 2026-12-07)
@@ -70,6 +70,39 @@ doctor (Schedule, Today). On a phone everything moves into the ☰ menu, Sign ou
 | Restyled pages | home, sign in, sign up, check email, confirm email, forgot and reset password |
 
 New screens (schedule, booking, appointments, intake form, summary) use these pieces and follow `index.html`.
+
+## Voice and words
+
+Every text in `config/locales/en.yml` and `vi.yml` follows these rules. A new page is checked against them in
+Vietnamese first.
+
+- Speak to the person as **"you" / "bạn"**. Short, polite sentences in a calm clinic voice: clear, never joking,
+  never blaming.
+- Write Vietnamese as a Vietnamese person would say it. **Do not translate word by word** from English.
+- An error says **what to do**, not only what is wrong: "Vui lòng nhập email." rather than "Email không thể để trắng".
+- A field error is **one full sentence written for that field**, not Rails' "[attribute] [message]":
+  `config.active_model.i18n_customize_full_message = true`, and in the locale
+  `activerecord.errors.models.<model>.attributes.<attribute>.format: "%{message}"` plus one key per error
+  (`blank`, `invalid`, `too_short`, `confirmation`, `password_too_long`, …). Only the first error of a field is shown.
+- No placeholder that repeats the label. A rule the person must follow is a hint under the field; when the field has
+  an error, the error replaces the hint.
+- Never state a limit that is not what the code checks (bcrypt's limit is 72 **bytes**, so no "72 characters").
+- Never reveal whether an email has an account (BR-007): say what was done ("we've sent an email"), the same for
+  everyone.
+
+**Terms** — use exactly these words:
+
+| English | Vietnamese |
+|---|---|
+| sign in | đăng nhập |
+| sign up | đăng ký |
+| appointment, visit | lịch hẹn |
+| intake form | phiếu khám |
+| doctor | bác sĩ (before a name: "BS.") |
+| patient | bệnh nhân |
+| email | email (not "thư") |
+| link | liên kết |
+| time slot | khung giờ |
 
 ## Rules for building it
 
