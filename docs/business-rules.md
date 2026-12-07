@@ -20,6 +20,7 @@ Every rule must have at least one automated test.
 | BR-003 | A patient can see and change only their **own** appointments and intake forms. |
 | BR-004 | A doctor can see only appointments booked **with them**, and the intake forms and summaries of those appointments. |
 | BR-005 | Patients **cannot** see the AI summary. The summary is for doctors only. |
+| BR-006 | Sign up needs a valid email address that no other account uses (letter case does not matter), and a password of **at least 8 characters**. |
 
 ## 2. Time slots
 
