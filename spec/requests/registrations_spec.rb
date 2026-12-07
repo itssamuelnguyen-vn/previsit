@@ -91,7 +91,7 @@ RSpec.describe "Registrations", type: :request do
           expect { sign_up(valid_user_params.merge(short).merge(email_address: "taken@example.com")) }.not_to have_enqueued_mail
 
           expect([ new_email, response.status ]).to eq([ 422, 422 ])
-          expect(response.body).to include("is too short (minimum is 8 characters)")
+          expect(response.body).to include("Your password needs at least 8 characters.")
           expect(response.body).not_to include("has already been taken")
         end
       end
@@ -100,7 +100,7 @@ RSpec.describe "Registrations", type: :request do
         it "does not create the user and shows the form again", :aggregate_failures do
           expect { sign_up(valid_user_params.merge(email_address: "not-an-email")) }.not_to change(User, :count)
           expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("is invalid")
+          expect(response.body).to include("This email doesn&#39;t look right. Please check it.")
         end
       end
     end

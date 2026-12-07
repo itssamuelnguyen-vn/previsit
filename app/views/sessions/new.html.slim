@@ -9,11 +9,11 @@ div class="w-full max-w-md mx-auto grid gap-5"
     div
       = form.label :email_address, t(".email_label"), class: "label"
       = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
-          placeholder: t(".email_placeholder"), value: params[:email_address], class: "input"
+          value: params[:email_address], class: "input"
     div
       = form.label :password, t(".password_label"), class: "label"
       = form.password_field :password, required: true, autocomplete: "current-password",
-          placeholder: t(".password_placeholder"), maxlength: 72, class: "input"
+          maxlength: 72, class: "input"
     = form.submit t(".submit"), class: "btn btn-primary w-full"
     div class="flex flex-wrap justify-between gap-2 text-sm"
       = link_to t(".forgot_password"), new_password_path

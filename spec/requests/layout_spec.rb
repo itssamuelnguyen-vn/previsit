@@ -18,7 +18,7 @@ RSpec.describe "Layout", type: :request do
     it "has the footer in Vietnamese under /vi" do
       get root_path(locale: :vi)
 
-      expect(response.body).to include("PreVisit là bản demo cho portfolio, dữ liệu giả. Tóm tắt AI không bao giờ đưa ra chẩn đoán.")
+      expect(response.body).to include("PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.")
     end
 
     it "uses the self-hosted Be Vietnam Pro font, not Google Fonts", :aggregate_failures do
@@ -87,9 +87,9 @@ RSpec.describe "Layout", type: :request do
       # TEST FIXTURE ONLY — not a real secret
       post registration_path(locale: :vi), params: { user: { email_address: "new@example.com", password: "short", password_confirmation: "short" } }
 
-      expect(Nokogiri::HTML(response.body).at_css("p#user_password_error")&.text).to eq("Mật khẩu quá ngắn (tối thiểu 8 ký tự)")
+      expect(Nokogiri::HTML(response.body).at_css("p#user_password_error")&.text).to eq("Mật khẩu cần ít nhất 8 ký tự.")
       expect(count("p#user_password_hint")).to eq(0)
-      expect(response.body).to include("Vui lòng sửa 1 ô bên dưới.")
+      expect(response.body).to include("Vui lòng kiểm tra lại thông tin bên dưới.")
     end
 
     it "shows the password rule as a hint under the field, not as a placeholder", :aggregate_failures do
@@ -99,6 +99,46 @@ RSpec.describe "Layout", type: :request do
       expect(count('input#user_password[aria-describedby="user_password_hint"]')).to eq(1)
       expect(count("input#user_password[placeholder]")).to eq(0)
       expect(response.body).to include("Ít nhất 8 ký tự")
+    end
+  end
+
+  describe "BR-070: sign-up error messages are full sentences written for each field" do
+    # TEST FIXTURE ONLY — not a real secret
+    def sign_up(locale, password_confirmation:, email: "new@example.com")
+      post registration_path(locale: locale),
+           params: { user: { email_address: email, password: "password123", password_confirmation: password_confirmation } }
+    end
+
+    def error_for(attribute)
+      Nokogiri::HTML(response.body).at_css("p#user_#{attribute}_error")&.text
+    end
+
+    it "says the passwords don't match, in English and Vietnamese", :aggregate_failures do
+      sign_up(:en, password_confirmation: "different123")
+      expect(error_for(:password_confirmation)).to eq("Passwords don't match. Please enter both again.")
+
+      sign_up(:vi, password_confirmation: "different123")
+      expect(error_for(:password_confirmation)).to eq("Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.")
+    end
+
+    it "asks for the email when it is missing", :aggregate_failures do
+      sign_up(:vi, password_confirmation: "password123", email: "")
+      expect(error_for(:email_address)).to eq("Vui lòng nhập email.")
+    end
+
+    it "explains a password over bcrypt's 72-byte limit, even when it has fewer than 72 Vietnamese characters" do
+      # 25 characters, 75 bytes: "ậ" takes 3 bytes in UTF-8. The browser's maxlength="72" counts characters.
+      long = "ậ" * 25
+      post registration_path(locale: :vi), params: { user: { email_address: "new@example.com", password: long, password_confirmation: long } }
+
+      expect(error_for(:password)).to eq("Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.")
+    end
+
+    it "labels the third field \"Repeat password\" with no placeholder", :aggregate_failures do
+      get new_registration_path(locale: :vi)
+
+      expect(Nokogiri::HTML(response.body).at_css('label[for="user_password_confirmation"]').text).to eq("Nhập lại mật khẩu")
+      expect(count("input[placeholder]")).to eq(0)
     end
   end
 

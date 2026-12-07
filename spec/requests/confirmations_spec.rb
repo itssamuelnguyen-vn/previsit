@@ -9,7 +9,7 @@ RSpec.describe "Confirmations", type: :request do
       get confirmation_path(token)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Confirm my email")
+      expect(response.body).to include("Confirm email")
       expect(user.reload).not_to be_confirmed
     end
   end
@@ -33,7 +33,7 @@ RSpec.describe "Confirmations", type: :request do
         patch confirmation_path(token)
         follow_redirect!
 
-        expect(response.body).to include("The confirmation link is invalid or has expired.")
+        expect(response.body).to include("This confirmation link no longer works.")
       end
     end
 

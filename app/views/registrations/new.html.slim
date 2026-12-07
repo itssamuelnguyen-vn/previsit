@@ -4,13 +4,13 @@ div class="w-full max-w-md mx-auto grid gap-5"
   h1.page-title = t(".heading")
 
   - if @user.errors.any?
-    div class="flash flash-alert" role="alert" = t(".errors_heading", count: @user.errors.count)
+    div class="flash flash-alert" role="alert" = t(".errors_heading")
 
   = form_with model: @user, url: registration_path, class: "card grid gap-4" do |form|
     div
       = form.label :email_address, class: "label"
       = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
-          placeholder: t(".email_placeholder"), class: "input", **field_error_attributes(@user, :email_address)
+          class: "input", **field_error_attributes(@user, :email_address)
       = field_error(@user, :email_address)
     div
       = form.label :password, class: "label"
@@ -23,7 +23,7 @@ div class="w-full max-w-md mx-auto grid gap-5"
     div
       = form.label :password_confirmation, class: "label"
       = form.password_field :password_confirmation, required: true, autocomplete: "new-password",
-          placeholder: t(".password_confirmation_placeholder"), minlength: 8, maxlength: 72, class: "input",
+          minlength: 8, maxlength: 72, class: "input",
           **field_error_attributes(@user, :password_confirmation)
       = field_error(@user, :password_confirmation)
     = form.submit t(".submit"), class: "btn btn-primary w-full"

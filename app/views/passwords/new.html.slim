@@ -9,5 +9,5 @@ div class="w-full max-w-md mx-auto grid gap-5"
     div
       = form.label :email_address, t(".email_label"), class: "label"
       = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
-          placeholder: t(".email_placeholder"), value: params[:email_address], class: "input"
+          value: params[:email_address], class: "input"
     = form.submit t(".submit"), class: "btn btn-primary w-full"

@@ -7,9 +7,9 @@ div class="w-full max-w-md mx-auto grid gap-5"
     div
       = form.label :password, t(".password_label"), class: "label"
       = form.password_field :password, required: true, autocomplete: "new-password",
-          placeholder: t(".password_placeholder"), maxlength: 72, class: "input"
+          maxlength: 72, class: "input"
     div
       = form.label :password_confirmation, t(".password_confirmation_label"), class: "label"
       = form.password_field :password_confirmation, required: true, autocomplete: "new-password",
-          placeholder: t(".password_confirmation_placeholder"), maxlength: 72, class: "input"
+          maxlength: 72, class: "input"
     = form.submit t(".submit"), class: "btn btn-primary w-full"

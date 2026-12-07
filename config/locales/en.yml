@@ -2,158 +2,153 @@
 # Rails' own messages (validation errors, dates) come from the rails-i18n gem.
 
 en:
-  locale_name: "English"
-
+  locale_name: English
   layout:
-    skip_to_content: "Skip to main content"
-    menu: "Menu"
-    language: "Language"
-    signed_in_as: "Signed in as"
-    sign_in: "Sign in"
-    sign_up: "Create account"
-    sign_out: "Sign out"
-    footer_note: "PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis."
-
+    skip_to_content: Skip to main content
+    menu: Menu
+    language: Language
+    signed_in_as: Signed in as
+    sign_in: Sign in
+    sign_up: Sign up
+    sign_out: Sign out
+    footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
   rate_limit:
-    try_again_later: "Try again later."
-
+    try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
     index:
-      title: "Your doctor knows why you're coming, before you walk in."
-      intro: "Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first."
-      signed_in_note: "You are signed in. Booking a visit opens soon."
-      sign_up: "Create account"
-      sign_in: "Sign in"
-      example_label: "Example appointment"
-      example_date: "Thursday 10 December 2026"
-      example_doctor: "Dr. Lan Pham (demo)"
-      example_specialty: "General practice · 30 minutes"
-      example_status: "Form sent"
+      title: Your doctor knows why you're coming, before you walk in.
+      intro: Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.
+      signed_in_note: You're signed in. Booking opens soon.
+      sign_up: Sign up
+      sign_in: Sign in
+      example_label: Example appointment
+      example_date: Thursday 10 December 2026
+      example_doctor: Dr. Lan Pham (demo)
+      example_specialty: General practice · 30 minutes
+      example_status: Form sent
       steps:
         book:
-          title: "Book a slot"
-          body: "Pick a doctor and a free 30-minute time."
+          title: Book a visit
+          body: Pick a doctor and a free 30-minute time.
         form:
-          title: "Fill in the form"
-          body: "Symptoms, since when, how bad. Edit it until 10 minutes before."
+          title: Fill in the form
+          body: Your symptoms, when they started and how bad they are. You can edit it until 10 minutes before your visit.
         ready:
-          title: "Your doctor is ready"
-          body: "A short AI summary of your own words, never a diagnosis."
-
+          title: Your doctor is ready
+          body: A short AI summary of your own words, never a diagnosis.
   sessions:
     new:
-      heading: "Sign in"
-      intro: "Use the email address you confirmed."
-      email_label: "Email address"
-      password_label: "Password"
-      email_placeholder: "Enter your email address"
-      password_placeholder: "Enter your password"
-      submit: "Sign in"
-      forgot_password: "Forgot password?"
-      sign_up: "Create an account"
+      heading: Sign in
+      intro: Use the email address you confirmed.
+      email_label: Email
+      password_label: Password
+      submit: Sign in
+      forgot_password: Forgot password?
+      sign_up: Sign up
     create:
-      invalid: "Try another email address or password."
-
+      invalid: Email or password is incorrect. Please try again.
   registrations:
     new:
-      title: "Sign up"
-      heading: "Create a patient account"
-      errors_heading:
-        one: "Please fix 1 field below."
-        other: "Please fix %{count} fields below."
-      email_placeholder: "Enter your email address"
-      password_hint: "At least 8 characters"
-      password_confirmation_placeholder: "Repeat your password"
-      submit: "Sign up"
-      have_account: "Already have an account?"
-      sign_in: "Sign in"
+      title: Sign up
+      heading: Create a patient account
+      errors_heading: Please check the details below.
+      password_hint: At least 8 characters
+      submit: Sign up
+      have_account: Already have an account?
+      sign_in: Sign in
     check_email:
-      title: "Check your email"
-      heading: "Check your email"
-      body: "If this email address can be used, we have sent a message to it. Open it to confirm your account, then sign in."
-      no_email: "No email after a few minutes? Check your spam folder, or try to sign in with your email and password to get the confirmation link again."
-      sign_in: "Go to sign in"
-
+      title: Check your email
+      heading: Check your email
+      body: We've sent an email to the address you entered. Open it and follow the steps inside.
+      no_email: No email after a few minutes? Check your spam folder, or sign in with your email and password to get a new link.
+      sign_in: Go to sign in
   confirmations:
-    invalid_token: "The confirmation link is invalid or has expired. Sign in with your email and password to get a new one."
+    invalid_token: This confirmation link no longer works. Sign in with your email and password to get a new one.
     show:
-      title: "Confirm your email"
-      heading: "Confirm your email"
-      body: "Press the button to confirm your email address and finish creating your account."
-      submit: "Confirm my email"
+      title: Confirm your email
+      heading: Confirm your email
+      body: Press the button to confirm your email and finish signing up.
+      submit: Confirm email
     update:
-      success: "Your email is confirmed. You can sign in now."
-
+      success: Your email is confirmed. You can sign in now.
   passwords:
-    invalid_token: "Password reset link is invalid or has expired."
+    invalid_token: This reset link no longer works. Please ask for a new one.
     new:
-      heading: "Forgot your password?"
-      intro: "We'll send a reset link if this email address has an account."
-      email_label: "Email address"
-      email_placeholder: "Enter your email address"
-      submit: "Email reset instructions"
+      heading: Forgot your password?
+      intro: We'll send a reset link if this email address has an account.
+      email_label: Email
+      submit: Send reset link
     create:
-      sent: "Password reset instructions sent (if user with that email address exists)."
+      sent: If this email has an account, we've sent a reset link. Please check your inbox.
     edit:
-      heading: "Update your password"
-      password_label: "New password"
-      password_confirmation_label: "Repeat the new password"
-      password_placeholder: "Enter new password"
-      password_confirmation_placeholder: "Repeat new password"
-      submit: "Save"
+      heading: Set a new password
+      password_label: New password
+      password_confirmation_label: Repeat the new password
+      submit: Save new password
     update:
-      success: "Password has been reset."
-      mismatch: "Passwords did not match."
-
+      success: Your password is changed. Please sign in.
+      mismatch: Passwords don't match. Please enter both again.
   registrations_mailer:
     confirmation:
-      subject: "Confirm your PreVisit account"
-      intro: "Thanks for creating a PreVisit patient account."
-      action_html: "Please confirm your email address on %{link}."
-      link_text: "this confirmation page"
-      action_text: "Please confirm your email address on this page:"
-      expires: "The link is valid for 24 hours and works once."
-      ignore: "If you did not create this account, you can ignore this email."
+      subject: Confirm your PreVisit account
+      intro: Thanks for signing up for a PreVisit patient account.
+      action_html: Please confirm your email address on %{link}.
+      link_text: this confirmation page
+      action_text: 'Please confirm your email address on this page:'
+      expires: The link is valid for 24 hours and works once.
+      ignore: If you didn't sign up, you can ignore this email.
     already_registered:
-      subject: "Someone tried to sign up with your email"
-      intro: "Someone tried to create a PreVisit account with this email address, but it already has an account."
-      action_html: "If it was you, %{sign_in_link} or %{reset_link}."
-      sign_in_link_text: "sign in"
-      reset_link_text: "reset your password"
-      sign_in_text: "If it was you, sign in:"
-      reset_text: "Or reset your password:"
-      ignore: "If it was not you, you can ignore this email. Your account has not changed."
-
+      subject: Someone tried to sign up with your email
+      intro: Someone just tried to sign up for PreVisit with this email, but it already has an account.
+      action_html: If it was you, %{sign_in_link} or %{reset_link}.
+      sign_in_link_text: sign in
+      reset_link_text: reset your password
+      sign_in_text: 'If it was you, sign in:'
+      reset_text: 'Or reset your password:'
+      ignore: If it wasn't you, you can ignore this email. Nothing has changed in your account.
   passwords_mailer:
     reset:
-      subject: "Reset your password"
-      body_html: "You can reset your password on %{link}."
-      link_text: "this password reset page"
-      body_text: "You can reset your password on this page:"
-      expires: "This link will expire in %{time}."
-
+      subject: Reset your password
+      body_html: You can reset your password on %{link}.
+      link_text: this password reset page
+      body_text: 'You can reset your password on this page:'
+      expires: This link will expire in %{time}.
   activerecord:
     models:
       user:
-        one: "User"
-        other: "Users"
+        one: User
+        other: Users
       doctor_profile:
-        one: "Doctor profile"
-        other: "Doctor profiles"
+        one: Doctor profile
+        other: Doctor profiles
     attributes:
       user:
-        email_address: "Email address"
-        password: "Password"
-        password_confirmation: "Password confirmation"
-        role: "Role"
+        email_address: Email
+        password: Password
+        password_confirmation: Repeat password
+        role: Role
       doctor_profile:
-        user: "User"
-        display_name: "Display name"
-        specialty: "Specialty"
-        bio: "Bio"
+        user: User
+        display_name: Display name
+        specialty: Specialty
+        bio: Bio
     errors:
       models:
         doctor_profile:
           attributes:
             user:
-              not_a_doctor: "must be a doctor"
+              not_a_doctor: must be a doctor
+        user:
+          attributes:
+            email_address:
+              format: "%{message}"
+              blank: Please enter your email.
+              invalid: This email doesn't look right. Please check it.
+            password:
+              format: "%{message}"
+              blank: Please enter a password.
+              too_short: Your password needs at least %{count} characters.
+              password_too_long: Your password is too long. Please use a shorter one.
+            password_confirmation:
+              format: "%{message}"
+              confirmation: Passwords don't match. Please enter both again.
