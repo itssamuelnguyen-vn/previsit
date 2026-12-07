@@ -1,0 +1,11 @@
+FactoryBot.define do
+  factory :user do
+    sequence(:email_address) { |n| "user#{n}@example.com" }
+    password { "password" }
+    role { "patient" }
+
+    trait :doctor do
+      role { "doctor" }
+    end
+  end
+end
