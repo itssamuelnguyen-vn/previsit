@@ -165,6 +165,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Vietnamese and Japanese user interface
 - Mobile app and public API
 - Several intake question sets (`form_version` column on `intake_forms`, default 1)
+- Slots with variable length (needs a PostgreSQL exclusion constraint on `availability_slots` instead of the unique index on `[doctor_id, starts_at]`)
 
 ## 12. Open questions
 

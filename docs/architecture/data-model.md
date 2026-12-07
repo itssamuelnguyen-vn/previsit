@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Status** | Draft. `appointments`, `intake_forms` and `visit_summaries` are decided. `doctors` and `availability_slots` are not designed yet. |
-| **Date** | 2026-11-29 |
+| **Status** | Decided. All v1.0 tables are designed. |
+| **Date** | 2026-12-07 |
 | **Related** | [Business rules v0.3](../business-rules.md), [ADRs](../adr/) |
 
 ## Conventions
@@ -19,6 +19,8 @@
 
 ```mermaid
 erDiagram
+    users ||--o| doctor_profiles : "has (doctor only)"
+    users ||--o{ availability_slots : "offers (doctor)"
     users ||--o{ appointments : "books (patient)"
     availability_slots ||--o{ appointments : "has (max 1 booked)"
     appointments ||--o| intake_forms : "has"
@@ -42,9 +44,51 @@ Created by the Rails 8 authentication generator, plus `role`.
 
 - Check `users_role_check`: `role IN ('patient', 'doctor')` (BR-001, ADR-0003)
 
-### doctors, availability_slots
+There is **no `doctors` table**. A doctor is a `users` row with `role = 'doctor'` (BR-001).
+Data that only doctors have lives in `doctor_profiles`.
 
-Not designed yet (milestone v0.1, BR-010 to BR-013). `appointments.availability_slot_id` points to `availability_slots.id`.
+### doctor_profiles
+
+One profile per doctor (1-to-1 with `users`).
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| `user_id` | bigint | no | | FK → `users`, unique |
+| `specialty` | string | no | | |
+| `bio` | text | yes | | |
+| `created_at`, `updated_at` | datetime | no | | |
+
+**Indexes**
+
+- Unique index on `user_id`: at most one profile per user.
+
+The user must have `role = 'doctor'`. A check constraint cannot look at another table, so this is validated in Ruby only.
+
+### availability_slots
+
+| Column | Type | Null | Default | Notes |
+|---|---|---|---|---|
+| `doctor_id` | bigint | no | | FK → `users`. The user must be a doctor (validated in Ruby) |
+| `starts_at` | datetime | no | | UTC. Minute :00 or :30 (BR-010) |
+| `created_at`, `updated_at` | datetime | no | | |
+
+There is no `ends_at`. Every slot is 30 minutes, so the end is derived: `starts_at + 30 minutes` (BR-010).
+
+**Indexes**
+
+- Unique index on `[doctor_id, starts_at]`: no overlapping slots for one doctor (BR-012). The same index also serves "slots of this doctor, sorted by time".
+
+**Constraints**
+
+- Check `availability_slots_starts_at_check`: `starts_at` is on the 30-minute grid (BR-010):
+  ```sql
+  EXTRACT(MINUTE FROM starts_at) IN (0, 30) AND EXTRACT(SECOND FROM starts_at) = 0
+  ```
+  `EXTRACT(SECOND ...)` includes the fractions of a second, so `= 0` also rejects microseconds.
+  `Asia/Ho_Chi_Minh` is UTC+7, a whole number of hours, so :00 and :30 in UTC are also :00 and :30 in the clinic.
+
+**Why a unique index is enough for BR-012:** two 30-minute slots on a :00/:30 grid either start at the same time or do not overlap at all. So "no overlap" is the same as "no two slots with the same start". This is true **only because of the grid**, so the grid check above is part of BR-012 too.
+If slot length becomes variable, this is no longer true and we need a PostgreSQL exclusion constraint (PRD "Later").
 
 ### appointments
 
@@ -67,6 +111,17 @@ Not designed yet (milestone v0.1, BR-010 to BR-013). `appointments.availability_
 - Check `appointments_cancelled_at_check`: `(status = 'cancelled') = (cancelled_at IS NOT NULL)`. A booked appointment has no `cancelled_at`, and a cancelled one always has it.
 
 Rows are never deleted (BR-024).
+
+**BR-022 and BR-023 are checked in Ruby, not in the database.**
+BR-022: at most 3 upcoming active appointments. BR-023: no two active appointments at the same time.
+
+- Inside the booking transaction, lock the patient row first (`patient.lock!`, which is `SELECT ... FOR UPDATE`), then check both rules, then insert.
+  Two bookings by the same patient wait for each other, so they cannot both pass the check.
+- **Why not the database:** if a race breaks these rules, the harm is low: the patient has one appointment too many and can cancel it.
+  BR-020 (double booking) is different: two patients would come for the same slot, so it is enforced by the database (ADR-0001).
+- **Rejected:** copying `starts_at` into `appointments` to put a unique index on `[patient_id, starts_at]` for BR-023.
+  It duplicates data that already lives in `availability_slots`, and the two copies could get out of sync.
+  BR-022 (a count) cannot be enforced by an index at all.
 
 ### intake_forms
 
@@ -92,9 +147,16 @@ Rows are never deleted (BR-024).
   AND COALESCE(answers ->> 'severity', '') <> ''
   ```
   This rejects a missing key, a JSON `null` and an empty string. The `COALESCE` matters: `answers ->> 'key'` is SQL `NULL` when the key is missing, `NULL <> ''` is `NULL`, and a CHECK constraint **passes** when its result is `NULL`.
-  It does **not** catch a text with only spaces, a wrong type, a severity outside 1–10 or a text that is too long. Those are validated only in Ruby (ADR-0002).
+  It does **not** catch a text with only spaces, a wrong type, a severity outside 1–10 or a text that is too long. Those are validated only in Ruby.
+- Check `intake_forms_symptom_start_check`: `symptom_start` is one value from a fixed list (BR-041):
+  ```sql
+  answers ->> 'symptom_start' IN ('today', '1_3_days', '4_7_days', '1_4_weeks', 'over_1_month')
+  ```
+  A missing key gives `NULL`, and `NULL IN (...)` is `NULL`, so this check passes. The required check above catches the missing key.
+  In Ruby: `validates :symptom_start, inclusion: { in: [...] }`, with the same list.
 
 **`answers` keys** (BR-041): `main_symptom`, `symptom_start`, `severity` (required), `current_medicines`, `allergies`, `other_notes` (optional).
+`symptom_start` is one of `today`, `1_3_days`, `4_7_days`, `1_4_weeks`, `over_1_month`.
 
 **Why `red_flags` is stored but "late" is not:** `red_flags` is a record of what happened. It shows which warning the patient saw at that moment, and the doctor can filter by it. If the keyword list changes later, the old forms still show what the patient was told. "Late" is only a comparison of two times that are already stored, so storing it would only add a value that can get out of sync.
 
@@ -123,6 +185,7 @@ Rows are never deleted (BR-024).
 
 | Value | Rule | Definition |
 |---|---|---|
+| Slot end time | BR-010 | `availability_slots.starts_at + 30 minutes` |
 | Active appointment | BR-020 | `appointments.status = 'booked'` |
 | Form is late | BR-042 | `last_submitted_at > slot start − 1 hour` |
 | Form is locked | BR-043, BR-045 | `now ≥ slot start − 10 minutes`, or the appointment is cancelled |
@@ -145,18 +208,27 @@ After the transaction **commits**, enqueue the summary job with the **summary id
 
 If two edits of the same form arrive at the same time, both try to create a summary for the same version. The unique index rejects one of them, and its whole transaction is rolled back.
 
+**Every status change is a conditional update** on the status we expect (ADR-0002):
+
+| Change | Condition |
+|---|---|
+| `pending` → `ready`, `failed` or `skipped` | `WHERE id = ? AND status = 'pending'` |
+| `failed` → `pending` (Retry) | `WHERE id = ? AND status = 'failed'` |
+
+If 0 rows change, someone else already changed the status: **stop** and do nothing more.
+
 ### Summary job
 
 1. Load the summary by id.
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
-3. If `intake_forms.version > intake_form_version`: set the status to `skipped` and stop. No LLM call (BR-058).
+3. If `intake_forms.version > intake_form_version`: change the status to `skipped` (conditional) and stop. No LLM call (BR-058).
 4. Send only the form answers to the LLM (BR-055).
-5. Success: save `status = 'ready'` and `content` with a **conditional update**, only if the status is still `pending` (`WHERE id = ? AND status = 'pending'`). If 0 rows change, another run already finished: discard the result (BR-057, ADR-0002).
-6. Error: retry up to 3 times with backoff. After that: `status = 'failed'`, save `error_message` (BR-052).
+5. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
+6. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_message` (conditional) (BR-052).
 
 ### Retry (doctor)
 
-`failed` → `pending`, clear `error_message`, enqueue the job again with the same summary id. No new row (BR-052).
+`failed` → `pending` (conditional) and clear `error_message` in the same update. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not enqueue. No new row (BR-052).
 
 Allowed only for the `failed` summary of the **current** form version, and only by the **doctor of the appointment**. The Pundit policy enforces both (ADR-0002).
 
@@ -173,6 +245,4 @@ stateDiagram-v2
 
 ## Open questions
 
-1. **`symptom_start` type.** Is it free text ("3 days ago") or a date?
-2. **`doctors` and `availability_slots`.** Is there a separate `doctors` table, or is a doctor a `users` row with `role = 'doctor'`? Which constraints enforce BR-012 (no overlapping slots)?
-3. **BR-022 and BR-023** (max 3 upcoming appointments, no two at the same time): database or Ruby only?
+None. All questions from the first draft are decided and recorded above.
