@@ -35,19 +35,22 @@
 - `doctor_profiles` with `display_name`, demo seeds (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`),
   DoctorProfile specs, RSpec in random order (PR #22)
 - English and Vietnamese UI, locale in the URL `/en`, `/vi` (PR #23, ADR-0004, BR-070 to BR-072)
+- Patient sign up (PR #24, US-01, BR-002, BR-006): always a patient, signed in after sign up, EN and VI
+- Release process (`docs/release.md`); GitHub rulesets `protect-main` and `protect-release-tags`; CI spec that
+  `en.yml` and `vi.yml` have the same keys
 
 ## In progress
 
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
-  - Done: English and Vietnamese UI with the locale in the URL (PR #23, ADR-0004).
-  - Now: patient sign up (US-01, BR-002, BR-006), branch `feat/patient-sign-up`.
+  - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24).
+  - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. Patient sign up: open the PR, then the owner writes the BR-002 and BR-006 request specs.
-2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
-3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
+1. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
+3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
 Later (not blocking v0.1):
 - ADR-0005 Sidekiq instead of Solid Queue, ADR-0006 provider-agnostic LLM layer (ADR-0004 is now i18n).
