@@ -3,6 +3,7 @@
 
 vi:
   locale_name: Tiếng Việt
+  doctor_name: BS. %{name}
   layout:
     skip_to_content: Chuyển đến nội dung chính
     menu: Menu
@@ -18,12 +19,13 @@ vi:
     index:
       title: Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám.
       intro: Đặt lịch hẹn 30 phút, kể triệu chứng trước khi đến, và bác sĩ sẽ đọc bản tóm tắt ngắn trước buổi khám.
-      signed_in_note: Bạn đã đăng nhập. Sắp có chức năng đặt lịch hẹn.
+      signed_in_note_patient: Bạn đã đăng nhập. Sắp có chức năng đặt lịch hẹn.
+      signed_in_note_doctor: Bạn đã đăng nhập. Sắp có chức năng quản lý lịch làm việc.
       sign_up: Đăng ký
       sign_in: Đăng nhập
       example_label: Lịch hẹn mẫu
       example_date: Thứ Năm, 10 tháng 12, 2026
-      example_doctor: BS. Lan Pham (demo)
+      example_doctor: Lan Pham (demo)
       example_specialty: Đa khoa · 30 phút
       example_status: Đã gửi phiếu khám
       steps:
@@ -141,14 +143,11 @@ vi:
         user:
           attributes:
             email_address:
-              format: "%{message}"
               blank: Vui lòng nhập email.
               invalid: Email chưa đúng định dạng. Bạn vui lòng kiểm tra lại.
             password:
-              format: "%{message}"
               blank: Vui lòng nhập mật khẩu.
               too_short: Mật khẩu cần ít nhất %{count} ký tự.
               password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
             password_confirmation:
-              format: "%{message}"
               confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

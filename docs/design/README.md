@@ -35,7 +35,9 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 2. The ☰ menu on a phone holds the navigation links, the language link and Sign out (or Sign in / Sign up).
 3. The doctor's page shows the **patient's email**: `users` has no name column, and the data model does not change.
    A patient name is in the PRD "Later" list (never sent to the LLM).
-4. Doctor names match the seeds: "Dr. Lan Pham (demo)".
+4. Doctor names match the seeds. `display_name` has **no title** ("Lan Pham (demo)"); views add it from the locale
+   with `doctor_name` ("Dr. Lan Pham (demo)", "BS. Lan Pham (demo)"), in the header and everywhere a doctor's name
+   is shown.
 5. v0.1 creates **one slot at a time**. Creating many slots at once is in the PRD "Later" list.
 6. Home title: "Your doctor knows why you're coming, before you walk in." — Vietnamese:
    "Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám."
@@ -80,10 +82,11 @@ Vietnamese first.
   never blaming.
 - Write Vietnamese as a Vietnamese person would say it. **Do not translate word by word** from English.
 - An error says **what to do**, not only what is wrong: "Vui lòng nhập email." rather than "Email không thể để trắng".
-- A field error is **one full sentence written for that field**, not Rails' "[attribute] [message]":
-  `config.active_model.i18n_customize_full_message = true`, and in the locale
-  `activerecord.errors.models.<model>.attributes.<attribute>.format: "%{message}"` plus one key per error
-  (`blank`, `invalid`, `too_short`, `confirmation`, `password_too_long`, …). Only the first error of a field is shown.
+- A field error is **one full sentence written for that field**, in the locale at
+  `activerecord.errors.models.<model>.attributes.<attribute>.<error>` (`blank`, `invalid`, `too_short`,
+  `confirmation`, `password_too_long`, …). Under the field the view shows the **message**
+  (`errors.messages_for`), never the full message: the label above already names the field. Only the first error
+  of a field is shown.
 - No placeholder that repeats the label. A rule the person must follow is a hint under the field; when the field has
   an error, the error replaces the hint.
 - Never state a limit that is not what the code checks (bcrypt's limit is 72 **bytes**, so no "72 characters").
@@ -111,10 +114,12 @@ Vietnamese first.
 2. Repeated pieces become shared classes or partials: buttons (`btn`, primary, secondary, danger, small), inputs and
    field errors, card, flash (one partial in the layout), badge, empty state, date block, page header.
    One-off layout stays as Tailwind utilities in the view.
-3. Accessibility: labels above fields, visible focus ring, 44px targets, error text linked to its field
+3. Flash: on a form page it sits inside the form column (`page-column`, via `render_flash_once`), right under the
+   page title, so it lines up with the form; on other pages the layout shows it at the top of `main`.
+4. Accessibility: labels above fields, visible focus ring, 44px targets, error text linked to its field
    (`aria-invalid`, `aria-describedby`), flash with `role="alert"` for errors and `role="status"` otherwise,
    colour is never the only signal (badges have words).
-4. Long Vietnamese text must fit: check every new screen in VI at phone width.
+5. Long Vietnamese text must fit: check every new screen in VI at phone width.
 
 ## Not built yet (PRD "Later")
 

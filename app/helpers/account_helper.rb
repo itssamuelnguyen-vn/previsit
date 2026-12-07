@@ -1,7 +1,13 @@
 module AccountHelper
-  # Header label: a doctor's display name when the profile has one, otherwise the email.
+  # Header label: a doctor's name (with the title) when the profile has one, otherwise the email.
   # Patients have no name column yet (PRD "Later").
   def account_name(user)
-    (user.doctor_profile&.display_name if user.doctor?).presence || user.email_address
+    name = user.doctor_profile&.display_name if user.doctor?
+    name.present? ? doctor_name(name) : user.email_address
+  end
+
+  # display_name is stored without a title; the title depends on the language: "Dr. Lan Pham", "BS. Lan Pham".
+  def doctor_name(display_name)
+    t("doctor_name", name: display_name)
   end
 end

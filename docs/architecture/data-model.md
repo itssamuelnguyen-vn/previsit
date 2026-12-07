@@ -59,7 +59,7 @@ One profile per doctor (1-to-1 with `users`).
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | `user_id` | bigint | no | | FK → `users`, unique |
-| `display_name` | string | no | | Name patients see when they choose a doctor, e.g. "Dr. Lan Pham". Fake names only (BR-060) |
+| `display_name` | string | no | | Name patients see when they choose a doctor, e.g. "Lan Pham (demo)", with no title: views add "Dr." / "BS." from the locale. Fake names only (BR-060) |
 | `specialty` | string | no | | |
 | `bio` | text | yes | | |
 | `created_at`, `updated_at` | datetime | no | | |

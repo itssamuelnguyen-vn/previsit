@@ -1,7 +1,8 @@
 - content_for :title, t(".title")
 
-div class="w-full max-w-md mx-auto grid gap-5"
+div class="page-column"
   div
     h1.page-title = t(".heading")
     p.page-sub = t(".body")
+  = render_flash_once
   = button_to t(".submit"), confirmation_path(params[:token]), method: :patch, class: "btn btn-primary w-full"

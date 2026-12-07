@@ -1,7 +1,8 @@
 - content_for :title, t(".title")
 
-div class="w-full max-w-md mx-auto grid gap-5"
+div class="page-column"
   h1.page-title = t(".heading")
+  = render_flash_once
 
   - if @user.errors.any?
     div class="flash flash-alert" role="alert" = t(".errors_heading")

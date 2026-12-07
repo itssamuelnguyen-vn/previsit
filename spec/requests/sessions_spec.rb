@@ -25,13 +25,27 @@ RSpec.describe "Sessions", type: :request do
       context "with a wrong password" do
         it "gives the same response as an email with no account, and sends nothing", :aggregate_failures do
           expect { sign_in("waiting@example.com", "wrong-password") }.not_to have_enqueued_mail
-          unconfirmed = [ response.status, response.location, flash.to_h ]
+          unconfirmed = [ response.status, Nokogiri::HTML(response.body).at_css("#flash-alert")&.text ]
 
           sign_in("nobody@example.com", "wrong-password")
-          unknown = [ response.status, response.location, flash.to_h ]
+          unknown = [ response.status, Nokogiri::HTML(response.body).at_css("#flash-alert")&.text ]
 
           expect(unconfirmed).to eq(unknown)
         end
+      end
+    end
+
+    context "with a wrong password" do
+      before { create(:user, email_address: "ready@example.com", password: password) }
+
+      it "shows the sign-in page again with the email kept and the password empty", :aggregate_failures do
+        sign_in("ready@example.com", "wrong-password")
+
+        expect(response).to have_http_status(:unprocessable_content)
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("input#email_address")["value"]).to eq("ready@example.com")
+        expect(page.at_css("input#password")["value"]).to be_nil
+        expect(page.at_css("#flash-alert").text).to eq("Email or password is incorrect. Please try again.")
       end
     end
 

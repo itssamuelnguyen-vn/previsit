@@ -32,11 +32,18 @@ RSpec.describe "Layout", type: :request do
   end
 
   describe "flash messages" do
-    it "shows a flash once, from the layout" do
+    it "shows a flash once, inside the form column on a form page", :aggregate_failures do
       post session_path, params: { email_address: "nobody@example.com", password: "wrong-password" }
-      follow_redirect!
 
       expect(count('[role="alert"]')).to eq(1)
+      expect(count(".page-column #flash-alert")).to eq(1)
+    end
+
+    it "shows a flash from a redirect inside the form column too" do
+      get confirmation_path("not-a-real-token")
+      follow_redirect!
+
+      expect(count(".page-column #flash-alert")).to eq(1)
     end
   end
 
@@ -149,19 +156,33 @@ RSpec.describe "Layout", type: :request do
       get root_path
     end
 
-    it "shows a doctor's display name instead of the email", :aggregate_failures do
+    it "shows a doctor's name with the title from the locale, instead of the email", :aggregate_failures do
       doctor = create(:user, :doctor, email_address: "doctor1@example.com", password: "password123")
-      create(:doctor_profile, user: doctor, display_name: "Dr. Lan Pham (demo)")
+      create(:doctor_profile, user: doctor, display_name: "Lan Pham (demo)")
       sign_in_as(doctor)
 
       expect(Nokogiri::HTML(response.body).css("header").text).to include("Dr. Lan Pham (demo)")
       expect(Nokogiri::HTML(response.body).css("header").text).not_to include("doctor1@example.com")
+
+      get root_path(locale: :vi)
+      expect(Nokogiri::HTML(response.body).css("header").text).to include("BS. Lan Pham (demo)")
     end
 
     it "shows a patient's email" do
       sign_in_as(create(:user, email_address: "an.nguyen@example.com", password: "password123"))
 
       expect(Nokogiri::HTML(response.body).css("header").text).to include("an.nguyen@example.com")
+    end
+  end
+
+  describe "phone menu button" do
+    it "takes its aria-label from the locale file, in each language", :aggregate_failures do
+      %i[en vi].each do |locale|
+        get root_path(locale: locale)
+
+        expect(Nokogiri::HTML(response.body).at_css("details.phone-menu summary")["aria-label"])
+          .to eq(I18n.t("layout.menu", locale: locale))
+      end
     end
   end
 
