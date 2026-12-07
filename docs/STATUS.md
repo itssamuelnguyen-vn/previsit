@@ -35,22 +35,31 @@
 - `doctor_profiles` with `display_name`, demo seeds (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`),
   DoctorProfile specs, RSpec in random order (PR #22)
 - English and Vietnamese UI, locale in the URL `/en`, `/vi` (PR #23, ADR-0004, BR-070 to BR-072)
-- Patient sign up (PR #24, US-01, BR-002, BR-006): always a patient, signed in after sign up, EN and VI
+- Patient sign up (PR #24, US-01, BR-002, BR-006): always a patient, EN and VI
 - Release process (`docs/release.md`); GitHub rulesets `protect-main` and `protect-release-tags`; CI spec that
   `en.yml` and `vi.yml` have the same keys
+- `CONVENTION.md`: binding rules for branches, commits, PRs, code and specs; PR template; Dependabot prefixes (PR #26).
+  The 24 earlier commits on `develop` were reworded to the convention, and all authors set to Samuel Cruz
+- Sidekiq web dashboard unmounted until v0.2 (PR #28); sidekiq 8.1.8 (PR #27)
+- Development emails written to `tmp/mails`, read with `bin/rails mails:last ADDRESS=...` (PR #30)
+- Email confirmation and sign up that does not reveal existing accounts (PR #29, BR-002, BR-006 to BR-008, BR-072,
+  ADR-0005): same response for new and existing emails, confirm page with a button, unconfirmed accounts cannot sign
+  in, every email in Vietnamese then English. Checked in the browser on 2026-12-07, all items passed
 
 ## In progress
 
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
-  - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24).
-  - Now: email confirmation and sign up that does not reveal existing accounts (BR-007, BR-008, ADR-0005),
-    branch `feat/email-confirmation`.
+  - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
+  - Now: UI redesign in 3 steps. Step 1 done: a mock of every main screen with two directions (PR #32,
+    `docs/design/`). Waiting for the owner to choose A Jade or B Cobalt. Step 2: the UI foundation PR (design tokens,
+    layout, shared components, accessibility, the 6 existing pages). Step 3: new screens follow the mock.
   - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+1. UI foundation PR after the direction is chosen (`docs/design/README.md`, rules 1 to 4); then
+   `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
@@ -73,6 +82,9 @@ Later (not blocking v0.1):
 
 - The local PostgreSQL inside WSL is disabled on purpose. The project uses PostgreSQL from Docker Compose, so anyone can run it with one command.
 - The code lives in the WSL file system (`~/projects/previsit`), not on a Windows drive, for speed.
+- 2026-12-07: the history of `develop` was rewritten twice (commit messages, then author names). Another clone must run
+  `git fetch origin && git switch develop && git reset --hard origin/develop`, not `git pull`. Backups:
+  `backup/develop-before-rewrite`, `backup/develop-before-author-rewrite` (delete once checked).
 - CI fix: the first `test` job run failed at `bin/rails db:test:prepare` because `db/schema.rb` did not exist yet (there are no migrations). The fix commits the empty initial `db/schema.rb`. Keep `db/schema.rb` in Git; CI loads it.
 - Branch protection: the `protect-develop` ruleset protects the default branch (`develop`). It blocks deletion and force pushes, requires a pull request and a linear history, and requires the `test`, `lint`, `scan_js` and `scan_ruby` checks to pass. All work goes through a branch and a PR. To rewrite history on `develop`, the ruleset must be turned off for a moment and then turned on again.
 - `scan_ruby` can fail on a PR that changes no code: `bundler-audit` checks `Gemfile.lock` against advisories published **after** the last run. On 2026-12-07 this blocked every PR until PR #16.
