@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-11-17
+**Last updated:** 2026-12-07
 
 ## Done
 
@@ -16,23 +16,38 @@
   - RSpec + FactoryBot
   - Sidekiq as the Active Job adapter, Solid Queue removed
   - GitHub Actions runs RSpec with PostgreSQL and Redis
+- Ruby 3.4.13 and Brakeman 8.1.1 (PR #10), bootsnap 1.26.2 (PR #7), puma 8.1.4 (PR #13)
+- Security fix (PR #16): `image_processing` removed (not used), `rack` 3.2.9, `websocket-driver` 0.9.2
+- Data model and business rules v0.3 (PR #9). All v1.0 tables are designed, no open questions:
+  - A doctor is a `users` row with `role = 'doctor'`, plus `doctor_profiles` (1-to-1)
+  - `availability_slots`: `starts_at` on a 30-minute grid (check constraint), soft delete with `deleted_at`,
+    partial unique index on `[doctor_id, starts_at] WHERE deleted_at IS NULL` (BR-012, BR-013)
+  - BR-022 and BR-023 are checked in Ruby with `patient.lock!`. Booking and slot deletion lock the slot row first
+  - `symptom_start` is a fixed list (BR-041). Every summary status change is a conditional update
+- ADRs:
+  - ADR-0001 partial unique index against double booking (PR #11)
+  - ADR-0002 editable intake form with one summary per version (PR #14)
+  - ADR-0003 enums as strings with check constraints (PR #15)
 
 ## In progress
 
-- Nothing. The setup milestone is finished.
+- v0.1 (accounts, roles, slots, booking). Design is done, no code yet. **Late:** the target was 2026-12-06.
 
 ## Next 3 tasks
 
-1. Write `docs/architecture/data-model.md` (tables: users, doctors, availability_slots, appointments, intake_forms, visit_summaries)
-2. Write 2–3 ADRs in `docs/adr/`: Sidekiq instead of Solid Queue, a provider-agnostic LLM layer with a free tier, Hotwire + ERB + Tailwind
-3. Rails 8 authentication generator and the `patient` / `doctor` roles
+1. Rails 8 authentication generator, `users.role` with `users_role_check`, and `doctor_profiles`.
+   Check the generated column names against `docs/architecture/data-model.md` ("To verify"). Doctor accounts come from a seed script.
+2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
+
+Later (not blocking v0.1): ADR-0004 Sidekiq instead of Solid Queue, ADR-0005 provider-agnostic LLM layer.
 
 ## Milestones
 
 | Version | Content | Target date |
 |---|---|---|
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
-| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 |
+| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
 | v1.0 | Deployed, README, demo accounts | 2026-12-20 |
 
@@ -42,3 +57,6 @@
 - The code lives in the WSL file system (`~/projects/previsit`), not on a Windows drive, for speed.
 - CI fix: the first `test` job run failed at `bin/rails db:test:prepare` because `db/schema.rb` did not exist yet (there are no migrations). The fix commits the empty initial `db/schema.rb`. Keep `db/schema.rb` in Git; CI loads it.
 - Branch protection: the `protect-develop` ruleset protects the default branch (`develop`). It blocks deletion and force pushes, requires a pull request and a linear history, and requires the `test`, `lint`, `scan_js` and `scan_ruby` checks to pass. All work goes through a branch and a PR. To rewrite history on `develop`, the ruleset must be turned off for a moment and then turned on again.
+- `scan_ruby` can fail on a PR that changes no code: `bundler-audit` checks `Gemfile.lock` against advisories published **after** the last run. On 2026-12-07 this blocked every PR until PR #16.
+- Dependabot: #12 (`image_processing` 2.x) was closed by Dependabot after PR #16 removed the gem. #13 (`puma` 8.1.2 → 8.1.4, includes two security fixes) was merged.
+- 2026-12-07: `docker` was not reachable from WSL (Docker Desktop not running, or WSL integration off). Start Docker Desktop before `docker compose up -d`.
