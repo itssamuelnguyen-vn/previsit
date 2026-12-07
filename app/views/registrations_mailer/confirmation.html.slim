@@ -1,0 +1,8 @@
+- ApplicationMailer::MAIL_LOCALES.each_with_index do |locale, index|
+  - if index.positive?
+    hr
+  div lang=locale
+    p = t(".intro", locale: locale)
+    p = t(".action_html", locale: locale, link: link_to(t(".link_text", locale: locale), confirmation_url(@token)))
+    p = t(".expires", locale: locale)
+    p = t(".ignore", locale: locale)

@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     resource :session
     resource :registration, only: %i[new create]
     resources :passwords, param: :token
+    resources :confirmations, only: %i[ show update ], param: :token
 
     root "home#index"
   end

@@ -64,6 +64,25 @@ vi:
       success: "Mật khẩu đã được đặt lại."
       mismatch: "Mật khẩu nhập lại không khớp."
 
+  registrations_mailer:
+    confirmation:
+      subject: "Xác nhận tài khoản PreVisit"
+      intro: "Cảm ơn bạn đã tạo tài khoản bệnh nhân PreVisit."
+      action_html: "Vui lòng xác nhận địa chỉ email của bạn tại %{link}."
+      link_text: "trang xác nhận này"
+      action_text: "Vui lòng xác nhận địa chỉ email của bạn tại trang sau:"
+      expires: "Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần."
+      ignore: "Nếu bạn không tạo tài khoản này, bạn có thể bỏ qua email này."
+    already_registered:
+      subject: "Có người đăng ký bằng email của bạn"
+      intro: "Có người vừa thử tạo tài khoản PreVisit bằng địa chỉ email này, nhưng email này đã có tài khoản."
+      action_html: "Nếu đó là bạn, hãy %{sign_in_link} hoặc %{reset_link}."
+      sign_in_link_text: "đăng nhập"
+      reset_link_text: "đặt lại mật khẩu"
+      sign_in_text: "Nếu đó là bạn, hãy đăng nhập:"
+      reset_text: "Hoặc đặt lại mật khẩu:"
+      ignore: "Nếu đó không phải là bạn, bạn có thể bỏ qua email này. Tài khoản của bạn không thay đổi gì."
+
   passwords_mailer:
     reset:
       subject: "Đặt lại mật khẩu"

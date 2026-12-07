@@ -1,4 +1,7 @@
-p
-  = t(".body_html", link: link_to(t(".link_text"), edit_password_url(@user.password_reset_token)))
-  '
-  = t(".expires", time: distance_of_time_in_words(0, @user.password_reset_token_expires_in))
+- ApplicationMailer::MAIL_LOCALES.each_with_index do |locale, index|
+  - if index.positive?
+    hr
+  p lang=locale
+    = t(".body_html", locale: locale, link: link_to(t(".link_text", locale: locale), edit_password_url(@user.password_reset_token)))
+    '
+    = t(".expires", locale: locale, time: distance_of_time_in_words(0, @user.password_reset_token_expires_in, locale: locale))

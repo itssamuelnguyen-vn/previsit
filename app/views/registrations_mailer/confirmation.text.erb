@@ -1,0 +1,13 @@
+<% ApplicationMailer::MAIL_LOCALES.each_with_index do |locale, index| -%>
+<% if index.positive? -%>
+
+----
+
+<% end -%>
+<%= t(".intro", locale: locale) %>
+<%= t(".action_text", locale: locale) %>
+<%= confirmation_url(@token) %>
+
+<%= t(".expires", locale: locale) %>
+<%= t(".ignore", locale: locale) %>
+<% end -%>
