@@ -45,5 +45,9 @@ module Previsit
     end
 
     config.active_job.queue_adapter = :sidekiq
+
+    # The app has no image uploads, and image_processing was removed in PR #16.
+    # Without this, Rails tries the default :vips processor and logs a warning at boot.
+    config.active_storage.variant_processor = :disabled
   end
 end
