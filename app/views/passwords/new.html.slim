@@ -1,15 +1,13 @@
-div class="mx-auto md:w-2/3 w-full"
-  - if alert = flash[:alert]
-    p#alert class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block" = alert
+- content_for :title, t(".heading")
 
-  h1 class="font-bold text-4xl" = t(".heading")
+div class="w-full max-w-md mx-auto grid gap-5"
+  div
+    h1.page-title = t(".heading")
+    p.page-sub = t(".intro")
 
-  = form_with url: passwords_path, class: "contents" do |form|
-    div class="my-5"
+  = form_with url: passwords_path, class: "card grid gap-4" do |form|
+    div
+      = form.label :email_address, t(".email_label"), class: "label"
       = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
-          placeholder: t(".email_placeholder"), value: params[:email_address],
-          class: "block shadow-sm rounded-md border border-gray-400 focus:outline-solid focus:outline-blue-600 px-3 py-2 mt-2 w-full"
-
-    div class="inline"
-      = form.submit t(".submit"),
-          class: "w-full sm:w-auto text-center rounded-lg px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer"
+          placeholder: t(".email_placeholder"), value: params[:email_address], class: "input"
+    = form.submit t(".submit"), class: "btn btn-primary w-full"

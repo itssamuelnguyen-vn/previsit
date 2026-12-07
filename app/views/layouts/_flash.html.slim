@@ -1,0 +1,5 @@
+/ Every flash is shown here, once. Errors are announced at once (role="alert"), the rest politely (role="status").
+- if (message = flash[:alert]).present?
+  div#flash-alert class="flash flash-alert" role="alert" = message
+- if (message = flash[:notice]).present?
+  div#flash-notice class="flash flash-notice" role="status" = message

@@ -1,23 +1,27 @@
-- content_for :title, "PreVisit"
+div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-center py-4"
+  div class="grid gap-5"
+    h1 class="text-[clamp(1.875rem,5vw,3rem)] leading-[1.05] font-bold tracking-tight" = t(".title")
+    p class="text-lg text-muted" = t(".intro")
+    - if Current.user
+      p class="flash flash-info" = t(".signed_in_note")
+    - else
+      div class="flex flex-wrap gap-3"
+        = link_to t(".sign_up"), new_registration_path, class: "btn btn-primary"
+        = link_to t(".sign_in"), new_session_path, class: "btn btn-secondary"
 
-div class="mx-auto md:w-2/3 w-full"
-  - if notice = flash[:notice]
-    p#notice class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" = notice
+  / A sample appointment card: the paper card a patient gets at a clinic (docs/design)
+  div class="rounded-card bg-soft text-soft-ink p-5 grid gap-2" aria-label=t(".example_label")
+    span class="text-sm" = t(".example_label")
+    span class="text-4xl font-bold text-ink leading-none" 09:30
+    span = t(".example_date")
+    hr class="border-0 border-t border-dashed border-soft-ink/40 my-1"
+    b class="text-ink" = t(".example_doctor")
+    span class="text-sm" = t(".example_specialty")
+    span class="badge badge-ok justify-self-start" = t(".example_status")
 
-  h1 class="font-bold text-4xl" = t(".heading")
-  p class="mt-3 text-gray-600" = t(".intro")
-
-  - if Current.user
-    div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center"
-      p class="text-gray-700"
-        = t(".signed_in_as")
-        '
-        span class="font-medium" = Current.user.email_address
-      = button_to t(".sign_out"), session_path, method: :delete,
-          class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 border border-gray-300 font-medium cursor-pointer"
-  - else
-    div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center"
-      = link_to t(".sign_in"), new_session_path,
-          class: "inline-block rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium"
-      = link_to t(".sign_up"), new_registration_path,
-          class: "inline-block rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 border border-gray-300 font-medium"
+ol class="grid gap-3 sm:grid-cols-3 list-none p-0"
+  - %w[book form ready].each_with_index do |step, index|
+    li class="rounded-card bg-surface border border-line p-4"
+      span class="grid place-items-center size-8 rounded-full bg-pri text-white text-sm font-bold" = index + 1
+      h2 class="mt-2 font-semibold" = t(".steps.#{step}.title")
+      p class="mt-1 text-sm text-muted" = t(".steps.#{step}.body")

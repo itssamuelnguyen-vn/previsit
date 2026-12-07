@@ -285,6 +285,10 @@ Do not edit a file only to change the wording of its existing comments.
 
 - HTML views are Slim (`*.html.slim`). Plain-text emails and `pwa/manifest.json.erb` stay ERB.
 - Tailwind classes go in `class="..."`, not the `.class` shortcut (a decimal point such as `px-3.5` breaks it).
+- Follow the design in `docs/design/`. Use the shared classes (`btn`, `card`, `input`, `label`, `flash`, `badge`,
+  `empty-state`, `page-title`) and tokens (`bg-pri`, `text-muted`, …) from `app/assets/tailwind/application.css`;
+  a new piece that repeats goes there, a one-off layout stays as utilities. Flash messages are shown only by the layout.
+- Every form field has a visible `<label>`; a field error is linked with `field_error_attributes` / `field_error`.
 - Every UI text uses `t(".key")`, with the key in both locale files (BR-070). A spec checks both files have the same
   keys.
 - Views receive what they show from the controller; no queries in views.

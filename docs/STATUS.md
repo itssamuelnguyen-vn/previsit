@@ -51,15 +51,14 @@
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
-  - Now: UI redesign in 3 steps. Step 1 done: a mock of every main screen with two directions (PR #32,
-    `docs/design/`). Waiting for the owner to choose A Jade or B Cobalt. Step 2: the UI foundation PR (design tokens,
-    layout, shared components, accessibility, the 6 existing pages). Step 3: new screens follow the mock.
+  - Now: UI redesign. Step 1 done: mock (PR #32), direction A Jade chosen. Step 2 in review: the UI foundation PR
+    (tokens, shared components, self-hosted Be Vietnam Pro, layout with phone menu, accessibility, existing pages).
+    Step 3: new screens follow `docs/design/index.html`.
   - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. UI foundation PR after the direction is chosen (`docs/design/README.md`, rules 1 to 4); then
-   `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+1. `availability_slots`, following the mock (one slot at a time): migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 

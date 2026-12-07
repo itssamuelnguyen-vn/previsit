@@ -4,25 +4,48 @@
 vi:
   locale_name: "Tiếng Việt"
 
-  layouts:
-    application:
-      language_switch: "Ngôn ngữ"
+  layout:
+    skip_to_content: "Bỏ qua, tới nội dung chính"
+    menu: "Menu"
+    language: "Ngôn ngữ"
+    signed_in_as: "Đang đăng nhập với"
+    sign_in: "Đăng nhập"
+    sign_up: "Tạo tài khoản"
+    sign_out: "Đăng xuất"
+    footer_note: "PreVisit là bản demo cho portfolio, dữ liệu giả. Tóm tắt AI không bao giờ đưa ra chẩn đoán."
 
   rate_limit:
     try_again_later: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau."
 
   home:
     index:
-      heading: "Chào mừng bạn đến với PreVisit"
-      intro: "Đặt lịch khám 30 phút và cho bác sĩ biết triệu chứng của bạn trước khi đến."
-      signed_in_as: "Đang đăng nhập với"
-      sign_out: "Đăng xuất"
+      title: "Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám."
+      intro: "Đặt lịch khám 30 phút, cho chúng tôi biết triệu chứng trước khi đến, và bác sĩ sẽ đọc một bản tóm tắt ngắn trước."
+      signed_in_note: "Bạn đã đăng nhập. Tính năng đặt lịch khám sẽ sớm có."
+      sign_up: "Tạo tài khoản"
       sign_in: "Đăng nhập"
-      sign_up: "Tạo tài khoản bệnh nhân"
+      example_label: "Lịch hẹn mẫu"
+      example_date: "Thứ Năm, 10 tháng 12, 2026"
+      example_doctor: "BS. Lan Pham (demo)"
+      example_specialty: "Đa khoa · 30 phút"
+      example_status: "Đã gửi phiếu"
+      steps:
+        book:
+          title: "Chọn giờ khám"
+          body: "Chọn bác sĩ và một khung giờ 30 phút còn trống."
+        form:
+          title: "Điền phiếu khám"
+          body: "Triệu chứng, từ khi nào, nặng ra sao. Sửa được tới 10 phút trước giờ khám."
+        ready:
+          title: "Bác sĩ đã sẵn sàng"
+          body: "Bản tóm tắt AI ngắn gọn từ chính lời bạn, không bao giờ là chẩn đoán."
 
   sessions:
     new:
       heading: "Đăng nhập"
+      intro: "Dùng địa chỉ email bạn đã xác nhận."
+      email_label: "Địa chỉ email"
+      password_label: "Mật khẩu"
       email_placeholder: "Nhập địa chỉ email của bạn"
       password_placeholder: "Nhập mật khẩu"
       submit: "Đăng nhập"
@@ -65,12 +88,16 @@ vi:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
     new:
       heading: "Quên mật khẩu?"
+      intro: "Chúng tôi gửi liên kết đặt lại nếu email này có tài khoản."
+      email_label: "Địa chỉ email"
       email_placeholder: "Nhập địa chỉ email của bạn"
       submit: "Gửi hướng dẫn đặt lại mật khẩu"
     create:
       sent: "Nếu email này có tài khoản, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."
     edit:
       heading: "Đặt mật khẩu mới"
+      password_label: "Mật khẩu mới"
+      password_confirmation_label: "Nhập lại mật khẩu mới"
       password_placeholder: "Nhập mật khẩu mới"
       password_confirmation_placeholder: "Nhập lại mật khẩu mới"
       submit: "Lưu"
