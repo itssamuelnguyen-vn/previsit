@@ -1,6 +1,4 @@
 Rails.application.routes.draw do
-  resource :session
-  resources :passwords, param: :token
   if Rails.env.development?
     require "sidekiq/web"
     mount Sidekiq::Web => "/sidekiq"
@@ -16,6 +14,12 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  root "home#index"
+  # BR-071, ADR-0004: every page lives under /en or /vi. A URL without a locale is
+  # redirected by the Localization concern; an unknown locale (/xx/...) matches no route (404).
+  scope "(:locale)", locale: /en|vi/ do
+    resource :session
+    resources :passwords, param: :token
+
+    root "home#index"
+  end
 end
