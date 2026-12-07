@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-07
+**Last updated:** 2026-12-07 (end of session)
 
 ## Done
 
@@ -61,8 +61,9 @@
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
   - Done: UI redesign steps 1 and 2 (PR #32, #33), reviews (PR #34, #35). Step 3: new screens follow
     `docs/design/index.html`.
-  - Now: availability slots (branch `feat/availability-slots`): migration and Pundit set up by Claude; policy,
-    BR-011 validation and slot deletion written by the owner; then the Schedule page.
+  - Now: availability slots (branch `feat/availability-slots`, not pushed yet). Done on the branch: Pundit set up,
+    `availability_slots` table (grid check, partial unique index) with database specs, `AvailabilitySlotPolicy`
+    (`create?`, `destroy?`, `Scope`) with policy specs. Left: the model rules below, then the Schedule page.
     Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
     `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
     `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
@@ -72,9 +73,9 @@
 
 ## Next 3 tasks
 
-1. `availability_slots` (one slot at a time): migration (grid check, partial unique index), Pundit, model with the
-   `active` scope; the owner writes the policy, BR-011 validation and deletion with a lock (BR-010 to BR-013); then
-   the Schedule page from the mock.
+1. Slot model rules (decisions above): BR-011 validation, grid validation (BR-010), "doctor must be a doctor",
+   rescue `RecordNotUnique` on create (BR-012), `soft_delete!` with `lock!` (BR-013), with specs. Then the Schedule
+   page from the mock, push and open the PR.
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
