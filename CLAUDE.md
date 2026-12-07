@@ -37,6 +37,7 @@ bin/dev                     # start Rails, Tailwind watcher and Sidekiq
 bundle exec rspec           # run all tests
 bin/rubocop                 # lint
 bin/rails db:prepare        # create and migrate the database
+bin/rails mails:last ADDRESS=someone@example.com   # last email sent to that address in development (tmp/mails)
 ```
 
 ## How to work with the owner (learning rules)
