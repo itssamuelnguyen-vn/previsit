@@ -18,6 +18,7 @@ en:
       signed_in_as: "Signed in as"
       sign_out: "Sign out"
       sign_in: "Sign in"
+      sign_up: "Create a patient account"
 
   sessions:
     new:
@@ -26,8 +27,25 @@ en:
       password_placeholder: "Enter your password"
       submit: "Sign in"
       forgot_password: "Forgot password?"
+      sign_up: "Create an account"
     create:
       invalid: "Try another email address or password."
+
+  registrations:
+    new:
+      title: "Sign up"
+      heading: "Create a patient account"
+      errors_heading:
+        one: "1 error prevented this account from being created:"
+        other: "%{count} errors prevented this account from being created:"
+      email_placeholder: "Enter your email address"
+      password_placeholder: "At least 8 characters"
+      password_confirmation_placeholder: "Repeat your password"
+      submit: "Sign up"
+      have_account: "Already have an account?"
+      sign_in: "Sign in"
+    create:
+      success: "Welcome! Your patient account is ready."
 
   passwords:
     invalid_token: "Password reset link is invalid or has expired."
