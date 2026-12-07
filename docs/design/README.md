@@ -58,6 +58,19 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 Header variants: signed out (language, sign in, create account), patient (Book a visit, My appointments),
 doctor (Schedule, Today). On a phone everything moves into the ☰ menu, Sign out included. Every page has the footer line "fake data, the AI summary never gives a diagnosis".
 
+## What is built (UI foundation, 2026-12-07)
+
+| Piece | Where |
+|---|---|
+| Tokens (`ink`, `muted`, `line`, `surface`, `sunk`, `pri`, `soft`, `soft-ink`, `urgent`, `warn`, `ok`, `rounded-card`, `rounded-control`) | `@theme` in `app/assets/tailwind/application.css`, usable as utilities: `bg-pri`, `text-muted`, `border-line`, … |
+| Shared classes: `btn` (+ `btn-primary`, `btn-secondary`, `btn-danger`, `btn-sm`), `card`, `label`, `input`, `hint`, `field-error`, `flash` (+ `-notice`, `-alert`, `-info`), `badge` (+ `-ok`, `-warn`, `-urgent`, `-info`), `empty-state`, `page-title`, `page-sub`, `skip-link` | `@layer components` in the same file |
+| Font | `app/assets/fonts/` (Vietnamese and Latin subsets, 400–700, `OFL.txt`), `@font-face` in `app/assets/stylesheets/fonts.css` |
+| Layout: skip link, header (desktop + phone menu), flash (once, `role="alert"` / `role="status"`), footer | `app/views/layouts/application.html.slim` and `_header`, `_language_switch`, `_logo`, `_flash`, `_footer` |
+| Field errors linked to their input | `FormErrorsHelper#field_error_attributes`, `#field_error` |
+| Restyled pages | home, sign in, sign up, check email, confirm email, forgot and reset password |
+
+New screens (schedule, booking, appointments, intake form, summary) use these pieces and follow `index.html`.
+
 ## Rules for building it
 
 1. Tokens (colours, radius, fonts) become Tailwind v4 `@theme` variables in `app/assets/tailwind/application.css`;
