@@ -80,7 +80,16 @@ RSpec.describe "Layout", type: :request do
       # TEST FIXTURE ONLY — not a real secret
       post registration_path, params: { user: { email_address: "new@example.com", password: "short", password_confirmation: "short" } }
 
-      expect(count('input#user_password[aria-invalid="true"][aria-describedby="user_password_hint user_password_error"]')).to eq(1)
+      expect(count('input#user_password[aria-invalid="true"][aria-describedby="user_password_error"]')).to eq(1)
+    end
+
+    it "shows only the error, as a full sentence, when the password breaks the rule (no repeated hint)", :aggregate_failures do
+      # TEST FIXTURE ONLY — not a real secret
+      post registration_path(locale: :vi), params: { user: { email_address: "new@example.com", password: "short", password_confirmation: "short" } }
+
+      expect(Nokogiri::HTML(response.body).at_css("p#user_password_error")&.text).to eq("Mật khẩu quá ngắn (tối thiểu 8 ký tự)")
+      expect(count("p#user_password_hint")).to eq(0)
+      expect(response.body).to include("Vui lòng sửa 1 ô bên dưới.")
     end
 
     it "shows the password rule as a hint under the field, not as a placeholder", :aggregate_failures do

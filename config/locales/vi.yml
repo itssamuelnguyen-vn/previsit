@@ -59,8 +59,8 @@ vi:
       title: "Đăng ký"
       heading: "Tạo tài khoản bệnh nhân"
       errors_heading:
-        one: "Có 1 lỗi nên chưa tạo được tài khoản:"
-        other: "Có %{count} lỗi nên chưa tạo được tài khoản:"
+        one: "Vui lòng sửa 1 ô bên dưới."
+        other: "Vui lòng sửa %{count} ô bên dưới."
       email_placeholder: "Nhập địa chỉ email của bạn"
       password_hint: "Ít nhất 8 ký tự"
       password_confirmation_placeholder: "Nhập lại mật khẩu"
