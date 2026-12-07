@@ -45,10 +45,8 @@ bin/rails db:prepare        # create and migrate the database
 | UI: views, layouts, Tailwind classes | Claude | Write it, then explain the Rails parts (forms, partials, Turbo, Stimulus, N+1 risks). The owner reviews |
 | Business logic (rules, transactions, locking, policies) | Owner | Give hints, ask questions, review |
 | Sidekiq jobs, Redis | Owner | Give hints, ask questions, review |
-| Specs (model, request, policy) | Owner | Suggest cases, review |
+| Specs (model, request, policy, job) | Claude | Write them, then list each spec for the owner with a short explanation (compare with Minitest). The owner reads them |
 | Config, CI, Docker, boilerplate | Claude | Write it, explain briefly |
-
-**Exception:** Claude may write the **first spec of each kind** (model, request, policy, job) as an example. The owner writes the rest.
 
 - Before writing code, explain the approach in a few lines and ask the owner to choose.
 - When the owner writes code, point out mistakes and ask "why" questions.
