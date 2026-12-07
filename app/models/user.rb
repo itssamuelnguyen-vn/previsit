@@ -8,10 +8,24 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
-  # BR-006. Emails are normalized to lowercase first, so uniqueness ignores letter case.
-  # The unique index on email_address still guards against two requests at the same time.
-  validates :email_address, presence: true, uniqueness: true,
-                            format: { with: URI::MailTo::EMAIL_REGEXP }
+  # BR-006, BR-007. No uniqueness validation: its "has already been taken" message would tell
+  # anyone that an email has an account. The unique index on email_address keeps one account
+  # per email (emails are lowercased first, so letter case does not matter).
+  validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   # has_secure_password already requires a password on create and caps it at 72 bytes.
   validates :password, length: { minimum: 8 }, allow_nil: true
+
+  # BR-007, ADR-0005: signed, not stored, valid 24 hours. Confirming changes confirmed_at,
+  # so a token works only once.
+  generates_token_for :email_confirmation, expires_in: 24.hours do
+    [ email_address, confirmed_at ]
+  end
+
+  def confirmed?
+    confirmed_at.present?
+  end
+
+  def confirm!
+    update!(confirmed_at: Time.current)
+  end
 end
