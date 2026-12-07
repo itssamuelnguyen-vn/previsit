@@ -4,25 +4,48 @@
 en:
   locale_name: "English"
 
-  layouts:
-    application:
-      language_switch: "Language"
+  layout:
+    skip_to_content: "Skip to main content"
+    menu: "Menu"
+    language: "Language"
+    signed_in_as: "Signed in as"
+    sign_in: "Sign in"
+    sign_up: "Create account"
+    sign_out: "Sign out"
+    footer_note: "PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis."
 
   rate_limit:
     try_again_later: "Try again later."
 
   home:
     index:
-      heading: "Welcome to PreVisit"
-      intro: "Book a 30-minute visit and tell your doctor about your symptoms before you arrive."
-      signed_in_as: "Signed in as"
-      sign_out: "Sign out"
+      title: "Your doctor knows why you're coming, before you walk in."
+      intro: "Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first."
+      signed_in_note: "You are signed in. Booking a visit opens soon."
+      sign_up: "Create account"
       sign_in: "Sign in"
-      sign_up: "Create a patient account"
+      example_label: "Example appointment"
+      example_date: "Thursday 10 December 2026"
+      example_doctor: "Dr. Lan Pham (demo)"
+      example_specialty: "General practice · 30 minutes"
+      example_status: "Form sent"
+      steps:
+        book:
+          title: "Book a slot"
+          body: "Pick a doctor and a free 30-minute time."
+        form:
+          title: "Fill in the form"
+          body: "Symptoms, since when, how bad. Edit it until 10 minutes before."
+        ready:
+          title: "Your doctor is ready"
+          body: "A short AI summary of your own words, never a diagnosis."
 
   sessions:
     new:
       heading: "Sign in"
+      intro: "Use the email address you confirmed."
+      email_label: "Email address"
+      password_label: "Password"
       email_placeholder: "Enter your email address"
       password_placeholder: "Enter your password"
       submit: "Sign in"
@@ -65,12 +88,16 @@ en:
     invalid_token: "Password reset link is invalid or has expired."
     new:
       heading: "Forgot your password?"
+      intro: "We send a reset link if this email address has an account."
+      email_label: "Email address"
       email_placeholder: "Enter your email address"
       submit: "Email reset instructions"
     create:
       sent: "Password reset instructions sent (if user with that email address exists)."
     edit:
       heading: "Update your password"
+      password_label: "New password"
+      password_confirmation_label: "Repeat the new password"
       password_placeholder: "Enter new password"
       password_confirmation_placeholder: "Repeat new password"
       submit: "Save"

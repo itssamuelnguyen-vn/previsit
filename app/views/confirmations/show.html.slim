@@ -1,8 +1,7 @@
 - content_for :title, t(".title")
 
-div class="mx-auto md:w-2/3 w-full"
-  h1 class="font-bold text-4xl" = t(".heading")
-  p class="mt-5 text-gray-700" = t(".body")
-
-  = button_to t(".submit"), confirmation_path(params[:token]), method: :patch,
-      class: "mt-8 rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer"
+div class="w-full max-w-md mx-auto grid gap-5"
+  div
+    h1.page-title = t(".heading")
+    p.page-sub = t(".body")
+  = button_to t(".submit"), confirmation_path(params[:token]), method: :patch, class: "btn btn-primary w-full"

@@ -1,10 +1,10 @@
 doctype html
 html lang=I18n.locale
   head
-    title = content_for(:title) || "Previsit"
+    title = [ content_for(:title), "PreVisit" ].compact_blank.join(" · ")
     meta name="viewport" content="width=device-width,initial-scale=1"
     meta name="apple-mobile-web-app-capable" content="yes"
-    meta name="application-name" content="Previsit"
+    meta name="application-name" content="PreVisit"
     meta name="mobile-web-app-capable" content="yes"
     = csrf_meta_tags
     = csp_meta_tag
@@ -18,18 +18,16 @@ html lang=I18n.locale
     link rel="icon" href="/icon.svg" type="image/svg+xml"
     link rel="apple-touch-icon" href="/icon.png"
 
-    / Includes all stylesheet files in app/assets/stylesheets
+    / Includes all stylesheet files in app/assets/stylesheets (fonts.css) and the Tailwind build
     = stylesheet_link_tag :app, "data-turbo-track": "reload"
     = javascript_importmap_tags
 
-  body
-    nav class="container mx-auto px-5 pt-4 flex justify-end gap-3 text-sm" aria-label=t(".language_switch")
-      - I18n.available_locales.each do |locale|
-        - if locale == I18n.locale
-          span class="font-semibold" aria-current="true" = t("locale_name", locale: locale)
-        - else
-          = link_to t("locale_name", locale: locale), locale_switch_path(locale), lang: locale,
-              class: "text-gray-700 underline hover:no-underline"
+  body class="min-h-screen flex flex-col bg-sunk font-sans text-ink antialiased"
+    a.skip-link href="#main" = t("layout.skip_to_content")
+    = render "layouts/header"
 
-    main class="container mx-auto mt-20 px-5 flex"
+    main#main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 grid gap-6 content-start" tabindex="-1"
+      = render "layouts/flash"
       = yield
+
+    = render "layouts/footer"
