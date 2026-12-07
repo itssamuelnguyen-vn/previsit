@@ -51,6 +51,16 @@ vi:
       no_email: "Sau vài phút vẫn chưa nhận được thư? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận lại liên kết xác nhận."
       sign_in: "Đến trang đăng nhập"
 
+  confirmations:
+    invalid_token: "Liên kết xác nhận không hợp lệ hoặc đã hết hạn. Hãy đăng nhập bằng email và mật khẩu để nhận liên kết mới."
+    show:
+      title: "Xác nhận email"
+      heading: "Xác nhận email của bạn"
+      body: "Bấm nút bên dưới để xác nhận địa chỉ email và hoàn tất việc tạo tài khoản."
+      submit: "Xác nhận email của tôi"
+    update:
+      success: "Email của bạn đã được xác nhận. Bây giờ bạn có thể đăng nhập."
+
   passwords:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
     new:

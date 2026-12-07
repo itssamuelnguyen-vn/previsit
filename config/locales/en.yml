@@ -51,6 +51,16 @@ en:
       no_email: "No email after a few minutes? Check your spam folder, or try to sign in with your email and password to get the confirmation link again."
       sign_in: "Go to sign in"
 
+  confirmations:
+    invalid_token: "The confirmation link is invalid or has expired. Sign in with your email and password to get a new one."
+    show:
+      title: "Confirm your email"
+      heading: "Confirm your email"
+      body: "Press the button to confirm your email address and finish creating your account."
+      submit: "Confirm my email"
+    update:
+      success: "Your email is confirmed. You can sign in now."
+
   passwords:
     invalid_token: "Password reset link is invalid or has expired."
     new:
