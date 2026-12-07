@@ -28,15 +28,22 @@
   - ADR-0001 partial unique index against double booking (PR #11)
   - ADR-0002 editable intake form with one summary per version (PR #14)
   - ADR-0003 enums as strings with check constraints (PR #15)
+- HTML views in Slim instead of ERB, `slim-rails` (PR #18)
+- Generators make only model and request specs; new work split in `CLAUDE.md` (PR #20)
+- Rails 8 authentication, `users.role` (patient/doctor, `users_role_check`), home page with sign in/out, first model specs (PR #19)
 
 ## In progress
 
-- v0.1 (accounts, roles, slots, booking). Design is done, no code yet. **Late:** the target was 2026-12-06.
+- v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
+  - Done: authentication, `users.role`, home page (PR #19).
+  - Waiting for merge (CI green, not merged yet):
+    - PR #21 `fix: disable Active Storage variant processing` (removes the `image_processing` boot warning from PR #16)
+    - PR #22 `feat: add doctor profiles and demo seeds`: `doctor_profiles` with `display_name`, demo seeds
+      (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`), DoctorProfile specs, RSpec in random order
 
 ## Next 3 tasks
 
-1. Rails 8 authentication generator, `users.role` with `users_role_check`, and `doctor_profiles`.
-   Check the generated column names against `docs/architecture/data-model.md` ("To verify"). Doctor accounts come from a seed script.
+1. Patient sign up: `RegistrationsController` (US-01, BR-002). The new user is always a `patient`; the form must not accept a `role` param. Sign the user in after sign up.
 2. `availability_slots`: migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
 3. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 
