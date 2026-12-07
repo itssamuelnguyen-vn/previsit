@@ -1,6 +1,6 @@
 # ADR-0004: English and Vietnamese UI, with the locale in the URL
 
-- Status: Accepted
+- Status: Accepted (point 7 amended by ADR-0005: emails contain both languages)
 - Date: 2026-12-07
 
 ## Context

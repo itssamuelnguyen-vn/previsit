@@ -44,6 +44,8 @@
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24).
+  - Now: email confirmation and sign up that does not reveal existing accounts (BR-007, BR-008, ADR-0005),
+    branch `feat/email-confirmation`.
   - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
@@ -55,7 +57,7 @@
 Later (not blocking v0.1):
 - When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
   because nothing used it yet and it had no authentication).
-- ADR-0005 Sidekiq instead of Solid Queue, ADR-0006 provider-agnostic LLM layer (ADR-0004 is now i18n).
+- ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 - Set a real `from` address in `ApplicationMailer` (still `from@example.com` from the Rails template).
 

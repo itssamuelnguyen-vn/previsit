@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.4 |
+| **Version** | 0.5 |
 | **Date** | 2026-12-07 |
 | **Related** | [PRD](product/PRD.md) |
 
@@ -16,11 +16,13 @@ Every rule must have at least one automated test.
 | ID | Rule |
 |---|---|
 | BR-001 | There are two roles: `patient` and `doctor`. Each user has exactly one role. |
-| BR-002 | Patients sign up by themselves. Doctor accounts are created only by the seed script in v1.0. Nobody can choose the doctor role in the sign-up form. |
+| BR-002 | Patients sign up by themselves and must **confirm their email** before they can sign in. Doctor accounts are created only by the seed script in v1.0 (already confirmed). Nobody can choose the doctor role in the sign-up form. |
 | BR-003 | A patient can see and change only their **own** appointments and intake forms. |
 | BR-004 | A doctor can see only appointments booked **with them**, and the intake forms and summaries of those appointments. |
 | BR-005 | Patients **cannot** see the AI summary. The summary is for doctors only. |
-| BR-006 | Sign up needs a valid email address that no other account uses (letter case does not matter), and a password of **at least 8 characters**. |
+| BR-006 | Sign up needs a valid email address and a password of **at least 8 characters**. An email belongs to one account only (letter case does not matter); the database enforces this, and it is **never shown on screen** (BR-007). |
+| BR-007 | Sign up shows the **same result** for a new and an existing email: same status, page and message ("check your email"). A new email gets a confirmation link, valid **24 hours** and usable once. An existing email gets a notice with links to sign in and to reset the password. At most **5 sign-up attempts per hour** for one email address. |
+| BR-008 | An unconfirmed account cannot sign in. With the correct password, the confirmation email is sent again and the "check your email" page is shown; otherwise the usual sign-in error is shown. A successful password reset also confirms the email. |
 
 ## 2. Time slots
 
@@ -89,7 +91,7 @@ Every rule must have at least one automated test.
 |---|---|
 | BR-070 | The UI and emails are available in **English** and **Vietnamese**. Every text shown to users comes from the translation files (`config/locales/en.yml`, `vi.yml`), never from code. Both files have the same keys. |
 | BR-071 | The language is part of the URL (`/en/...`, `/vi/...`). A URL without a language is redirected using the browser's `Accept-Language` (Vietnamese → `vi`, anything else → `en`). An unknown language in the URL is a 404. Every page has a link to the same page in the other language. |
-| BR-072 | An email uses the language of the page where the user started the action (for example the password reset form). |
+| BR-072 | Every email contains **Vietnamese first, then English**, in one message. Links in an email keep the language of the page where the user started the action. |
 
 ---
 
@@ -97,6 +99,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-07 | Email confirmation and no account enumeration: BR-002 and BR-006 changed, new BR-007 and BR-008, BR-072 emails in both languages (ADR-0005) |
 | 0.4 | 2026-12-07 | English and Vietnamese UI (BR-070 to BR-072) |
 | 0.3 | 2026-12-07 | Editable form with versions and versioned summaries (BR-042, BR-043, BR-044, BR-050, BR-051, BR-052, BR-054, BR-057). Fixed list for "when it started" (BR-041). Retry limits (BR-052). Soft delete of slots (BR-013). New: BR-058 (job skips old versions), BR-059 (doctor sees newest ready summary, "stale" mark) |
 | 0.2 | 2026-11-17 | Confirmed all default values (BR-011, BR-021, BR-022, BR-041, BR-052, BR-054) |
