@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
   describe "POST /registration" do
+    # TEST FIXTURE ONLY — not a real secret
     let(:valid_user_params) do
       { email_address: "new.patient@example.com", password: "password123", password_confirmation: "password123" }
     end
