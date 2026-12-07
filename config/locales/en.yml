@@ -44,8 +44,12 @@ en:
       submit: "Sign up"
       have_account: "Already have an account?"
       sign_in: "Sign in"
-    create:
-      success: "Welcome! Your patient account is ready."
+    check_email:
+      title: "Check your email"
+      heading: "Check your email"
+      body: "If this email address can be used, we have sent a message to it. Open it to confirm your account, then sign in."
+      no_email: "No email after a few minutes? Check your spam folder, or try to sign in with your email and password to get the confirmation link again."
+      sign_in: "Go to sign in"
 
   passwords:
     invalid_token: "Password reset link is invalid or has expired."

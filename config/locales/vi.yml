@@ -44,8 +44,12 @@ vi:
       submit: "Đăng ký"
       have_account: "Đã có tài khoản?"
       sign_in: "Đăng nhập"
-    create:
-      success: "Chào mừng bạn! Tài khoản bệnh nhân của bạn đã sẵn sàng."
+    check_email:
+      title: "Kiểm tra email"
+      heading: "Kiểm tra email của bạn"
+      body: "Nếu địa chỉ email này dùng được, chúng tôi đã gửi một thư tới đó. Hãy mở thư để xác nhận tài khoản, rồi đăng nhập."
+      no_email: "Sau vài phút vẫn chưa nhận được thư? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận lại liên kết xác nhận."
+      sign_in: "Đến trang đăng nhập"
 
   passwords:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
