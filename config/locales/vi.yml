@@ -62,7 +62,7 @@ vi:
         one: "Có 1 lỗi nên chưa tạo được tài khoản:"
         other: "Có %{count} lỗi nên chưa tạo được tài khoản:"
       email_placeholder: "Nhập địa chỉ email của bạn"
-      password_placeholder: "Ít nhất 8 ký tự"
+      password_hint: "Ít nhất 8 ký tự"
       password_confirmation_placeholder: "Nhập lại mật khẩu"
       submit: "Đăng ký"
       have_account: "Đã có tài khoản?"
@@ -88,7 +88,7 @@ vi:
     invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
     new:
       heading: "Quên mật khẩu?"
-      intro: "Chúng tôi gửi liên kết đặt lại nếu email này có tài khoản."
+      intro: "Chúng tôi sẽ gửi liên kết đặt lại mật khẩu nếu email này có tài khoản."
       email_label: "Địa chỉ email"
       email_placeholder: "Nhập địa chỉ email của bạn"
       submit: "Gửi hướng dẫn đặt lại mật khẩu"

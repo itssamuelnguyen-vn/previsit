@@ -80,7 +80,47 @@ RSpec.describe "Layout", type: :request do
       # TEST FIXTURE ONLY — not a real secret
       post registration_path, params: { user: { email_address: "new@example.com", password: "short", password_confirmation: "short" } }
 
-      expect(count('input#user_password[aria-invalid="true"][aria-describedby="user_password_error"]')).to eq(1)
+      expect(count('input#user_password[aria-invalid="true"][aria-describedby="user_password_hint user_password_error"]')).to eq(1)
+    end
+
+    it "shows the password rule as a hint under the field, not as a placeholder", :aggregate_failures do
+      get new_registration_path(locale: :vi)
+
+      expect(count("p#user_password_hint")).to eq(1)
+      expect(count('input#user_password[aria-describedby="user_password_hint"]')).to eq(1)
+      expect(count("input#user_password[placeholder]")).to eq(0)
+      expect(response.body).to include("Ít nhất 8 ký tự")
+    end
+  end
+
+  describe "account name in the header" do
+    # TEST FIXTURE ONLY — not a real secret
+    def sign_in_as(user)
+      post session_path, params: { email_address: user.email_address, password: "password123" }
+      get root_path
+    end
+
+    it "shows a doctor's display name instead of the email", :aggregate_failures do
+      doctor = create(:user, :doctor, email_address: "doctor1@example.com", password: "password123")
+      create(:doctor_profile, user: doctor, display_name: "Dr. Lan Pham (demo)")
+      sign_in_as(doctor)
+
+      expect(Nokogiri::HTML(response.body).css("header").text).to include("Dr. Lan Pham (demo)")
+      expect(Nokogiri::HTML(response.body).css("header").text).not_to include("doctor1@example.com")
+    end
+
+    it "shows a patient's email" do
+      sign_in_as(create(:user, email_address: "an.nguyen@example.com", password: "password123"))
+
+      expect(Nokogiri::HTML(response.body).css("header").text).to include("an.nguyen@example.com")
+    end
+  end
+
+  describe "language links" do
+    it "mark the language of the page they open with lang and hreflang" do
+      get root_path
+
+      expect(count('header a[lang="vi"][hreflang="vi"]')).to be >= 1
     end
   end
 end

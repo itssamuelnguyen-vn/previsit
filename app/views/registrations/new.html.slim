@@ -15,8 +15,9 @@ div class="w-full max-w-md mx-auto grid gap-5"
     div
       = form.label :password, class: "label"
       = form.password_field :password, required: true, autocomplete: "new-password",
-          placeholder: t(".password_placeholder"), minlength: 8, maxlength: 72, class: "input",
-          **field_error_attributes(@user, :password)
+          minlength: 8, maxlength: 72, class: "input",
+          **field_error_attributes(@user, :password, hint_id: "user_password_hint")
+      p#user_password_hint.hint = t(".password_hint")
       = field_error(@user, :password)
     div
       = form.label :password_confirmation, class: "label"
