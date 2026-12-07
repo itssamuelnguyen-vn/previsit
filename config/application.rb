@@ -46,6 +46,10 @@ module Previsit
 
     config.active_job.queue_adapter = :sidekiq
 
+    # BR-070, ADR-0004: the UI is in English and Vietnamese. Only these two locales are accepted.
+    config.i18n.available_locales = %i[en vi]
+    config.i18n.default_locale = :en
+
     # The app has no image uploads, and image_processing was removed in PR #16.
     # Without this, Rails tries the default :vips processor and logs a warning at boot.
     config.active_storage.variant_processor = :disabled
