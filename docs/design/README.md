@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft for review. The owner chooses direction A or B; then the UI foundation PR builds it. |
+| **Status** | **Direction A · Jade chosen on 2026-12-07.** The UI foundation PR builds it; new screens follow the mock. |
 | **Date** | 2026-12-07 |
 | **Mock** | [`index.html`](index.html) — one self-contained page, open it in a browser |
 | **Related** | `CONVENTION.md` 3.4 (views), BR-070 (EN and VI), ADR-0004, ADR-0005 |
@@ -11,22 +11,35 @@
 
 - From Windows: open `\\wsl$\Ubuntu-24.04\home\samuelcruz\projects\previsit\docs\design\index.html` in a browser.
 - From WSL: `explorer.exe docs/design/index.html`.
-- The bar at the top switches **direction** (A Jade / B Cobalt), **theme** (auto, light, dark) and **size** (desktop, phone).
-  The phone size is a real layout change (container queries), not a zoom.
+- The bar at the top switches **theme** (auto, light, dark) and **size** (desktop, phone). The phone size is a real
+  layout change (container queries), not a zoom. On a phone, open the ☰ menu.
 
-## The two directions
+## Direction: A · Jade
 
-| | A · Jade | B · Cobalt |
-|---|---|---|
-| Feeling | Calm, rounded, airy | Crisp, denser, square |
-| Primary | Jade `#0a7c66` (clinic scrubs) | Cobalt `#2440d6` (hospital sign) |
-| Fields | Mint `#dff3ec` | Sky `#e6ebff` |
-| Urgent | Coral `#d93a2b` | Rose `#c8174f` |
-| Type | Be Vietnam Pro (made for Vietnamese diacritics) | Lexend headings, Inter text |
-| Corners | 14px cards, 10px controls | 6px cards, 4px controls |
+| | |
+|---|---|
+| Feeling | Calm, rounded, airy |
+| Primary | Jade `#0a7c66` (clinic scrubs); dark theme `#3cc9a6` |
+| Fields | Mint `#dff3ec` |
+| Urgent | Coral `#d93a2b`, only for errors and red flags |
+| Type | **Be Vietnam Pro** 400/500/600/700, made for Vietnamese diacritics. **Self-hosted in the app** (`app/assets/fonts`, SIL Open Font License); only this mock loads it from Google Fonts |
+| Corners | 14px cards, 10px controls |
 
-Both keep the same layout, components and states; only tokens change. Status colours are shared: green = done,
-amber = needs attention (late, form needed, stale), urgent red = errors and red flags only.
+Direction B · Cobalt (Lexend and Inter, square corners, cobalt `#2440d6`) was considered and not chosen.
+Status colours: green = done, amber = needs attention (late, form needed, stale), urgent red = errors and red flags only.
+
+## Decisions from the review (2026-12-07)
+
+1. Doctor schedule on a phone: the "Add a slot" box goes **below** the slot list. Layouts use classes, never an inline
+   `grid-template-columns`, so responsive rules can work.
+2. The ☰ menu on a phone holds the navigation links, the language link and Sign out (or Sign in / Create account).
+3. The doctor's page shows the **patient's email**: `users` has no name column, and the data model does not change.
+   A patient name is in the PRD "Later" list (never sent to the LLM).
+4. Doctor names match the seeds: "Dr. Lan Pham (demo)".
+5. v0.1 creates **one slot at a time**. Creating many slots at once is in the PRD "Later" list.
+6. Home title: "Your doctor knows why you're coming, before you walk in." — Vietnamese:
+   "Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám."
+7. Be Vietnam Pro is self-hosted, not loaded from Google Fonts.
 
 ## Screens in the mock
 
@@ -35,7 +48,7 @@ amber = needs attention (late, form needed, stale), urgent red = errors and red 
 | Home (signed out) | Hero with a sample appointment card, 3 steps | PRD summary |
 | Sign in | Error flash; **EN and VI side by side** | BR-008 |
 | Sign up, check email | Field error under the field; the same page for any email | BR-006, BR-007 |
-| Doctor schedule | Week grid (free, booked, past, empty), add-slots form, overlap error, empty week; **day list on a phone** | BR-010 to BR-013 |
+| Doctor schedule | Week grid (free, booked, past, empty), add one slot, overlap error, empty week; **day list on a phone, form below it** | BR-010 to BR-013 |
 | Choose a doctor and book | Doctor list, day, free times, "just booked by someone else" flash, no free times | BR-020, BR-021, BR-022 |
 | My appointments | Form needed / sent, cancelled, success flash, empty list | BR-024, BR-042 |
 | Intake form | Red-flag "call 115" message, late notice; **EN and VI side by side** | BR-041 to BR-043, BR-054 |
@@ -43,7 +56,7 @@ amber = needs attention (late, form needed, stale), urgent red = errors and red 
 | Errors and notices | Success, info, warning, error flashes; 404 page | BR-071 |
 
 Header variants: signed out (language, sign in, create account), patient (Book a visit, My appointments),
-doctor (Schedule, Today). Every page has the footer line "fake data, the AI summary never gives a diagnosis".
+doctor (Schedule, Today). On a phone everything moves into the ☰ menu, Sign out included. Every page has the footer line "fake data, the AI summary never gives a diagnosis".
 
 ## Rules for building it
 
@@ -64,5 +77,4 @@ The UI foundation PR builds light mode only, with the tokens ready for dark mode
 
 ## Open questions
 
-- Which direction, A or B?
 - Language of the AI summary itself (PRD open question; the mock shows English).

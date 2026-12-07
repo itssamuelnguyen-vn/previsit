@@ -1,21 +1,20 @@
 <!DOCTYPE html>
-<html lang="en" data-dir="a">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PreVisit UI mock</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Lexend:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a calm clinic tool for patients and doctors, shown to the owner to choose a direction
    IDEA the paper things of a clinic visit: the appointment card, the doctor's day sheet, the intake form
    PICTURE every main screen, live and full of sample data, in desktop and phone frames
-   COLOUR A Jade: white, ink, jade #0a7c66, mint fields, coral for urgent. B Cobalt: white, ink navy, cobalt #2440d6, sky fields, rose for urgent
-   TYPE A Be Vietnam Pro (made for Vietnamese diacritics). B Lexend headings + Inter text
+   COLOUR Jade (chosen 2026-12-07): white, ink, jade #0a7c66, mint fields, coral only for urgent
+   TYPE Be Vietnam Pro (made for Vietnamese diacritics); the app self-hosts it, this mock loads it from Google Fonts
    LAYOUT a control bar, then one section per screen: title and states on the left, the frame on the right; phone: stacked */
 :root{color-scheme:light dark;--canvas:light-dark(#f2f4f3,#0a0f0e);--ink:light-dark(#13201c,#e6eeeb);--muted:light-dark(#56665f,#a2b3ad);--surface:light-dark(#ffffff,#121b19);--sunk:light-dark(#f6f8f7,#0e1614);--line:light-dark(#dbe3df,#26332f);--pri:light-dark(#0a7c66,#3cc9a6);--on-pri:light-dark(#ffffff,#05201a);--soft:light-dark(#dff3ec,#12352d);--soft-ink:light-dark(#075c4c,#9fe6d1);--urgent:light-dark(#d93a2b,#ff7a6b);--urgent-soft:light-dark(#fde8e5,#3a1714);--warn:light-dark(#8a5300,#f0b45c);--warn-soft:light-dark(#fdf1dc,#36270f);--ok-soft:light-dark(#e3f4ea,#13301f);--ok:light-dark(#1d6b3a,#7fd8a0);--r:14px;--r-sm:10px;--fd:"Be Vietnam Pro",system-ui,sans-serif;--ft:"Be Vietnam Pro",system-ui,sans-serif}
-:root[data-dir=b]{--canvas:light-dark(#eff1f7,#0a0d18);--ink:light-dark(#121833,#e7eaf6);--muted:light-dark(#525b78,#a7aecb);--surface:light-dark(#ffffff,#121729);--sunk:light-dark(#f5f7fc,#0d1122);--line:light-dark(#d9deec,#262d47);--pri:light-dark(#2440d6,#7d93ff);--on-pri:light-dark(#ffffff,#0b1336);--soft:light-dark(#e6ebff,#1a2350);--soft-ink:light-dark(#1b31a8,#b7c4ff);--urgent:light-dark(#c8174f,#ff7aa2);--urgent-soft:light-dark(#fde6ee,#3b1222);--r:6px;--r-sm:4px;--fd:"Lexend",system-ui,sans-serif;--ft:"Inter",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 var(--ft);overflow-x:clip}
@@ -50,7 +49,9 @@ body.mobile .frame{max-width:390px}body.mobile .pair{grid-template-columns:repea
 .hd .end{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px}
 .lang{color:var(--muted);white-space:nowrap}.lang b{color:var(--ink)}
 .who{display:flex;align-items:center;gap:8px;color:var(--muted)}.av{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--soft-ink);display:grid;place-items:center;font:600 13px var(--ft)}
-.menu{display:none;width:40px;height:40px;border:1px solid var(--line);border-radius:var(--r-sm);background:none;color:var(--ink)}
+.hd{flex-wrap:wrap}.mm{display:none}.menu{list-style:none;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;place-items:center;cursor:pointer;color:var(--ink)}.menu::-webkit-details-marker{display:none}
+.mmp{display:grid;gap:12px;padding:12px 0 4px}.mmn{display:grid;gap:4px}.mmn a{padding:10px 12px;border-radius:var(--r-sm);color:var(--ink);text-decoration:none;font-weight:500}.mmn a.on{background:var(--soft);color:var(--soft-ink)}
+.mm[open]{flex-basis:100%;order:3}.mm[open] .menu{position:absolute;right:20px;top:72px}.hd{position:relative}
 .main{padding:28px 24px;display:grid;gap:20px}
 .ft{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--sunk)}
 .h1{font:600 clamp(26px,4cqi,34px)/1.1 var(--fd);letter-spacing:-.02em;margin:0}
@@ -72,6 +73,7 @@ textarea.in{min-height:84px;resize:vertical}
 .empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:32px 16px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted)}
 .empty svg{width:56px;height:56px}.empty b{color:var(--ink);font:600 17px var(--fd)}
 .narrow{max-width:440px;width:100%;margin:0 auto}
+.sched{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
 .split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
 .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:center;padding:8px 0}
 .hero h1{font:700 clamp(30px,5.5cqi,48px)/1.05 var(--fd);letter-spacing:-.02em;margin:0}
@@ -105,7 +107,7 @@ textarea.in{min-height:84px;resize:vertical}
 .ske{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--sunk),var(--line),var(--sunk));background-size:200% 100%;animation:sh 1.4s infinite}
 @keyframes sh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.ske{animation:none}}
 .big404{font:700 64px/1 var(--fd);color:var(--pri)}
-@container (max-width:640px){.nav,.hd .who span,.hd .lang{display:none}.menu{display:grid;place-items:center;margin-left:auto}.hd .end{margin-left:0}.main{padding:20px 16px}.hero,.split,.states,.steps{grid-template-columns:minmax(0,1fr)}.wk{display:none}.daylist{display:grid}.ai dl{grid-template-columns:minmax(0,1fr)}.ai dt{font-size:13px}.it{grid-template-columns:auto minmax(0,1fr)}.it .act{grid-column:1/-1}.sev{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@container (max-width:640px){.nav,.hd .end{display:none}.mm{display:block;margin-left:auto}.mm .lang{display:block}.main{padding:20px 16px}.hero,.split,.sched,.states,.steps{grid-template-columns:minmax(0,1fr)}.wk{display:none}.daylist{display:grid}.ai dl{grid-template-columns:minmax(0,1fr)}.ai dt{font-size:13px}.it{grid-template-columns:auto minmax(0,1fr)}.it .act{grid-column:1/-1}.sev{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:900px){.screen{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.pair{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -115,17 +117,12 @@ textarea.in{min-height:84px;resize:vertical}
   <div class="top">
     <div>
       <h1>PreVisit UI mock</h1>
-      <p>Every main screen of v1.0, with its empty and error states. Choose a direction, then check each screen in light, dark and on a phone. All data is fake.</p>
+      <p>Direction A · Jade, chosen on 7 December 2026. Every main screen of v1.0 with its empty and error states, in light, dark and phone size. On a phone, open the ☰ menu. All data is fake.</p>
     </div>
     <div class="ctl" role="group" aria-label="Preview options">
-      <div class="seg" id="segDir"><button data-v="a" aria-pressed="true">A · Jade</button><button data-v="b" aria-pressed="false">B · Cobalt</button></div>
       <div class="seg" id="segTheme"><button data-v="" aria-pressed="true">Auto</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div>
       <div class="seg" id="segSize"><button data-v="desktop" aria-pressed="true">Desktop</button><button data-v="mobile" aria-pressed="false">Phone</button></div>
     </div>
-  </div>
-  <div class="dirs">
-    <div class="dir"><div class="sw"><i style="background:#0a7c66"></i><i style="background:#dff3ec"></i><i style="background:#d93a2b"></i></div><b>A · Jade</b><span>Calm and rounded. Be Vietnam Pro, made for Vietnamese. Jade like clinic scrubs, mint fields, coral only for urgent.</span></div>
-    <div class="dir"><div class="sw"><i style="background:#2440d6"></i><i style="background:#e6ebff"></i><i style="background:#c8174f"></i></div><b>B · Cobalt</b><span>Crisp and denser. Lexend headings, Inter text, square corners. Cobalt like a hospital sign, rose for urgent.</span></div>
   </div>
 </header>
 
@@ -136,13 +133,15 @@ textarea.in{min-height:84px;resize:vertical}
 const logo='<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="3" width="26" height="23" rx="7" fill="var(--pri)"/><rect x="6" y="1" width="3" height="6" rx="1.5" fill="var(--ink)"/><rect x="19" y="1" width="3" height="6" rx="1.5" fill="var(--ink)"/><path d="M14 10v10M9 15h10" stroke="var(--on-pri)" stroke-width="3" stroke-linecap="round"/></svg>';
 const ic={ok:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="m6.5 10 2.5 2.5 4.5-5"/></svg>',bad:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M10 6v5M10 14h.01"/></svg>',info:'<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 6h.01"/></svg>',menu:'<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M3 5h14M3 10h14M3 15h14"/></svg>',cal:'<svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="8" y="12" width="40" height="36" rx="8"/><path d="M8 22h40M19 8v8M37 8v8M22 34h12"/></svg>'};
 const T={
-en:{in:'Sign in',up:'Create account',book:'Book a visit',mine:'My appointments',sched:'Schedule',day:'Today',foot:'PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.',lang:'<b>English</b> · Tiếng Việt'},
-vi:{in:'Đăng nhập',up:'Tạo tài khoản',book:'Đặt lịch khám',mine:'Lịch hẹn của tôi',sched:'Lịch làm việc',day:'Hôm nay',foot:'PreVisit là bản demo cho portfolio, dữ liệu giả. Tóm tắt AI không bao giờ đưa ra chẩn đoán.',lang:'English · <b>Tiếng Việt</b>'}};
+en:{out:'Sign out',menu:'Menu',in:'Sign in',up:'Create account',book:'Book a visit',mine:'My appointments',sched:'Schedule',day:'Today',foot:'PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.',lang:'<b>English</b> · Tiếng Việt'},
+vi:{out:'Đăng xuất',menu:'Menu',in:'Đăng nhập',up:'Tạo tài khoản',book:'Đặt lịch khám',mine:'Lịch hẹn của tôi',sched:'Lịch làm việc',day:'Hôm nay',foot:'PreVisit là bản demo cho portfolio, dữ liệu giả. Tóm tắt AI không bao giờ đưa ra chẩn đoán.',lang:'English · <b>Tiếng Việt</b>'}};
 const hd=(who,on,l='en')=>{const t=T[l];let nav='',end='';
  if(who==='out'){end=`<span class="lang">${t.lang}</span><a class="btn btn-g btn-s" href="#">${t.in}</a><a class="btn btn-p btn-s" href="#">${t.up}</a>`}
  else if(who==='patient'){nav=`<a class="${on==='book'?'on':''}" href="#">${t.book}</a><a class="${on==='mine'?'on':''}" href="#">${t.mine}</a>`;end=`<span class="lang">${t.lang}</span><span class="who"><span class="av">AN</span><span>an.nguyen@example.com</span></span>`}
- else{nav=`<a class="${on==='sched'?'on':''}" href="#">${t.sched}</a><a class="${on==='day'?'on':''}" href="#">${t.day}</a>`;end=`<span class="lang">${t.lang}</span><span class="who"><span class="av">LP</span><span>Dr. Lan Pham</span></span>`}
- return `<div class="hd"><a class="logo" href="#">${logo}PreVisit</a><nav class="nav">${nav}</nav><div class="end">${end}</div><button class="menu" aria-label="Menu">${ic.menu}</button></div>`};
+ else{nav=`<a class="${on==='sched'?'on':''}" href="#">${t.sched}</a><a class="${on==='day'?'on':''}" href="#">${t.day}</a>`;end=`<span class="lang">${t.lang}</span><span class="who"><span class="av">LP</span><span>Dr. Lan Pham (demo)</span></span>`}
+ const out=who==='out',sign=out?`<a class="btn btn-p btn-s" href="#">${t.up}</a><a class="btn btn-g btn-s" href="#">${t.in}</a>`:`<button class="btn btn-g btn-s">${t.out}</button>`;
+ const mm=`<details class="mm"><summary class="menu" aria-label="${t.menu}">${ic.menu}</summary><div class="mmp">${nav?`<nav class="mmn">${nav}</nav>`:''}<span class="lang">${t.lang}</span><div class="row">${sign}</div></div></details>`;
+ return `<div class="hd"><a class="logo" href="#">${logo}PreVisit</a><nav class="nav">${nav}</nav><div class="end">${end}${out?'':`<button class="btn btn-g btn-s signout">${t.out}</button>`}</div>${mm}</div>`};
 const ft=(l='en')=>`<div class="ft"><span>${T[l].foot}</span><span>© 2026 PreVisit</span></div>`;
 const fr=(url,who,on,body,l='en')=>`<div class="frame"><div class="url"><span>localhost:3000/${l}${url}</span></div>${hd(who,on,l)}<div class="main">${body}</div>${ft(l)}</div>`;
 const fl=(k,txt)=>`<div class="flash ${k}" role="${k==='bad'?'alert':'status'}">${ic[k==='warn'?'bad':k]}<span>${txt}</span></div>`;
@@ -156,7 +155,7 @@ const signIn=l=>{const v=l==='vi';return fr('/session/new','out','',`<div class=
  <div class="row" style="justify-content:space-between;font-size:14px"><a href="#">${v?'Quên mật khẩu?':'Forgot password?'}</a><a href="#">${v?'Tạo tài khoản':'Create an account'}</a></div></div></div>`,l)};
 
 const intake=(l,state)=>{const v=l==='vi';return fr('/appointments/42/intake_form','patient','mine',`
- <div><h1 class="h1">${v?'Phiếu khám trước':'Before your visit'}</h1><p class="sub">${v?'BS. Lan Pham · Thứ Năm 10/12 · 09:30':'Dr. Lan Pham · Thu 10 Dec · 09:30'}</p></div>
+ <div><h1 class="h1">${v?'Phiếu khám trước':'Before your visit'}</h1><p class="sub">${v?'BS. Lan Pham (demo) · Thứ Năm 10/12 · 09:30':'Dr. Lan Pham (demo) · Thu 10 Dec · 09:30'}</p></div>
  ${state==='urgent'?fl('bad',v?'<b>Nếu đây là trường hợp khẩn cấp, hãy gọi 115 ngay.</b> Phiếu của bạn có nhắc tới đau ngực.':'<b>If this is an emergency, call 115 now.</b> Your form mentions chest pain.'):''}
  ${fl('warn',v?'Bạn đang gửi trong vòng 1 giờ trước giờ khám. Phiếu vẫn được nhận và bác sĩ sẽ thấy dấu "gửi muộn".':'You are sending this less than 1 hour before the visit. It is still accepted; the doctor sees a "late" mark.')}
  <div class="card stack">
@@ -168,8 +167,8 @@ const intake=(l,state)=>{const v=l==='vi';return fr('/appointments/42/intake_for
 
 const S=[];
 S.push({id:'home',t:'Home',d:'Signed out. Says what PreVisit does in one look: book, fill the form, the doctor reads a short summary.',st:['Header signed out','Footer with the demo and no-diagnosis line'],h:fr('','out','',`
- <div class="hero"><div class="stack"><h1>See your doctor already knowing why you came.</h1><p class="sub" style="font-size:17px">Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.</p><div class="row"><a class="btn btn-p" href="#">Create account</a><a class="btn btn-g" href="#">Sign in</a></div></div>
- <div class="appt" aria-label="Sample appointment card"><span class="k">Next visit</span><span class="t">09:30</span><span>Thursday 10 December 2026</span><hr><b style="color:var(--ink)">Dr. Lan Pham</b><span class="k">General practice · 30 minutes</span><span class="bd ok" style="justify-self:start">Form sent</span></div></div>
+ <div class="hero"><div class="stack"><h1>Your doctor knows why you\'re coming, before you walk in.</h1><p class="sub" style="font-size:17px">Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.</p><div class="row"><a class="btn btn-p" href="#">Create account</a><a class="btn btn-g" href="#">Sign in</a></div></div>
+ <div class="appt" aria-label="Sample appointment card"><span class="k">Next visit</span><span class="t">09:30</span><span>Thursday 10 December 2026</span><hr><b style="color:var(--ink)">Dr. Lan Pham (demo)</b><span class="k">General practice · 30 minutes</span><span class="bd ok" style="justify-self:start">Form sent</span></div></div>
  <div class="steps"><div class="step"><span class="n">1</span><b>Book a slot</b><p>Pick a doctor and a free 30-minute time.</p></div><div class="step"><span class="n">2</span><b>Fill the form</b><p>Symptoms, since when, how bad. Edit until 10 minutes before.</p></div><div class="step"><span class="n">3</span><b>Doctor is ready</b><p>A short AI summary of your own words, never a diagnosis.</p></div></div>`)});
 S.push({id:'signin',t:'Sign in',d:'English and Vietnamese side by side to check text length. Shows the error flash: the same message for a wrong password and an unknown email (BR-008).',st:['Error flash','EN and VI'],pair:[signIn('en'),signIn('vi')]});
 S.push({id:'signup',t:'Sign up and check email',d:'Form errors stay next to their field. After sending, the same page for any email (BR-007).',st:['Field errors','Check-your-email page'],pair:[fr('/registration/new','out','',`<div class="narrow stack"><h1 class="h1">Create a patient account</h1>
@@ -183,31 +182,31 @@ const wk=(()=>{const days=[['Mon','7'],['Tue','8'],['Wed','9'],['Thu','10'],['Fr
  tm.forEach((t,i)=>{g+=`<div class="tm">${t}</div>`+days.map((_,d)=>{const s=st(d,i);return `<div class="sl ${s}">${s==='bk'?'Booked':s==='free'?'Free<button aria-label="Delete slot">×</button>':s==='past'?'Past':'+'}</div>`}).join('')});
  const list=tm.slice(0,7).map((t,i)=>{const s=st(3,i);return `<div class="sl ${s}" style="min-height:44px"><b>${t}</b><span>${s==='bk'?'Booked':'Free'}</span>${s==='free'?'<button aria-label="Delete slot">×</button>':''}</div>`}).join('');
  return `<div class="wk" role="grid" aria-label="Week of 7 December">${g}</div><div class="daylist"><div class="days">${days.map(([a,b],i)=>`<div class="day ${i===3?'on':''}">${a}<b>${b}</b></div>`).join('')}</div>${list}</div>`})();
-S.push({id:'slots',t:'Doctor schedule',d:'The doctor\'s week sheet. Free slots can be deleted; booked ones cannot (BR-013). On a phone it becomes one day at a time.',st:['Week grid / day list','Add slots form','Grid and overlap error','Empty week'],h:fr('/schedule','doctor','sched',`
+S.push({id:'slots',t:'Doctor schedule',d:'The doctor\'s week sheet. Free slots can be deleted; booked ones cannot (BR-013). On a phone it becomes one day at a time.',st:['Week grid / day list','Add one slot (many at once: Later)','Overlap error','Empty week'],h:fr('/schedule','doctor','sched',`
  <div class="row" style="justify-content:space-between"><div><h1 class="h1">Schedule</h1><p class="sub">Week of 7–11 December · times in Ho Chi Minh City</p></div><div class="row"><a class="btn btn-g btn-s" href="#">‹ Previous</a><a class="btn btn-g btn-s" href="#">Next ›</a></div></div>
- <div class="split" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div>${wk}</div>
- <div class="card stack"><b style="font:600 17px var(--fd)">Add slots</b>${fl('bad','You already have a slot at 09:30 on Thu 10 Dec. Slots of the same doctor cannot overlap.')}
+ <div class="sched"><div>${wk}</div>
+ <div class="card stack"><b style="font:600 17px var(--fd)">Add a slot</b>${fl('bad','You already have a slot at 09:30 on Thu 10 Dec.')}
  <div><label class="lbl" for="sd">Day</label><input class="in" id="sd" type="date" value="2026-12-10"></div>
- <div class="split"><div><label class="lbl" for="sf">From</label><select class="in" id="sf"><option>09:00</option></select></div><div><label class="lbl" for="st">To</label><select class="in" id="st"><option>11:00</option></select></div></div>
- <div class="hint">Makes 30-minute slots, starting at :00 or :30, up to 30 days ahead.</div><button class="btn btn-p">Add 4 slots</button></div></div>
- <div class="empty">${ic.cal}<b>No slots in the week of 14 December</b><span>Add slots so patients can book you.</span><a class="btn btn-p btn-s" href="#">Add slots</a></div>`)});
+ <div><label class="lbl" for="sf">Start</label><select class="in" id="sf"><option>09:30</option></select></div>
+ <div class="hint">30 minutes, starting at :00 or :30, up to 30 days ahead.</div><button class="btn btn-p">Add slot</button></div></div>
+ <div class="empty">${ic.cal}<b>No slots in the week of 14 December</b><span>Add a slot so patients can book you.</span><a class="btn btn-p btn-s" href="#">Add a slot</a></div>`)});
 S.push({id:'booking',t:'Choose a doctor and book',d:'One calm column: doctor, day, time, confirm. A slot taken a second ago shows the BR-020 message, not an error page.',st:['Doctor list','Free times','Race lost flash','No free slots'],h:fr('/book','patient','book',`
  <div><h1 class="h1">Book a visit</h1><p class="sub">30 minutes · at least 1 hour from now · up to 3 upcoming visits</p></div>
  ${fl('bad','This slot was just booked by someone else. Please choose another time.')}
  <div class="split"><div class="stack"><span class="lbl">1. Doctor</span>
- <div class="doc on"><span class="av">LP</span><div><b>Dr. Lan Pham</b><small>General practice</small></div><span class="bd info">12 free</span></div>
- <div class="doc"><span class="av">MT</span><div><b>Dr. Minh Tran</b><small>Pediatrics</small></div><span class="bd info">5 free</span></div>
- <div class="doc"><span class="av">HV</span><div><b>Dr. Hoa Vo</b><small>Dermatology</small></div><span class="bd mute">None</span></div></div>
+ <div class="doc on"><span class="av">LP</span><div><b>Dr. Lan Pham (demo)</b><small>General practice</small></div><span class="bd info">12 free</span></div>
+ <div class="doc"><span class="av">MT</span><div><b>Dr. Minh Tran (demo)</b><small>Pediatrics</small></div><span class="bd info">5 free</span></div>
+ <div class="doc"><span class="av">HV</span><div><b>Dr. Hoa Vo (demo)</b><small>Dermatology</small></div><span class="bd mute">None</span></div></div>
  <div class="stack"><span class="lbl">2. Day</span><div class="days"><div class="day">Tue<b>8</b></div><div class="day">Wed<b>9</b></div><div class="day on">Thu<b>10</b></div><div class="day">Fri<b>11</b></div></div>
  <span class="lbl">3. Time</span><div class="chips"><span class="chip">08:00</span><span class="chip">08:30</span><span class="chip off">09:00</span><span class="chip on">09:30</span><span class="chip">10:00</span><span class="chip">10:30</span></div>
- <div class="card" style="background:var(--soft);border-color:transparent"><b>Thu 10 Dec · 09:30–10:00</b><div class="sub">Dr. Lan Pham · General practice</div><button class="btn btn-p" style="margin-top:12px;width:100%">Book this time</button></div></div></div>
- <div class="empty">${ic.cal}<b>Dr. Hoa Vo has no free times in the next 30 days</b><span>Try another doctor or check again later.</span></div>`)});
+ <div class="card" style="background:var(--soft);border-color:transparent"><b>Thu 10 Dec · 09:30–10:00</b><div class="sub">Dr. Lan Pham (demo) · General practice</div><button class="btn btn-p" style="margin-top:12px;width:100%">Book this time</button></div></div></div>
+ <div class="empty">${ic.cal}<b>Dr. Hoa Vo (demo) has no free times in the next 30 days</b><span>Try another doctor or check again later.</span></div>`)});
 S.push({id:'appointments',t:'My appointments',d:'Upcoming first, each with the state of its form. Cancel needs a confirm. Past visits fold below.',st:['Form to fill / sent / late','Cancelled','Success flash','Empty list'],h:fr('/appointments','patient','mine',`
  ${fl('ok','Your appointment is booked. Please fill in the form before the visit.')}
  <div class="row" style="justify-content:space-between"><h1 class="h1">My appointments</h1><a class="btn btn-p btn-s" href="#">Book a visit</a></div>
- <div class="lst"><div class="it"><div class="date"><small>Thu</small><b>10</b><small>Dec</small></div><div><b>09:30 · Dr. Lan Pham</b><div class="meta">General practice</div></div><div class="act row"><span class="bd warn">Form needed</span><a class="btn btn-p btn-s" href="#">Fill form</a></div></div>
- <div class="it"><div class="date"><small>Mon</small><b>14</b><small>Dec</small></div><div><b>15:00 · Dr. Minh Tran</b><div class="meta">Pediatrics</div></div><div class="act row"><span class="bd ok">Form sent</span><a class="btn btn-d btn-s" href="#">Cancel</a></div></div>
- <div class="it past"><div class="date"><small>Fri</small><b>4</b><small>Dec</small></div><div><b>10:00 · Dr. Hoa Vo</b><div class="meta">Cancelled by you on 2 Dec</div></div><div class="act"><span class="bd mute">Cancelled</span></div></div></div>
+ <div class="lst"><div class="it"><div class="date"><small>Thu</small><b>10</b><small>Dec</small></div><div><b>09:30 · Dr. Lan Pham (demo)</b><div class="meta">General practice</div></div><div class="act row"><span class="bd warn">Form needed</span><a class="btn btn-p btn-s" href="#">Fill form</a></div></div>
+ <div class="it"><div class="date"><small>Mon</small><b>14</b><small>Dec</small></div><div><b>15:00 · Dr. Minh Tran (demo)</b><div class="meta">Pediatrics</div></div><div class="act row"><span class="bd ok">Form sent</span><a class="btn btn-d btn-s" href="#">Cancel</a></div></div>
+ <div class="it past"><div class="date"><small>Fri</small><b>4</b><small>Dec</small></div><div><b>10:00 · Dr. Hoa Vo (demo)</b><div class="meta">Cancelled by you on 2 Dec</div></div><div class="act"><span class="bd mute">Cancelled</span></div></div></div>
  <div class="empty">${ic.cal}<b>No upcoming appointments</b><span>Book a 30-minute visit with one of our doctors.</span><a class="btn btn-p btn-s" href="#">Book a visit</a></div>`)});
 S.push({id:'intake',t:'Intake form',d:'One column, labels above fields, required marked. The red-flag message comes from a keyword rule, not the AI (BR-054). Shown in both languages.',st:['Red flag (call 115)','Late notice','EN and VI'],pair:[intake('en','urgent'),intake('vi','urgent')]});
 const ai=(k)=>{const head={pending:['info','Preparing summary'],ready:['ok','Ready'],stale:['warn','Older form version'],failed:['bad','Summary failed']}[k];
@@ -216,8 +215,8 @@ const ai=(k)=>{const head={pending:['info','Preparing summary'],ready:['ok','Rea
  stale:'<p style="margin:0">Summary of form version 2. The patient edited the form at 08:52 (version 3); a new summary is being prepared.</p>',
  failed:'<p style="margin:0">The AI service did not answer after 3 tries.</p><button class="btn btn-g btn-s" style="justify-self:start">Retry</button>'}[k];
  return `<div class="ai"><div class="aih"><span class="bd ${head[0]}">${head[1]}</span>${k==='ready'||k==='stale'?'<span class="lab">AI-generated — please confirm with the patient.</span>':''}</div><div class="aib">${body}</div></div>`};
-S.push({id:'summary',t:'Doctor: pre-visit summary',d:'The doctor sees the patient\'s form and the AI summary side by side. The four summary states (BR-051, BR-059) and the urgent mark (BR-054).',st:['Pending','Ready','Stale','Failed + Retry','Urgent mark'],h:fr('/appointments/42','doctor','day',`
- <div class="row" style="justify-content:space-between"><div><h1 class="h1">An Nguyen · 09:30</h1><p class="sub">Thu 10 Dec · form version 3, sent 08:52 · <span class="bd warn">Late</span></p></div><span class="bd bad">Possible urgent symptoms</span></div>
+S.push({id:'summary',t:'Doctor: pre-visit summary',d:'The doctor sees the patient\'s email (users have no name yet), the form and the AI summary side by side. The four summary states (BR-051, BR-059) and the urgent mark (BR-054).',st:['Pending','Ready','Stale','Failed + Retry','Urgent mark'],h:fr('/appointments/42','doctor','day',`
+ <div class="row" style="justify-content:space-between"><div><h1 class="h1" style="overflow-wrap:anywhere">an.nguyen@example.com · 09:30</h1><p class="sub">Thu 10 Dec · form version 3, sent 08:52 · <span class="bd warn">Late</span></p></div><span class="bd bad">Possible urgent symptoms</span></div>
  <div class="split"><div class="card stack"><b style="font:600 17px var(--fd)">Patient's answers</b><div class="ai"><div class="aib"><dl><dt>Main symptom</dt><dd>Mild chest pain when climbing stairs, dry cough at night.</dd><dt>When it started</dt><dd>4–7 days ago</dd><dt>Severity</dt><dd>6</dd><dt>Medicines</dt><dd>None</dd><dt>Allergies</dt><dd>Penicillin</dd></dl></div></div></div>
  <div class="stack"><b style="font:600 17px var(--fd)">AI summary</b>${ai('ready')}</div></div>
  <div class="states">${ai('pending')}${ai('stale')}${ai('failed')}<div class="empty" style="padding:20px">${ic.info.replace('<svg','<svg width="40" height="40"')}<b>No form yet</b><span>The patient has not sent the form.</span></div></div>`)});
@@ -228,7 +227,6 @@ S.push({id:'errors',t:'Errors and notices',d:'Shared pieces every page uses: fou
 document.getElementById('screens').innerHTML=S.map(s=>`<section class="screen band" id="${s.id}"><div class="about"><h2>${s.t}</h2><p>${s.d}</p><ul>${s.st.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="frames">${s.pair?`<div class="pair">${s.pair.join('')}</div>`:s.h}</div></section>`).join('');
 
 const seg=(id,fn)=>{const el=document.getElementById(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(b.dataset.v)})};
-seg('segDir',v=>{document.documentElement.dataset.dir=v});
 seg('segTheme',v=>{if(v)document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme});
 seg('segSize',v=>{document.body.classList.toggle('mobile',v==='mobile')});
 }
