@@ -59,7 +59,6 @@ Later (not blocking v0.1):
   because nothing used it yet and it had no authentication).
 - ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
-- Set a real `from` address in `ApplicationMailer` (still `from@example.com` from the Rails template).
 
 ## Milestones
 
