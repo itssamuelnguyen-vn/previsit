@@ -1,0 +1,81 @@
+# Vietnamese UI text (BR-070). Every key here must also exist in en.yml.
+# Rails' own messages (validation errors, dates) come from the rails-i18n gem.
+
+vi:
+  locale_name: "Tiếng Việt"
+
+  layouts:
+    application:
+      language_switch: "Ngôn ngữ"
+
+  rate_limit:
+    try_again_later: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau."
+
+  home:
+    index:
+      heading: "Chào mừng bạn đến với PreVisit"
+      intro: "Đặt lịch khám 30 phút và cho bác sĩ biết triệu chứng của bạn trước khi đến."
+      signed_in_as: "Đang đăng nhập với"
+      sign_out: "Đăng xuất"
+      sign_in: "Đăng nhập"
+
+  sessions:
+    new:
+      heading: "Đăng nhập"
+      email_placeholder: "Nhập địa chỉ email của bạn"
+      password_placeholder: "Nhập mật khẩu"
+      submit: "Đăng nhập"
+      forgot_password: "Quên mật khẩu?"
+    create:
+      invalid: "Email hoặc mật khẩu không đúng. Vui lòng thử lại."
+
+  passwords:
+    invalid_token: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn."
+    new:
+      heading: "Quên mật khẩu?"
+      email_placeholder: "Nhập địa chỉ email của bạn"
+      submit: "Gửi hướng dẫn đặt lại mật khẩu"
+    create:
+      sent: "Nếu email này có tài khoản, chúng tôi đã gửi hướng dẫn đặt lại mật khẩu."
+    edit:
+      heading: "Đặt mật khẩu mới"
+      password_placeholder: "Nhập mật khẩu mới"
+      password_confirmation_placeholder: "Nhập lại mật khẩu mới"
+      submit: "Lưu"
+    update:
+      success: "Mật khẩu đã được đặt lại."
+      mismatch: "Mật khẩu nhập lại không khớp."
+
+  passwords_mailer:
+    reset:
+      subject: "Đặt lại mật khẩu"
+      body_html: "Bạn có thể đặt lại mật khẩu tại %{link}."
+      link_text: "trang đặt lại mật khẩu"
+      body_text: "Bạn có thể đặt lại mật khẩu tại đường dẫn sau:"
+      expires: "Liên kết này sẽ hết hạn sau %{time}."
+
+  activerecord:
+    models:
+      user:
+        one: "Người dùng"
+        other: "Người dùng"
+      doctor_profile:
+        one: "Hồ sơ bác sĩ"
+        other: "Hồ sơ bác sĩ"
+    attributes:
+      user:
+        email_address: "Địa chỉ email"
+        password: "Mật khẩu"
+        password_confirmation: "Xác nhận mật khẩu"
+        role: "Vai trò"
+      doctor_profile:
+        user: "Người dùng"
+        display_name: "Tên hiển thị"
+        specialty: "Chuyên khoa"
+        bio: "Giới thiệu"
+    errors:
+      models:
+        doctor_profile:
+          attributes:
+            user:
+              not_a_doctor: "phải là bác sĩ"

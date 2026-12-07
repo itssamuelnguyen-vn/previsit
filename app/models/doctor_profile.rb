@@ -10,6 +10,6 @@ class DoctorProfile < ApplicationRecord
   def user_must_be_doctor
     return if user.nil? # belongs_to already adds "must exist"
 
-    errors.add(:user, "must be a doctor") unless user.doctor?
+    errors.add(:user, :not_a_doctor) unless user.doctor?
   end
 end
