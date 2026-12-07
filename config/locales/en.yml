@@ -1,31 +1,81 @@
-# Files in the config/locales directory are used for internationalization and
-# are automatically loaded by Rails. If you want to use locales other than
-# English, add the necessary files in this directory.
-#
-# To use the locales, use `I18n.t`:
-#
-#     I18n.t "hello"
-#
-# In views, this is aliased to just `t`:
-#
-#     <%= t("hello") %>
-#
-# To use a different locale, set it with `I18n.locale`:
-#
-#     I18n.locale = :es
-#
-# This would use the information in config/locales/es.yml.
-#
-# To learn more about the API, please read the Rails Internationalization guide
-# at https://guides.rubyonrails.org/i18n.html.
-#
-# Be aware that YAML interprets the following case-insensitive strings as
-# booleans: `true`, `false`, `on`, `off`, `yes`, `no`. Therefore, these strings
-# must be quoted to be interpreted as strings. For example:
-#
-#     en:
-#       "yes": yup
-#       enabled: "ON"
+# English UI text (BR-070). Every key here must also exist in vi.yml.
+# Rails' own messages (validation errors, dates) come from the rails-i18n gem.
 
 en:
-  hello: "Hello world"
+  locale_name: "English"
+
+  layouts:
+    application:
+      language_switch: "Language"
+
+  rate_limit:
+    try_again_later: "Try again later."
+
+  home:
+    index:
+      heading: "Welcome to PreVisit"
+      intro: "Book a 30-minute visit and tell your doctor about your symptoms before you arrive."
+      signed_in_as: "Signed in as"
+      sign_out: "Sign out"
+      sign_in: "Sign in"
+
+  sessions:
+    new:
+      heading: "Sign in"
+      email_placeholder: "Enter your email address"
+      password_placeholder: "Enter your password"
+      submit: "Sign in"
+      forgot_password: "Forgot password?"
+    create:
+      invalid: "Try another email address or password."
+
+  passwords:
+    invalid_token: "Password reset link is invalid or has expired."
+    new:
+      heading: "Forgot your password?"
+      email_placeholder: "Enter your email address"
+      submit: "Email reset instructions"
+    create:
+      sent: "Password reset instructions sent (if user with that email address exists)."
+    edit:
+      heading: "Update your password"
+      password_placeholder: "Enter new password"
+      password_confirmation_placeholder: "Repeat new password"
+      submit: "Save"
+    update:
+      success: "Password has been reset."
+      mismatch: "Passwords did not match."
+
+  passwords_mailer:
+    reset:
+      subject: "Reset your password"
+      body_html: "You can reset your password on %{link}."
+      link_text: "this password reset page"
+      body_text: "You can reset your password on this page:"
+      expires: "This link will expire in %{time}."
+
+  activerecord:
+    models:
+      user:
+        one: "User"
+        other: "Users"
+      doctor_profile:
+        one: "Doctor profile"
+        other: "Doctor profiles"
+    attributes:
+      user:
+        email_address: "Email address"
+        password: "Password"
+        password_confirmation: "Password confirmation"
+        role: "Role"
+      doctor_profile:
+        user: "User"
+        display_name: "Display name"
+        specialty: "Specialty"
+        bio: "Bio"
+    errors:
+      models:
+        doctor_profile:
+          attributes:
+            user:
+              not_a_doctor: "must be a doctor"

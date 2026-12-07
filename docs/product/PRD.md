@@ -58,6 +58,7 @@ There is **no clinic admin** in v1.0. Doctor accounts are created by a seed scri
 | F-04 | Intake form | After booking, a patient fills in a symptom form for that appointment. |
 | F-05 | AI pre-visit summary | A background job sends the form to an LLM and saves a short summary. |
 | F-06 | Doctor schedule | A doctor sees upcoming appointments and opens each summary. |
+| F-07 | English and Vietnamese | Every page and email is available in English and Vietnamese. The language is in the URL (`/en`, `/vi`) and can be switched on every page (ADR-0004). |
 
 The exact rules for each feature are in [`business-rules.md`](../business-rules.md).
 
@@ -162,7 +163,6 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Doctor cancels or moves an appointment
 - Encryption of single database fields, full audit log
 - Several LLM providers with automatic fallback, local model (Ollama)
-- Vietnamese and Japanese user interface
 - Mobile app and public API
 - Several intake question sets (`form_version` column on `intake_forms`, default 1)
 - Slots with variable length (needs a PostgreSQL exclusion constraint on `availability_slots` instead of the partial unique index on `[doctor_id, starts_at]`)
@@ -174,6 +174,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 ## 12. Open questions
 
 - [ ] Default values marked "(default)" in `business-rules.md` need to be confirmed.
+- [ ] Language of the AI pre-visit summary (v0.2): the doctor's UI language, the language the patient wrote in, or always English?
 
 ## 13. Glossary
 

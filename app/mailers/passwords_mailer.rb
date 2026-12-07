@@ -1,6 +1,7 @@
 class PasswordsMailer < ApplicationMailer
   def reset(user)
     @user = user
-    mail subject: "Reset your password", to: user.email_address
+    # The subject comes from passwords_mailer.reset.subject in config/locales.
+    mail to: user.email_address
   end
 end

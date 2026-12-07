@@ -20,6 +20,7 @@ The owner is a Rails developer who is **learning** with this project and will ex
 
 - Ruby 3.4, Rails 8.1, PostgreSQL 17
 - Hotwire (Turbo, Stimulus), Slim views (`slim-rails`), Tailwind CSS
+- I18n: English and Vietnamese (`rails-i18n`), locale in the URL `/en`, `/vi` (ADR-0004)
 - Sidekiq + Redis for background jobs (Active Job API: `perform_later`)
 - Pundit for authorization, Rails 8 authentication generator
 - `ruby_llm` with the Gemini free tier, wrapped in our own service class
@@ -65,6 +66,7 @@ bin/rails db:prepare        # create and migrate the database
 - Each business rule has at least one test. Name the rule in the test, for example `describe "BR-020: one active appointment per slot"`.
 - Test our business rules and our own constraints, not the framework. Skip specs that only prove Rails works (for example, that a nullable column accepts `nil`, or that `has_one` returns the record).
 - HTML views are **Slim** (`*.html.slim`), never `*.html.erb`. Put Tailwind classes in `class="..."`, not the `.class` shortcut: a class with a decimal point like `px-3.5` breaks the shortcut. Plain-text emails (`*.text.erb`) and `pwa/manifest.json.erb` stay ERB.
+- No hard-coded UI text (BR-070). Use `t(".key")` in views and controllers, and add every key to **both** `config/locales/en.yml` and `vi.yml`. Missing translations raise in development and test.
 - Prefer request specs over controller specs. Write policy specs for every Pundit policy.
 - Enforce important rules in the database too (unique indexes, foreign keys, NOT NULL).
 - Jobs must be idempotent (BR-057). Do not send names, emails or phone numbers to the LLM (BR-055).
