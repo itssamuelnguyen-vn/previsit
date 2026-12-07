@@ -3,6 +3,7 @@ require "rails_helper"
 RSpec.describe User, type: :model do
   describe "BR-001: roles" do
     context "when a user is created without a role" do
+      # TEST FIXTURE ONLY — not a real secret
       let(:user) { described_class.create!(email_address: "new@example.com", password: "password") }
 
       it "is a patient by default" do

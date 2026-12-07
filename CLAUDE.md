@@ -16,6 +16,7 @@ The owner is a Rails developer who is **learning** with this project and will ex
 | `docs/architecture/` | Data model and architecture (when they exist) |
 | `docs/adr/` | Decisions already made and why. Do not reverse them without asking. |
 | `docs/release.md` | Branches, versions and the release steps (`develop` → `main`, tags `v*`) |
+| `CONVENTION.md` | **Binding** rules for branches, commits, PRs, code and specs. Read it with this file every session. |
 
 ## Stack
 
@@ -70,7 +71,7 @@ bin/rails db:prepare        # create and migrate the database
 - Enforce important rules in the database too (unique indexes, foreign keys, NOT NULL).
 - Jobs must be idempotent (BR-057). Do not send names, emails or phone numbers to the LLM (BR-055).
 - Store times in UTC. Show them in `Asia/Ho_Chi_Minh` (BR-014).
-- Commit messages follow Conventional Commits: `feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`.
+- Branches, commit messages (`type(scope): subject`, `Milestone:` footer), PRs and merges follow `CONVENTION.md`.
 - Never commit secrets. `config/master.key` stays out of Git.
 
 ## At the end of every session
