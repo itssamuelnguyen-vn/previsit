@@ -38,3 +38,5 @@
 !/app/assets/builds/.keep
 
 .claude/settings.local.json
+# RSpec example status (--only-failures, --bisect)
+/spec/examples.txt
