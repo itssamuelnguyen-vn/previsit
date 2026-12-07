@@ -1,0 +1,48 @@
+# PreVisit — Release process
+
+| | |
+|---|---|
+| **Status** | Agreed 2026-12-07. `main` is created at the first release (v0.1.0). |
+| **Related** | [STATUS.md](STATUS.md) (milestones), GitHub rulesets `protect-develop`, `protect-main`, `protect-release-tags` |
+
+## Branches
+
+| Branch | Role | Protection (ruleset) |
+|---|---|---|
+| `develop` | Default branch. Every feature, fix and docs PR goes here. | `protect-develop`: no deletion, no force push, PR required, checks `test`, `lint`, `scan_js`, `scan_ruby`, linear history |
+| `main` | Released code only. Deploys (v1.0) come from here. | `protect-main`: no deletion, no force push, PR required, the same 4 checks, **merge commits only** |
+| tags `v*` | One tag per release, for example `v0.1.0` | `protect-release-tags`: a tag cannot be deleted or moved |
+
+**Why merge commits on `main`:** GitHub's "Squash" and "Rebase and merge" create new commits with new SHAs.
+Then `main` and `develop` would no longer share history, and every release PR would show old commits again.
+A merge commit keeps the commits of `develop` as they are, and the merge commit marks the release.
+`main` does not require linear history for this reason.
+
+## Versions
+
+[Semantic Versioning](https://semver.org): `vMAJOR.MINOR.PATCH`. The minor version follows the milestones:
+
+| Version | Milestone (STATUS.md) |
+|---|---|
+| `v0.1.0` | Accounts, roles, slots, booking with no double booking |
+| `v0.2.0` | Intake form, AI pre-visit summary with Sidekiq |
+| `v1.0.0` | Deployed, README, demo accounts |
+| `v0.x.y` | A hotfix on a released version |
+
+## Release steps
+
+1. All PRs for the milestone are merged into `develop`, and CI on `develop` is green.
+2. **First release only:** create `main` from `develop`:
+   `gh api -X POST repos/itssamuelnguyen-vn/previsit/git/refs -f ref=refs/heads/main -f sha=$(git rev-parse origin/develop)`
+3. Open the release PR: `gh pr create -B main -H develop -t "Release v0.1.0"`. The body lists the PRs in the release.
+4. Wait for the 4 checks, then merge with a **merge commit** (`gh pr merge <number> --merge`).
+5. Tag and publish on the merge commit:
+   `gh release create v0.1.0 --target main --title "v0.1.0" --generate-notes`
+   (`--generate-notes` builds the notes from the PR titles since the last tag.)
+6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
+
+## Hotfix
+
+1. Branch from `main`: `git switch -c fix/<name> origin/main`.
+2. PR into `main` (merge commit), then tag the patch version, for example `v0.1.1`.
+3. Open a second PR with the same fix into `develop`, so the next release keeps it.
