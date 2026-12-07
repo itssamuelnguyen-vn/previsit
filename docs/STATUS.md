@@ -45,20 +45,31 @@
 - Email confirmation and sign up that does not reveal existing accounts (PR #29, BR-002, BR-006 to BR-008, BR-072,
   ADR-0005): same response for new and existing emails, confirm page with a button, unconfirmed accounts cannot sign
   in, every email in Vietnamese then English. Checked in the browser on 2026-12-07, all items passed
+- UI redesign, steps 1 and 2 (PR #32 mock, direction A · Jade; PR #33 UI foundation): Tailwind `@theme` tokens,
+  shared components, self-hosted Be Vietnam Pro, layout with a phone menu, accessible field errors, all existing
+  pages restyled (`docs/design/README.md`)
+- Owner's review of the restyled pages (PR #34): password hint, natural EN and VI text with voice and terms rules,
+  one sentence per field error, doctor name in the header
+- Owner's browser review (PR #35): field errors show the message only, static 404/422/500 pages in VI and EN,
+  "Dr." / "BS." title from the locale (`display_name` has no title), wrong sign-in keeps the email, flash in the
+  form column, doctor note on the home page
 
 ## In progress
 
 - v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
-  - Now: UI redesign. Step 1 done: mock (PR #32), direction A Jade chosen. Step 2 in review: the UI foundation PR
-    (tokens, shared components, self-hosted Be Vietnam Pro, layout with phone menu, accessibility, existing pages).
-    Step 3: new screens follow `docs/design/index.html`.
-  - Left for v0.1: availability slots, then booking. Release `v0.1.0` after that (`docs/release.md`).
+  - Done: UI redesign steps 1 and 2 (PR #32, #33), reviews (PR #34, #35). Step 3: new screens follow
+    `docs/design/index.html`.
+  - Now: availability slots (branch `feat/availability-slots`): migration and Pundit set up by Claude; policy,
+    BR-011 validation and slot deletion written by the owner; then the Schedule page.
+  - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. `availability_slots`, following the mock (one slot at a time): migration (grid check, partial unique index), model with the `active` scope, doctor creates and deletes slots (BR-010 to BR-013).
+1. `availability_slots` (one slot at a time): migration (grid check, partial unique index), Pundit, model with the
+   `active` scope; the owner writes the policy, BR-011 validation and deletion with a lock (BR-010 to BR-013); then
+   the Schedule page from the mock.
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to BR-024 specs.
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
