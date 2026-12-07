@@ -16,6 +16,9 @@ gem "turbo-rails"
 gem "stimulus-rails"
 # Use Tailwind CSS [https://github.com/rails/tailwindcss-rails]
 gem "tailwindcss-rails"
+
+# Slim templates for HTML views; also makes Rails generators create .html.slim [https://github.com/slim-template/slim-rails]
+gem "slim-rails", "~> 4.0"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
