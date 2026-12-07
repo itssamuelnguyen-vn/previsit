@@ -13,9 +13,9 @@ RSpec.describe User, type: :model do
     context "when the role is not in the list" do
       let(:user) { build(:user, role: "admin") }
 
-      it "is not valid" do
+      it "is not valid", :aggregate_failures do
         expect(user).not_to be_valid
-        expect(user.errors[:role]).to be_present
+        expect(user.errors[:role]).to include("is not included in the list")
       end
     end
 
@@ -25,6 +25,16 @@ RSpec.describe User, type: :model do
       it "is rejected by the users_role_check constraint" do
         expect { user.update_column(:role, "admin") }
           .to raise_error(ActiveRecord::CheckViolation, /users_role_check/)
+      end
+    end
+  end
+
+  describe "associations" do
+    context "when a doctor with a profile is destroyed" do
+      let!(:profile) { create(:doctor_profile) }
+
+      it "destroys the doctor profile too" do
+        expect { profile.user.destroy }.to change(DoctorProfile, :count).by(-1)
       end
     end
   end
