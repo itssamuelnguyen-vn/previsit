@@ -1,5 +1,5 @@
 doctype html
-html
+html lang=I18n.locale
   head
     title = content_for(:title) || "Previsit"
     meta name="viewport" content="width=device-width,initial-scale=1"
@@ -23,5 +23,13 @@ html
     = javascript_importmap_tags
 
   body
-    main class="container mx-auto mt-28 px-5 flex"
+    nav class="container mx-auto px-5 pt-4 flex justify-end gap-3 text-sm" aria-label=t(".language_switch")
+      - I18n.available_locales.each do |locale|
+        - if locale == I18n.locale
+          span class="font-semibold" aria-current="true" = t("locale_name", locale: locale)
+        - else
+          = link_to t("locale_name", locale: locale), locale_switch_path(locale), lang: locale,
+              class: "text-gray-700 underline hover:no-underline"
+
+    main class="container mx-auto mt-20 px-5 flex"
       = yield

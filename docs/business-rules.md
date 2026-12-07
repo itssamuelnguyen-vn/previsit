@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.3 |
+| **Version** | 0.4 |
 | **Date** | 2026-12-07 |
 | **Related** | [PRD](product/PRD.md) |
 
@@ -82,12 +82,21 @@ Every rule must have at least one automated test.
 | BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. |
 
+## 8. Language
+
+| ID | Rule |
+|---|---|
+| BR-070 | The UI and emails are available in **English** and **Vietnamese**. Every text shown to users comes from the translation files (`config/locales/en.yml`, `vi.yml`), never from code. Both files have the same keys. |
+| BR-071 | The language is part of the URL (`/en/...`, `/vi/...`). A URL without a language is redirected using the browser's `Accept-Language` (Vietnamese → `vi`, anything else → `en`). An unknown language in the URL is a 404. Every page has a link to the same page in the other language. |
+| BR-072 | An email uses the language of the page where the user started the action (for example the password reset form). |
+
 ---
 
 ## Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-07 | English and Vietnamese UI (BR-070 to BR-072) |
 | 0.3 | 2026-12-07 | Editable form with versions and versioned summaries (BR-042, BR-043, BR-044, BR-050, BR-051, BR-052, BR-054, BR-057). Fixed list for "when it started" (BR-041). Retry limits (BR-052). Soft delete of slots (BR-013). New: BR-058 (job skips old versions), BR-059 (doctor sees newest ready summary, "stale" mark) |
 | 0.2 | 2026-11-17 | Confirmed all default values (BR-011, BR-021, BR-022, BR-041, BR-052, BR-054) |
 | 0.1 | 2026-11-15 | First draft |

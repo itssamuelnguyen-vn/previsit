@@ -19,6 +19,9 @@ gem "tailwindcss-rails"
 
 # Slim templates for HTML views; also makes Rails generators create .html.slim [https://github.com/slim-template/slim-rails]
 gem "slim-rails", "~> 4.0"
+
+# Rails' own messages (validation errors, dates) in Vietnamese [https://github.com/svenfuchs/rails-i18n]
+gem "rails-i18n", "~> 8.1"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 gem "jbuilder"
 
