@@ -64,30 +64,39 @@
   - Done: slot foundation (PR #36): Pundit set up, `availability_slots` table (grid check, partial unique index)
     with database specs, `AvailabilitySlotPolicy` (`create?`, `destroy?`, `Scope`) with policy specs.
   - Done: `config.time_zone = "Asia/Ho_Chi_Minh"` with a BR-014 spec (PR #37; it was UTC before).
-  - Now: availability slots, part 2 (branch `feat/slot-schedule`, not pushed yet). Done on the branch, written by
-    Claude at the owner's request (the owner reads them): slot validations (BR-010 grid, BR-011 window and "must be
+  - Done: availability slots, part 2 (PR #38, merged 2026-12-08 at the owner's request **before** the owner
+    explained its 3 "What you need to understand" points). Written by Claude at the owner's request: slot validations (BR-010 grid, BR-011 window and "must be
     a doctor", one error per field), `save_unless_overlapping` (BR-012), `soft_delete!` with `with_lock` (BR-013),
     EN/VI error texts, 14 model specs. The Schedule page (`/schedule`, owner's choices 2026-12-08): week grid with
     rows only for times that have a slot, stacked day list on a phone, a form with all 48 start times, delete with
     a confirm; `ScheduleWeek` groups the week's slots (one query); policy `index?`; "Schedule" link for doctors in
     the header and on the home page; 22 request and policy specs.
+    Fixed after the owner's browser checks (2026-12-08, all re-checked): the form starts at tomorrow 09:00; new VI
+    hint; `aria-current` on the Schedule link; the delete button fits a narrow grid cell (container query; checked
+    at 375/768/1024/1280px); a forbidden request goes to the home page, not "back" (no redirect loop), in the URL's
+    language (`rescue_from` runs outside the locale's `around_action`). 136 examples.
     Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
     `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
     `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
     method, a deleted slot gives 404. **The "no active appointment" check of BR-013 and its race spec come with the
     booking PR**, because `appointments` does not exist yet. This PR does only `lock!` + soft delete.
+  - Done: `CLAUDE.md` "UI design" rules (the `frontend-design` skill, but `docs/design/` wins) and the PRD F-08
+    plan for search engines and sharing (PR #39).
   - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. The owner checks the Schedule page in the browser (EN and VI, phone width too), then push `feat/slot-schedule`
-   and open the PR.
-2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
+1. PR #38 (already merged): the owner explains the 3 points of "What you need to understand" in their own words
+   and answers the check question. Claude reviews the explanation.
+2. Booking (the owner's priority for the next session), on a new branch from `develop`: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
    `patient.lock!`), BR-020 to BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!`
    (under the same `slot.lock!`) and its race spec in this PR.**
 3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
 
 Later (not blocking v0.1):
+- v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
+  `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
+  production, a 1200×630 `og:image` (`public/icon.png` until then).
 - When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
   because nothing used it yet and it had no authentication).
 - ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
@@ -100,7 +109,7 @@ Later (not blocking v0.1):
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
-| v1.0 | Deployed, README, demo accounts | 2026-12-20 |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
 
 ## Notes
 

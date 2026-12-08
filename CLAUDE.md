@@ -79,6 +79,15 @@ bin/rails mails:last ADDRESS=someone@example.com   # last email sent to that add
 - Branches, commit messages (`type(scope): subject`, `Milestone:` footer), PRs and merges follow `CONVENTION.md`.
 - Never commit secrets. `config/master.key` stays out of Git.
 
+## UI design
+
+- For UI work, use the `frontend-design` skill (Anthropic plugin), but **`docs/design/` always wins**: direction
+  A · Jade, Be Vietnam Pro, the tokens and shared classes in `app/assets/tailwind/application.css`. Do not bring a new
+  palette, typeface or layout style; the skill's "take aesthetic risk" does not apply to this project.
+- Voice: a clinic. Calm, plain and easy to read, in English and Vietnamese.
+- No gradients, no emoji, no generic marketing lines (for example "Transform your healthcare journey").
+- Keep animation to a minimum: only motion that answers the user's action, and respect `prefers-reduced-motion`.
+
 ## At the end of every session
 
 Update `docs/STATUS.md`: what was finished, what is in progress, and the next 3 tasks. Then remind the owner to commit.
