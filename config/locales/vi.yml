@@ -149,7 +149,7 @@ vi:
       title: Thêm khung giờ
       day: Ngày
       start_time: Giờ bắt đầu
-      hint: "30 phút, bắt đầu đúng giờ hoặc nửa giờ, trước tối đa %{days} ngày."
+      hint: "Mỗi khung giờ 30 phút, bắt đầu lúc :00 hoặc :30. Tạo trước tối đa %{days} ngày."
       submit: Thêm khung giờ
     create:
       created: Đã thêm khung giờ.
