@@ -34,8 +34,30 @@ module Authentication
       redirect_to new_session_path
     end
 
+    # The page that asked for sign in, if it is a page of this app; otherwise the start page for the role.
     def after_authentication_url
-      session.delete(:return_to_after_authenticating) || root_url
+      internal_path(session.delete(:return_to_after_authenticating)) || start_page_after_sign_in
+    end
+
+    # A doctor works on the Schedule page; a patient starts at home. The locale is the sign-in page's
+    # (default_url_options), so /vi/session leads to /vi/schedule.
+    def start_page_after_sign_in
+      Current.user.doctor? ? availability_slots_url : root_url
+    end
+
+    # Open redirect guard. request_authentication stores request.url, and its host comes from the Host or
+    # X-Forwarded-Host header, which a client can forge. Only a URL on this host is accepted, and only its path and
+    # query are returned, so the redirect can never point to another site. Anything else gives nil.
+    def internal_path(url)
+      uri = URI.parse(url.to_s)
+      return unless uri.host.nil? || uri.host == request.host
+
+      path = uri.path.to_s
+      return unless path.start_with?("/") && !path.start_with?("//")
+
+      uri.query ? "#{path}?#{uri.query}" : path
+    rescue URI::InvalidURIError
+      nil
     end
 
     def start_new_session_for(user)

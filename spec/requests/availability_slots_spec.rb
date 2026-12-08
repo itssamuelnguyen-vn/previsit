@@ -93,6 +93,22 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(delete_forms).to eq([ availability_slot_path(AvailabilitySlot.find_by!(starts_at: at(10, 11)), locale: :en) ])
       end
 
+      it "marks today in the week grid and in the phone list", :aggregate_failures do
+        get availability_slots_path
+
+        expect(html.css("#week-grid [aria-current='date']").map(&:text).join).to include("Tue")
+        expect(html.at_css("#week-list [aria-current='date']").text).to include("Tuesday 8 December")
+      end
+
+      it "offers \"This week\" only when another week is shown", :aggregate_failures do
+        get availability_slots_path
+        expect(html.css("nav a").map(&:text)).not_to include("This week")
+
+        get availability_slots_path(week: "2026-12-21")
+        this_week = html.css("nav a").find { it.text == "This week" }
+        expect(this_week["href"]).to eq(availability_slots_path(locale: :en))
+      end
+
       it "shows another week from ?week=, starting on its Monday" do
         get availability_slots_path(week: "2026-12-16")
 
@@ -166,6 +182,21 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(response).to redirect_to(availability_slots_path(week: "2026-12-14"))
         follow_redirect!
         expect(html.at_css("#flash-notice").text).to include("Time slot added.")
+      end
+
+      it "keeps the day and moves the start time to the next half hour, for the next slot", :aggregate_failures do
+        add_slot(day: "2026-12-16", start_time: "09:30")
+        follow_redirect!
+
+        expect(html.at_css("#availability_slot_day")["value"]).to eq("2026-12-16")
+        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("10:00")
+      end
+
+      it "keeps 23:30 after a slot at 23:30, the last start of the day" do
+        add_slot(day: "2026-12-16", start_time: "23:30")
+        follow_redirect!
+
+        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("23:30")
       end
 
       it "BR-011: always creates the slot for the signed-in doctor, whatever doctor_id is sent" do

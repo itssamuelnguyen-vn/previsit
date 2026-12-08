@@ -135,11 +135,13 @@ en:
       week_nav: Weeks
       previous: "‹ Previous week"
       next: "Next week ›"
+      this_week: This week
       grid_label: "Your time slots, week of %{from}"
       time: Time
       empty_title: No time slots in this week
       empty_body: Add a time slot so patients can book you.
       add_slot: Add a time slot
+      no_slots_today: No time slots today.
     slot:
       free: Free
       past: Past

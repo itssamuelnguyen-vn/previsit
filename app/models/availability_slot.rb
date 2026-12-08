@@ -16,6 +16,12 @@ class AvailabilitySlot < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  # The start after this one on the grid ("09:30" -> "10:00"). The last start of the day stays ("23:30").
+  def self.next_start_time(start_time)
+    index = START_TIMES.index(start_time) or return start_time
+    START_TIMES[[ index + 1, START_TIMES.size - 1 ].min]
+  end
+
   def ends_at = starts_at + DURATION
 
   def deleted? = deleted_at.present?

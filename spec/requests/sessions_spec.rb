@@ -61,4 +61,46 @@ RSpec.describe "Sessions", type: :request do
       end
     end
   end
+
+  describe "where signing in leads" do
+    # TEST FIXTURE ONLY — not a real secret
+    let(:password) { "password123" }
+    let(:doctor) { create(:user, :doctor, password: password) }
+
+    def sign_in_as(user, locale: :en)
+      post session_path(locale: locale), params: { email_address: user.email_address, password: password }
+    end
+
+    it "takes a doctor to the Schedule page, in the language of the sign-in page", :aggregate_failures do
+      sign_in_as(doctor)
+      expect(response).to redirect_to(availability_slots_path(locale: :en))
+
+      delete session_path
+      sign_in_as(doctor, locale: :vi)
+      expect(response).to redirect_to(availability_slots_path(locale: :vi))
+    end
+
+    it "takes a patient to the home page" do
+      sign_in_as(create(:user, password: password))
+
+      expect(response).to redirect_to(root_path(locale: :en))
+    end
+
+    it "goes back to the page that asked for sign in, when it is a page of this app" do
+      get availability_slots_path(locale: :vi, week: "2026-12-14") # signed out: sent to sign in first
+      sign_in_as(doctor)
+
+      expect(response).to redirect_to("http://www.example.com/vi/schedule?week=2026-12-14")
+    end
+
+    # Open redirect: the stored page must never send the user to another site. A forged X-Forwarded-Host makes
+    # Rails see the request as http://evil.example/..., so that is the URL request_authentication stores.
+    it "ignores a stored page on another host and uses the normal page instead", :aggregate_failures do
+      get availability_slots_path(locale: :en), headers: { "X-Forwarded-Host" => "evil.example" }
+      sign_in_as(doctor)
+
+      expect(response).to redirect_to(availability_slots_path(locale: :en))
+      expect(response.location).not_to include("evil.example")
+    end
+  end
 end

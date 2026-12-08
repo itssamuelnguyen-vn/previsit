@@ -135,11 +135,13 @@ vi:
       week_nav: Chuyển tuần
       previous: "‹ Tuần trước"
       next: "Tuần sau ›"
+      this_week: Tuần này
       grid_label: "Khung giờ của bạn, tuần từ %{from}"
       time: Giờ
       empty_title: Tuần này chưa có khung giờ nào
       empty_body: Hãy thêm khung giờ để bệnh nhân có thể đặt lịch hẹn với bạn.
       add_slot: Thêm khung giờ
+      no_slots_today: Hôm nay chưa có khung giờ nào.
     slot:
       free: Trống
       past: Đã qua

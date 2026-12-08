@@ -7,9 +7,11 @@ class AvailabilitySlotsController < ApplicationController
     authorize AvailabilitySlot
     @week = ScheduleWeek.from_param(params[:week])
     @slot = AvailabilitySlot.new
-    # Tomorrow, or the Monday of a later week: today's 09:00 has often passed already (owner's browser check).
-    @day = [ @week.first_day, Time.zone.tomorrow ].max
-    @start_time = DEFAULT_START_TIME
+    # Right after adding a slot: the same day and the next half hour, to add the next one quickly. Otherwise
+    # tomorrow (or the Monday of a later week) at 09:00: today's 09:00 has often passed already.
+    next_slot = flash[:next_slot] || {}
+    @day = next_slot["day"] || [ @week.first_day, Time.zone.tomorrow ].max
+    @start_time = next_slot["start_time"] || DEFAULT_START_TIME
     load_slots
   end
 
@@ -20,6 +22,9 @@ class AvailabilitySlotsController < ApplicationController
     @slot = AvailabilitySlot.new(doctor: Current.user, starts_at: starts_at_from(@day, @start_time))
 
     if @slot.save_unless_overlapping
+      # String keys: the flash lives in the session cookie as JSON.
+      flash[:next_slot] = { "day" => @slot.starts_at.to_date.iso8601,
+                            "start_time" => AvailabilitySlot.next_start_time(@slot.starts_at.strftime("%H:%M")) }
       redirect_to availability_slots_path(week: ScheduleWeek.new(@slot.starts_at.to_date)),
                   notice: t(".created"), status: :see_other
     else
