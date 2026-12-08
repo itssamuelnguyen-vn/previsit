@@ -67,7 +67,10 @@
   - Now: availability slots, part 2 (branch `feat/slot-schedule`, not pushed yet). Done on the branch, written by
     Claude at the owner's request (the owner reads them): slot validations (BR-010 grid, BR-011 window and "must be
     a doctor", one error per field), `save_unless_overlapping` (BR-012), `soft_delete!` with `with_lock` (BR-013),
-    EN/VI error texts, 14 model specs. Left: the Schedule page from the mock.
+    EN/VI error texts, 14 model specs. The Schedule page (`/schedule`, owner's choices 2026-12-08): week grid with
+    rows only for times that have a slot, stacked day list on a phone, a form with all 48 start times, delete with
+    a confirm; `ScheduleWeek` groups the week's slots (one query); policy `index?`; "Schedule" link for doctors in
+    the header and on the home page; 22 request and policy specs.
     Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
     `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
     `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
@@ -77,8 +80,8 @@
 
 ## Next 3 tasks
 
-1. The owner reads the slot model rules and specs on `feat/slot-schedule`. Then the Schedule page from the mock
-   (`docs/design/index.html`, "Doctor schedule"): controller, routes, views, request specs. Push and open the PR.
+1. The owner checks the Schedule page in the browser (EN and VI, phone width too), then push `feat/slot-schedule`
+   and open the PR.
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
    `patient.lock!`), BR-020 to BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!`
    (under the same `slot.lock!`) and its race spec in this PR.**
