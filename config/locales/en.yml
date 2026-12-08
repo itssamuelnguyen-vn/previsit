@@ -140,6 +140,7 @@ en:
       empty_title: No time slots in this week
       empty_body: Add a time slot so patients can book you.
       add_slot: Add a time slot
+      no_slots_today: No time slots today.
     slot:
       free: Free
       past: Past

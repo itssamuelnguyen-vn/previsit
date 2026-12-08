@@ -93,6 +93,13 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(delete_forms).to eq([ availability_slot_path(AvailabilitySlot.find_by!(starts_at: at(10, 11)), locale: :en) ])
       end
 
+      it "marks today in the week grid and in the phone list", :aggregate_failures do
+        get availability_slots_path
+
+        expect(html.css("#week-grid [aria-current='date']").map(&:text).join).to include("Tue")
+        expect(html.at_css("#week-list [aria-current='date']").text).to include("Tuesday 8 December")
+      end
+
       it "shows another week from ?week=, starting on its Monday" do
         get availability_slots_path(week: "2026-12-16")
 

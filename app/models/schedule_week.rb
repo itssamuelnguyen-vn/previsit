@@ -30,6 +30,8 @@ class ScheduleWeek
 
   def to_param = first_day.iso8601
 
+  def today?(day) = day == Time.zone.today
+
   # Call once with the week's slots before the view reads `times` and `slot_at`.
   def slots=(slots)
     @slots_by_cell = slots.index_by { |slot| [ slot.starts_at.to_date, clock(slot.starts_at) ] }
