@@ -39,10 +39,13 @@ class AvailabilitySlotsController < ApplicationController
     # never tells anyone which slot ids exist.
     slot = policy_scope(AvailabilitySlot).active.find(params[:id])
     authorize slot
+    week = ScheduleWeek.new(slot.starts_at.to_date)
     slot.soft_delete!
 
-    redirect_to availability_slots_path(week: ScheduleWeek.new(slot.starts_at.to_date)),
-                notice: t(".deleted"), status: :see_other
+    redirect_to availability_slots_path(week: week), notice: t(".deleted"), status: :see_other
+  rescue AvailabilitySlot::HasBooking
+    # BR-013: a patient booked this slot (perhaps a moment ago, while the page was open).
+    redirect_to availability_slots_path(week: week), alert: t(".booked"), status: :see_other
   end
 
   private

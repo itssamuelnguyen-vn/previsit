@@ -6,6 +6,9 @@ class AvailabilitySlot < ApplicationRecord
   # The 48 starts of a day on the grid (BR-010): "00:00", "00:30", ... "23:30". The form's time select uses it.
   START_TIMES = (0...48).map { |i| format("%02d:%02d", i / 2, (i % 2) * 30) }.freeze
 
+  # BR-013: a slot with a booked appointment cannot be deleted.
+  class HasBooking < StandardError; end
+
   belongs_to :doctor, class_name: "User", inverse_of: :availability_slots
   # Slots are soft deleted, never destroyed; restrict keeps an appointment's slot from disappearing (BR-024).
   has_many :appointments, dependent: :restrict_with_exception
@@ -39,11 +42,14 @@ class AvailabilitySlot < ApplicationRecord
   end
 
   # BR-013. with_lock = a transaction + `SELECT ... FOR UPDATE` on this row, which also reloads it. Booking takes
-  # the same lock, so a delete and a booking run one after the other (data-model.md, "Delete a slot").
-  # The booking PR adds "raise unless the slot has no booked appointment" inside this block.
+  # the same lock first, so a delete and a booking run one after the other (data-model.md, "Delete a slot"): the
+  # check below sees an appointment booked a moment ago. Raises HasBooking when the slot has a booked appointment.
   def soft_delete!
     with_lock do
-      update!(deleted_at: Time.current) unless deleted? # already deleted by a parallel request: keep its time
+      next if deleted? # already deleted by a parallel request: keep its time
+      raise HasBooking if appointments.booked.exists?
+
+      update!(deleted_at: Time.current)
     end
   end
 

@@ -157,6 +157,7 @@ vi:
       created: Đã thêm khung giờ.
     destroy:
       deleted: Đã xoá khung giờ.
+      booked: Khung giờ này đã có lịch hẹn nên không thể xoá.
   activerecord:
     models:
       appointment:

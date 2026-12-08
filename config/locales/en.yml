@@ -157,6 +157,7 @@ en:
       created: Time slot added.
     destroy:
       deleted: Time slot deleted.
+      booked: This time slot is booked, so it cannot be deleted.
   activerecord:
     models:
       appointment:

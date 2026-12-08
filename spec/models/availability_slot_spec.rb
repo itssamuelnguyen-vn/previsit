@@ -188,6 +188,19 @@ RSpec.describe AvailabilitySlot, type: :model do
       expect(slot.reload.deleted_at).to eq(first)
     end
 
+    it "refuses a slot with a booked appointment and leaves it active", :aggregate_failures do
+      create(:appointment, availability_slot: slot)
+
+      expect { slot.soft_delete! }.to raise_error(AvailabilitySlot::HasBooking)
+      expect(slot.reload).not_to be_deleted
+    end
+
+    it "deletes a slot whose appointments are all cancelled (BR-031)" do
+      create(:appointment, :cancelled, availability_slot: slot)
+
+      expect { slot.soft_delete! }.to change { slot.reload.deleted? }.from(false).to(true)
+    end
+
     it "works on a slot whose time has passed (BR-011 checks only new slots)" do
       slot
       travel 3.days
