@@ -21,7 +21,9 @@ class ApplicationController < ActionController::Base
   # Pundit calls current_user by default; the Rails 8 authentication generator keeps the user in Current.
   def pundit_user = Current.user
 
+  # Always the home page, never "back": the Referer can be the forbidden page itself (a patient reloading
+  # /schedule?week=...), and going back to it would loop until the browser stops (ERR_TOO_MANY_REDIRECTS).
   def user_not_authorized
-    redirect_back_or_to root_path, alert: t("authorization.not_authorized"), status: :see_other
+    redirect_to root_path, alert: t("authorization.not_authorized"), status: :see_other
   end
 end

@@ -34,6 +34,19 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
       expect(html.at_css("#flash-alert").text).to include("You don't have permission to do that.")
     end
 
+    # The Referer is the forbidden page itself: "redirect back" would send the patient to it again and again.
+    it "sends a patient to the home page once, even when the Referer is the Schedule page (no redirect loop)",
+       :aggregate_failures do
+      sign_in_as(patient)
+      get availability_slots_path(week: "2026-12-14"),
+          headers: { "Referer" => "http://www.example.com/en/schedule?week=2026-12-14" }
+
+      expect(response).to redirect_to(root_path)
+      follow_redirect!
+      expect(response).to have_http_status(:ok)
+      expect(html.at_css("#flash-alert").text).to include("You don't have permission to do that.")
+    end
+
     context "when a doctor opens it" do
       let!(:free) { create(:availability_slot, doctor: doctor, starts_at: at(10, 9, 30)) }
 
