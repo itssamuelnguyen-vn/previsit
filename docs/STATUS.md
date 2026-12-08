@@ -100,7 +100,7 @@ Later (not blocking v0.1):
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
-| v1.0 | Deployed, README, demo accounts | 2026-12-20 |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
 
 ## Notes
 

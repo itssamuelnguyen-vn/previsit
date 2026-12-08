@@ -59,6 +59,7 @@ There is **no clinic admin** in v1.0. Doctor accounts are created by a seed scri
 | F-05 | AI pre-visit summary | A background job sends the form to an LLM and saves a short summary. |
 | F-06 | Doctor schedule | A doctor sees upcoming appointments and opens each summary. |
 | F-07 | English and Vietnamese | Every page and email is available in English and Vietnamese. The language is in the URL (`/en`, `/vi`) and can be switched on every page (ADR-0004). |
+| F-08 | Search engines and sharing | The public pages have their own title, description, language links and share card; every other page is hidden from search engines. Built with the deploy (v1.0). |
 
 The exact rules for each feature are in [`business-rules.md`](../business-rules.md).
 
@@ -121,6 +122,25 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 ### F-06 Doctor schedule
 
 **US-11** As a doctor, I want to see my upcoming appointments with the summary status, so that I know which patients are ready.
+
+### F-08 Search engines and sharing (v1.0, with the deploy)
+
+Decided on 2026-12-08, so the work needs no new questions:
+
+- **Allowlist.** Only the home page, sign in and sign up may be indexed. Every other page has
+  `<meta name="robots" content="noindex">` by default: pages that need sign in, forgot password, check your email,
+  and pages with a token (password reset, email confirmation). `robots.txt` does not `Disallow` them, so a crawler
+  can still read the `noindex`.
+- **On the three indexed pages, in each locale:** their own `<title>` and meta description; a canonical link to the
+  page itself in that locale, without the query string; `hreflang` links for `en`, `vi` and `x-default`, where
+  `x-default` points to `/` (the root picks the language from the browser, ADR-0004); Open Graph `og:title`,
+  `og:description`, `og:url`, `og:type` (`website`), `og:site_name`, `og:locale` (`en_US` / `vi_VN`) with
+  `og:locale:alternate`, and `og:image`.
+- **One base URL.** Absolute URLs (canonical, `hreflang`, `og:url`) and mailer links all come from one environment
+  variable, `APP_URL`, never from `request.base_url`. Production turns on `config.hosts`, so a request with another
+  Host header is rejected.
+- **`og:image`:** a 1200×630 image designed for PreVisit, in the same style as the owner's LinkedIn cover image.
+  Until it exists, `public/icon.png`.
 
 ## 7. AI behavior and safety
 
