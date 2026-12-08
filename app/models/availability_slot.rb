@@ -2,14 +2,68 @@
 # the slots patients can see says `.active` on purpose: there is no default_scope (data-model.md).
 class AvailabilitySlot < ApplicationRecord
   DURATION = 30.minutes
+  DAYS_AHEAD = 30 # BR-011
 
   belongs_to :doctor, class_name: "User", inverse_of: :availability_slots
 
   validates :starts_at, presence: true
+  validate :doctor_must_be_doctor
+  validate :starts_at_on_grid
+  # Only new slots: an existing slot must stay valid after its time has passed, or soft_delete! would fail.
+  validate :starts_at_within_booking_window, on: :create
 
   scope :active, -> { where(deleted_at: nil) }
 
   def ends_at = starts_at + DURATION
 
   def deleted? = deleted_at.present?
+
+  # BR-012. The partial unique index is the only overlap check: no uniqueness validation (ADR-0001), because two
+  # requests could both pass it. Returns true or false like `save`, so a lost race is a form error, not a 500.
+  # Do not call it inside a transaction: after the error PostgreSQL refuses every later query in that transaction.
+  def save_unless_overlapping
+    save
+  rescue ActiveRecord::RecordNotUnique
+    errors.add(:starts_at, :overlap)
+    false
+  end
+
+  # BR-013. with_lock = a transaction + `SELECT ... FOR UPDATE` on this row, which also reloads it. Booking takes
+  # the same lock, so a delete and a booking run one after the other (data-model.md, "Delete a slot").
+  # The booking PR adds "raise unless the slot has no booked appointment" inside this block.
+  def soft_delete!
+    with_lock do
+      update!(deleted_at: Time.current) unless deleted? # already deleted by a parallel request: keep its time
+    end
+  end
+
+  private
+
+  # A check constraint cannot look at the users table, so this rule lives in Ruby only (like DoctorProfile).
+  def doctor_must_be_doctor
+    return if doctor.nil? # belongs_to already adds "must exist"
+
+    errors.add(:doctor, :not_a_doctor) unless doctor.doctor?
+  end
+
+  # BR-010. The check constraint stays as the real guard; this gives a readable message first. It is checked
+  # in UTC, like the constraint: Vietnam is UTC+7, a whole number of hours, so :00 and :30 are the same there.
+  def starts_at_on_grid
+    return if starts_at.nil?
+
+    utc = starts_at.utc
+    errors.add(:starts_at, :off_grid) unless [ 0, 30 ].include?(utc.min) && utc.sec.zero? && utc.usec.zero?
+  end
+
+  # BR-011 (decided 2026-12-07): after now, and until the end of the 30th day in Asia/Ho_Chi_Minh (Time.zone).
+  # PostgreSQL cannot check this: a check constraint with now() would turn true rows false as time passes.
+  def starts_at_within_booking_window
+    return if starts_at.nil? || errors.include?(:starts_at) # one error per field (docs/design/README.md)
+
+    if starts_at <= Time.current
+      errors.add(:starts_at, :in_the_past)
+    elsif starts_at > (Time.zone.today + DAYS_AHEAD).end_of_day
+      errors.add(:starts_at, :too_far_ahead, days: DAYS_AHEAD)
+    end
+  end
 end

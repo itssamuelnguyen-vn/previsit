@@ -119,6 +119,9 @@ en:
       expires: This link will expire in %{time}.
   activerecord:
     models:
+      availability_slot:
+        one: Time slot
+        other: Time slots
       user:
         one: User
         other: Users
@@ -136,8 +139,21 @@ en:
         display_name: Display name
         specialty: Specialty
         bio: Bio
+      availability_slot:
+        doctor: Doctor
+        starts_at: Start time
     errors:
       models:
+        availability_slot:
+          attributes:
+            doctor:
+              not_a_doctor: must be a doctor
+            starts_at:
+              blank: Please choose a start time.
+              off_grid: A time slot starts on the hour or half hour, for example 09:00 or 09:30.
+              in_the_past: This time has already passed. Please choose a later time.
+              too_far_ahead: "You can add time slots up to %{days} days ahead."
+              overlap: You already have a time slot at this time.
         doctor_profile:
           attributes:
             user:

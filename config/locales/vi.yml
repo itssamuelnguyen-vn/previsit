@@ -119,6 +119,9 @@ vi:
       expires: Liên kết này sẽ hết hạn sau %{time}.
   activerecord:
     models:
+      availability_slot:
+        one: Khung giờ
+        other: Khung giờ
       user:
         one: Người dùng
         other: Người dùng
@@ -136,8 +139,21 @@ vi:
         display_name: Tên hiển thị
         specialty: Chuyên khoa
         bio: Giới thiệu
+      availability_slot:
+        doctor: Bác sĩ
+        starts_at: Giờ bắt đầu
     errors:
       models:
+        availability_slot:
+          attributes:
+            doctor:
+              not_a_doctor: phải là bác sĩ
+            starts_at:
+              blank: Vui lòng chọn giờ bắt đầu.
+              off_grid: Khung giờ phải bắt đầu đúng giờ hoặc nửa giờ, ví dụ 09:00 hoặc 09:30.
+              in_the_past: Thời điểm này đã qua. Bạn hãy chọn giờ muộn hơn.
+              too_far_ahead: "Bạn chỉ có thể thêm khung giờ trước tối đa %{days} ngày."
+              overlap: Bạn đã có một khung giờ vào thời điểm này.
         doctor_profile:
           attributes:
             user:
