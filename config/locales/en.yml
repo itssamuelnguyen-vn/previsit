@@ -135,6 +135,7 @@ en:
       week_nav: Weeks
       previous: "‹ Previous week"
       next: "Next week ›"
+      this_week: This week
       grid_label: "Your time slots, week of %{from}"
       time: Time
       empty_title: No time slots in this week

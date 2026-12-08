@@ -135,6 +135,7 @@ vi:
       week_nav: Chuyển tuần
       previous: "‹ Tuần trước"
       next: "Tuần sau ›"
+      this_week: Tuần này
       grid_label: "Khung giờ của bạn, tuần từ %{from}"
       time: Giờ
       empty_title: Tuần này chưa có khung giờ nào

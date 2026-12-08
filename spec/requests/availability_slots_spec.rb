@@ -100,6 +100,15 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(html.at_css("#week-list [aria-current='date']").text).to include("Tuesday 8 December")
       end
 
+      it "offers \"This week\" only when another week is shown", :aggregate_failures do
+        get availability_slots_path
+        expect(html.css("nav a").map(&:text)).not_to include("This week")
+
+        get availability_slots_path(week: "2026-12-21")
+        this_week = html.css("nav a").find { it.text == "This week" }
+        expect(this_week["href"]).to eq(availability_slots_path(locale: :en))
+      end
+
       it "shows another week from ?week=, starting on its Monday" do
         get availability_slots_path(week: "2026-12-16")
 

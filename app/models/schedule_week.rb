@@ -30,6 +30,8 @@ class ScheduleWeek
 
   def to_param = first_day.iso8601
 
+  def current? = first_day == Time.zone.today.beginning_of_week(:monday)
+
   def today?(day) = day == Time.zone.today
 
   # Call once with the week's slots before the view reads `times` and `slot_at`.

@@ -8,6 +8,8 @@ div class="flex flex-wrap items-end justify-between gap-3"
     p.page-sub = t(".week_of", from: l(@week.first_day, format: :day_month), to: l(@week.last_day, format: :day_month))
   nav class="flex gap-2" aria-label=t(".week_nav")
     = link_to t(".previous"), availability_slots_path(week: @week.previous), class: "btn btn-secondary btn-sm"
+    - unless @week.current?
+      = link_to t(".this_week"), availability_slots_path, class: "btn btn-secondary btn-sm"
     = link_to t(".next"), availability_slots_path(week: @week.next), class: "btn btn-secondary btn-sm"
 
 / Two columns on a wide screen; on a phone the form goes below the slots (docs/design/README.md, decision 1).
