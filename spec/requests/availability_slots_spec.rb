@@ -112,8 +112,20 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
           expect(form_day).to eq("2026-12-21")
         end
       end
+
+      it "marks the Schedule link in the header and the phone menu as the current page" do
+        get availability_slots_path
+
+        expect(html.css("header a[aria-current='page']").map { it["href"] }).to eq([ "/en/schedule", "/en/schedule" ])
+      end
     end
 
+    it "does not mark the Schedule link as current on another page" do
+      sign_in_as(doctor)
+      get root_path
+
+      expect(html.css("header a[aria-current]")).to be_empty
+    end
   end
 
   describe "POST /schedule" do

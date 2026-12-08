@@ -8,7 +8,8 @@ header class="bg-surface border-b border-line"
     div class="ml-auto hidden sm:flex items-center gap-3 text-sm"
       = render "layouts/language_switch"
       - if policy(AvailabilitySlot).index?
-        = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary btn-sm"
+        = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "availability_slots") }
       - if Current.user
         span class="text-muted"
           span.sr-only = t("layout.signed_in_as")
@@ -26,7 +27,8 @@ header class="bg-surface border-b border-line"
       div class="card absolute right-0 top-14 z-40 w-72 grid gap-4 shadow-lg"
         = render "layouts/language_switch"
         - if policy(AvailabilitySlot).index?
-          = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary w-full"
+          = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "availability_slots") }
         - if Current.user
           p class="text-sm text-muted break-all"
             span.sr-only = t("layout.signed_in_as")
