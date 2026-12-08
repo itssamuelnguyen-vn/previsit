@@ -173,6 +173,9 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - Create many slots at once (v0.1 creates one slot at a time)
 - Clinic working hours: limit the times a slot can be created, and a fixed time grid on the Schedule page (v0.1 allows
   any :00 or :30 start, and the grid shows only the times that have a slot that week). Needs a new business rule
+- Schedule page: a confirm dialog in the app's design for deleting a slot (v0.1 uses the browser's `confirm()` through
+  `data-turbo-confirm`)
+- Schedule page: the chosen day spelled out next to the date picker (for example "Thứ 4, 9/12")
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
