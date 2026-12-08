@@ -94,7 +94,26 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
 
         expect(html.at_css("h1").text).to eq("Lịch làm việc")
       end
+
+      describe "the add-a-slot form" do
+        def form_day = html.at_css("#availability_slot_day")["value"]
+        def form_start_time = html.at_css("#availability_slot_start_time option[selected]").text
+
+        it "starts at tomorrow 09:00, because today's 09:00 has often passed", :aggregate_failures do
+          get availability_slots_path
+
+          expect(form_day).to eq("2026-12-09")
+          expect(form_start_time).to eq("09:00")
+        end
+
+        it "starts at the Monday of a later week that is open" do
+          get availability_slots_path(week: "2026-12-21")
+
+          expect(form_day).to eq("2026-12-21")
+        end
+      end
     end
+
   end
 
   describe "POST /schedule" do

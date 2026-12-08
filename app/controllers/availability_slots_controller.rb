@@ -7,7 +7,8 @@ class AvailabilitySlotsController < ApplicationController
     authorize AvailabilitySlot
     @week = ScheduleWeek.from_param(params[:week])
     @slot = AvailabilitySlot.new
-    @day = [ @week.first_day, Time.zone.today ].max
+    # Tomorrow, or the Monday of a later week: today's 09:00 has often passed already (owner's browser check).
+    @day = [ @week.first_day, Time.zone.tomorrow ].max
     @start_time = DEFAULT_START_TIME
     load_slots
   end
