@@ -1,0 +1,19 @@
+/ Add one slot (v0.1: one at a time). The form has a day and a start time; the controller joins them into starts_at
+/ in Asia/Ho_Chi_Minh. Every rule error is on starts_at, so it shows once, under the start time.
+section#slot-form class="card grid gap-4" aria-labelledby="slot-form-title"
+  h2#slot-form-title class="text-lg font-semibold" = t(".title")
+  = form_with scope: :availability_slot, url: availability_slots_path, class: "grid gap-4" do |form|
+    div
+      = form.label :day, t(".day"), class: "label"
+      / min/max only help the browser's date picker; the model checks BR-011 again.
+      = form.date_field :day, value: @day, required: true, class: "input",
+          min: Time.zone.today, max: Time.zone.today + AvailabilitySlot::DAYS_AHEAD,
+          **field_error_attributes(@slot, :starts_at)
+    div
+      = form.label :start_time, t(".start_time"), class: "label"
+      = form.select :start_time, AvailabilitySlot::START_TIMES, { selected: @start_time },
+          class: "input", **field_error_attributes(@slot, :starts_at, hint_id: "slot_hint")
+      - if @slot.errors[:starts_at].empty?
+        p#slot_hint.hint = t(".hint", days: AvailabilitySlot::DAYS_AHEAD)
+      = field_error(@slot, :starts_at)
+    = form.submit t(".submit"), class: "btn btn-primary w-full"

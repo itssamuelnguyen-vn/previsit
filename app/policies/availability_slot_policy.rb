@@ -1,6 +1,11 @@
 # Who may create, see and delete availability slots (BR-011, BR-013). Inherits "deny everything" from
 # ApplicationPolicy, so only what is defined here is allowed. `user` is Current.user and can be nil.
 class AvailabilitySlotPolicy < ApplicationPolicy
+  # The Schedule page is for doctors only. Which slots it shows comes from Scope.
+  def index?
+    doctor?
+  end
+
   # BR-011: only a doctor creates slots. `record` is the class here (no slot exists yet), so it is not used.
   def create?
     doctor?

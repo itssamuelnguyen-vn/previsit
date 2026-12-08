@@ -10,6 +10,17 @@ RSpec.describe AvailabilitySlotPolicy, type: :policy do
   let(:other_doctor) { build_stubbed(:user, :doctor) }
   let(:patient) { build_stubbed(:user) }
 
+  permissions :index? do
+    it "lets a doctor open the Schedule page" do
+      expect(policy).to permit(doctor, AvailabilitySlot)
+    end
+
+    it "does not let a patient or a signed-out visitor open it", :aggregate_failures do
+      expect(policy).not_to permit(patient, AvailabilitySlot)
+      expect(policy).not_to permit(nil, AvailabilitySlot)
+    end
+  end
+
   permissions :create? do
     it "BR-011: lets a doctor create a slot" do
       # The class, not a slot: on the "new" page no slot exists yet, and create? does not need one.

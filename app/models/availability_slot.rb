@@ -3,6 +3,8 @@
 class AvailabilitySlot < ApplicationRecord
   DURATION = 30.minutes
   DAYS_AHEAD = 30 # BR-011
+  # The 48 starts of a day on the grid (BR-010): "00:00", "00:30", ... "23:30". The form's time select uses it.
+  START_TIMES = (0...48).map { |i| format("%02d:%02d", i / 2, (i % 2) * 30) }.freeze
 
   belongs_to :doctor, class_name: "User", inverse_of: :availability_slots
 
