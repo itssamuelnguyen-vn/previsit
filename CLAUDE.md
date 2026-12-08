@@ -56,6 +56,9 @@ bin/rails mails:last ADDRESS=someone@example.com   # last email sent to that add
 - When the owner writes code, point out mistakes and ask "why" questions.
 - Use **simple English**. The owner is improving their English.
 - Never write a long block of business logic without being asked.
+- Every PR description ends with a section **"What you need to understand"**: at most 3 key points and 1 check
+  question. The owner merges a PR only after explaining those 3 points in their own words.
+- At most **2 PRs per session**.
 
 ## Scope rules
 
