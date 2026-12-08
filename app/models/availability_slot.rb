@@ -7,6 +7,8 @@ class AvailabilitySlot < ApplicationRecord
   START_TIMES = (0...48).map { |i| format("%02d:%02d", i / 2, (i % 2) * 30) }.freeze
 
   belongs_to :doctor, class_name: "User", inverse_of: :availability_slots
+  # Slots are soft deleted, never destroyed; restrict keeps an appointment's slot from disappearing (BR-024).
+  has_many :appointments, dependent: :restrict_with_exception
 
   validates :starts_at, presence: true
   validate :doctor_must_be_doctor

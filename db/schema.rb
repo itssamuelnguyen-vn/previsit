@@ -10,9 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_141509) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_075908) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "appointments", force: :cascade do |t|
+    t.bigint "availability_slot_id", null: false
+    t.bigint "patient_id", null: false
+    t.string "status", default: "booked", null: false
+    t.datetime "cancelled_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["availability_slot_id"], name: "index_appointments_on_availability_slot_id"
+    t.index ["availability_slot_id"], name: "index_appointments_on_slot_when_booked", unique: true, where: "((status)::text = 'booked'::text)"
+    t.index ["patient_id"], name: "index_appointments_on_patient_id"
+    t.check_constraint "(status::text = 'cancelled'::text) = (cancelled_at IS NOT NULL)", name: "appointments_cancelled_at_check"
+    t.check_constraint "status::text = ANY (ARRAY['booked'::character varying, 'cancelled'::character varying]::text[])", name: "appointments_status_check"
+  end
 
   create_table "availability_slots", force: :cascade do |t|
     t.bigint "doctor_id", null: false
@@ -55,6 +69,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_141509) do
     t.check_constraint "role::text = ANY (ARRAY['patient'::character varying, 'doctor'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "appointments", "availability_slots"
+  add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "availability_slots", "users", column: "doctor_id"
   add_foreign_key "doctor_profiles", "users"
   add_foreign_key "sessions", "users"

@@ -159,6 +159,9 @@ vi:
       deleted: Đã xoá khung giờ.
   activerecord:
     models:
+      appointment:
+        one: Lịch hẹn
+        other: Lịch hẹn
       availability_slot:
         one: Khung giờ
         other: Khung giờ
@@ -169,6 +172,10 @@ vi:
         one: Hồ sơ bác sĩ
         other: Hồ sơ bác sĩ
     attributes:
+      appointment:
+        availability_slot: Khung giờ
+        patient: Bệnh nhân
+        status: Trạng thái
       user:
         email_address: Email
         password: Mật khẩu
@@ -184,6 +191,10 @@ vi:
         starts_at: Giờ bắt đầu
     errors:
       models:
+        appointment:
+          attributes:
+            availability_slot_id:
+              already_booked: Khung giờ này vừa có người khác đặt. Bạn hãy chọn giờ khác.
         availability_slot:
           attributes:
             doctor:
