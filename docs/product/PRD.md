@@ -171,6 +171,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - A separate "send the confirmation link again" page (today: sign in with the correct password)
 - Patient name shown to the doctor (a `users` column; never sent to the LLM, BR-055)
 - Create many slots at once (v0.1 creates one slot at a time)
+- Clinic working hours: limit the times a slot can be created, and a fixed time grid on the Schedule page (v0.1 allows
+  any :00 or :30 start, and the grid shows only the times that have a slot that week). Needs a new business rule
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
