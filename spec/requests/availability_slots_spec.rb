@@ -175,6 +175,21 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(html.at_css("#flash-notice").text).to include("Time slot added.")
       end
 
+      it "keeps the day and moves the start time to the next half hour, for the next slot", :aggregate_failures do
+        add_slot(day: "2026-12-16", start_time: "09:30")
+        follow_redirect!
+
+        expect(html.at_css("#availability_slot_day")["value"]).to eq("2026-12-16")
+        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("10:00")
+      end
+
+      it "keeps 23:30 after a slot at 23:30, the last start of the day" do
+        add_slot(day: "2026-12-16", start_time: "23:30")
+        follow_redirect!
+
+        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("23:30")
+      end
+
       it "BR-011: always creates the slot for the signed-in doctor, whatever doctor_id is sent" do
         add_slot(day: "2026-12-16", start_time: "09:30", doctor_id: other_doctor.id)
 
