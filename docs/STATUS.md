@@ -82,12 +82,16 @@
     booking PR**, because `appointments` does not exist yet. This PR does only `lock!` + soft delete.
   - Done: `CLAUDE.md` "UI design" rules (the `frontend-design` skill, but `docs/design/` wins) and the PRD F-08
     plan for search engines and sharing (PR #39).
+  - Now: Schedule page UX (branch `feat/schedule-ux`, PR open, **not merged**): a doctor lands on Schedule after
+    sign in (the page that asked for sign in wins, but only a page on this host: open redirect guard); today is
+    tinted with `aria-current="date"`; after adding a slot the form keeps the day and moves to the next half hour;
+    a "This week" link on other weeks.
   - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. PR #38 (already merged): the owner explains the 3 points of "What you need to understand" in their own words
-   and answers the check question. Claude reviews the explanation.
+1. The owner explains the "What you need to understand" points of PR #38 and #39 (already merged) and of the
+   Schedule UX PR, in their own words, and answers the check questions. Claude reviews; then the UX PR is merged.
 2. Booking (the owner's priority for the next session), on a new branch from `develop`: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
    `patient.lock!`), BR-020 to BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!`
    (under the same `slot.lock!`) and its race spec in this PR.**
