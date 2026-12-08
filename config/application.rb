@@ -33,7 +33,9 @@ module Previsit
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # BR-014: times are read and shown in the clinic time zone. The database still stores UTC
+    # (active_record.default_timezone stays :utc, the Rails default).
+    config.time_zone = "Asia/Ho_Chi_Minh"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.

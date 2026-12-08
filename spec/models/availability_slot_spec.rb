@@ -58,6 +58,18 @@ RSpec.describe AvailabilitySlot, type: :model do
     end
   end
 
+  describe "BR-014: times are stored in UTC and read in Asia/Ho_Chi_Minh" do
+    # `nine` is 09:00 in Time.zone. The raw column value shows what PostgreSQL really holds.
+    let!(:slot) { create(:availability_slot, doctor: doctor, starts_at: nine) }
+
+    it "stores 09:00 Vietnam time as 02:00 UTC", :aggregate_failures do
+      stored_hour = described_class.where(id: slot.id).pick(Arel.sql("EXTRACT(HOUR FROM starts_at)::int"))
+
+      expect(stored_hour).to eq(2)
+      expect(slot.reload.starts_at.strftime("%H:%M %Z")).to eq("09:00 +07")
+    end
+  end
+
   describe "a doctor with slots" do
     it "cannot be destroyed, so slots and their appointment history are never lost" do
       create(:availability_slot, doctor: doctor)
