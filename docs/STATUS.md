@@ -82,20 +82,35 @@
     booking PR**, because `appointments` does not exist yet. This PR does only `lock!` + soft delete.
   - Done: `CLAUDE.md` "UI design" rules (the `frontend-design` skill, but `docs/design/` wins) and the PRD F-08
     plan for search engines and sharing (PR #39).
-  - Done: Schedule page UX (PR #40, merged 2026-12-08 at the owner's request before the owner explained its points): a doctor lands on Schedule after
-    sign in (the page that asked for sign in wins, but only a page on this host: open redirect guard); today is
+  - Done: Schedule page UX (PR #40, merged 2026-12-08 at the owner's request before the owner explained its
+    points): a doctor lands on Schedule after sign in (the page that asked for sign in wins, but only a page on this host: open redirect guard); today is
     tinted with `aria-current="date"`; after adding a slot the form keeps the day and moves to the next half hour;
     a "This week" link on other weeks.
+  - Done: the owner explained the "What you need to understand" points of PR #38, #39 and #40 in their own words
+    and answered the check questions (2026-12-08, reviewed by Claude). All points correct. Notes from the review:
+    - #38: race conditions are the reason only for rules across rows (overlap); a check constraint on one row
+      (the grid) is there to stop every write path, not races. `with_lock` reloads, so the second request sees
+      the first one's `deleted_at`.
+    - #39: `noindex` is not a security control; authentication protects private pages. The allowlist matters
+      for public pages with a token (password reset, email confirmation).
+    - #40: the classic open redirect (a `return_to` query param) does not exist here; the return URL is written
+      by the app into the signed session, so `internal_path` is defense in depth. Check question part 1 was
+      answered wrong: with the host check kept, returning the whole URL fails no spec (mutation test: 0
+      failures); only removing both layers fails spec line 98 with `OpenRedirectError`. Lesson: when guessing
+      which spec fails, walk the code line by line.
   - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. The owner explains the "What you need to understand" points of PR #38, #39 and #40 (all already merged) in
-   their own words, and answers the check questions. Claude reviews the explanations.
-2. Booking (the owner's priority for the next session), on a new branch from `develop`: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
-   `patient.lock!`), BR-020 to BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!`
-   (under the same `slot.lock!`) and its race spec in this PR.**
-3. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release (`docs/release.md`).
+1. Booking (the owner's priority for the next session), on a new branch from `develop`: `appointments` with the
+   partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to
+   BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!` (under the same `slot.lock!`)
+   and its race spec in this PR.**
+2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
+   (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
+3. A small spec for the second layer of `internal_path`: a stored URL on the same host but another port (for
+   example `http://www.example.com:8080/en/schedule`) must redirect to the path on the current port. Today no
+   spec covers "keep only the path" (the mutation test above passed). Can go into the booking PR or its own.
 
 Later (not blocking v0.1):
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
