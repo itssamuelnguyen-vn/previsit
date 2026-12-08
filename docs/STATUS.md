@@ -98,14 +98,21 @@
       answered wrong: with the host check kept, returning the whole URL fails no spec (mutation test: 0
       failures); only removing both layers fails spec line 98 with `OpenRedirectError`. Lesson: when guessing
       which spec fails, walk the code line by line.
-  - Left for v0.1: booking. Release `v0.1.0` after that (`docs/release.md`).
+  - Now: booking, in 3 PRs (owner's plan, 2026-12-08). PR 1, foundation (branch `feat/appointments-foundation`,
+    PR open): `appointments` table (partial unique index `index_appointments_on_slot_when_booked`, ADR-0001;
+    `appointments_status_check`; `appointments_cancelled_at_check`), `Appointment` model with the ADR-0001
+    uniqueness validation for a clear message, factory, database specs; BR-013: `soft_delete!` raises
+    `AvailabilitySlot::HasBooking` for a booked slot, and the Schedule page shows why. The BR-013 race spec moved
+    to PR 2 (owner's choice), so it uses the real booking code.
+  - Left for v0.1: booking PR 2 and PR 3. Release `v0.1.0` after that (`docs/release.md`).
 
 ## Next 3 tasks
 
-1. Booking (the owner's priority for the next session), on a new branch from `develop`: `appointments` with the
-   partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then `patient.lock!`), BR-020 to
-   BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!` (under the same `slot.lock!`)
-   and its race spec in this PR.**
+1. Booking PR 2, book a slot: Claude writes the booking page from the mock, the controller and the specs first
+   (failing); the owner writes `AppointmentPolicy` and the booking logic (BR-020 to BR-023: one transaction,
+   `slot.lock!` then `patient.lock!`, rescue `RecordNotUnique` outside it). Includes the BR-013 race spec
+   (delete and booking at the same time). Then PR 3: my appointments and cancel (BR-024, BR-030 to BR-032,
+   the owner writes the cancel rules), and "Booked" on the Schedule page.
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
 3. A small spec for the second layer of `internal_path`: a stored URL on the same host but another port (for
