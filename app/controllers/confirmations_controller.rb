@@ -2,6 +2,7 @@
 # GET only shows the page (mail scanners open links); PATCH confirms.
 class ConfirmationsController < ApplicationController
   allow_unauthenticated_access
+  skip_after_action :verify_authorized # Email confirmation: public, the token proves the user.
   before_action :set_user_by_token
 
   def show

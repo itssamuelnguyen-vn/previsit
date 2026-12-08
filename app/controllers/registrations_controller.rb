@@ -1,5 +1,6 @@
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create check_email ]
+  skip_after_action :verify_authorized # Sign up: public.
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { redirect_to new_registration_path, alert: t("rate_limit.try_again_later") }
   # BR-007: at most 5 attempts per hour for one email, so nobody can flood one inbox with notices.
   rate_limit to: 5, within: 1.hour, only: :create, name: "per-email",

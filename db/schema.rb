@@ -10,9 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_114134) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_141509) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "availability_slots", force: :cascade do |t|
+    t.bigint "doctor_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["doctor_id", "starts_at"], name: "index_availability_slots_on_doctor_id_and_starts_at_active", unique: true, where: "(deleted_at IS NULL)"
+    t.index ["doctor_id"], name: "index_availability_slots_on_doctor_id"
+    t.check_constraint "(EXTRACT(minute FROM starts_at) = ANY (ARRAY[0::numeric, 30::numeric])) AND EXTRACT(second FROM starts_at) = 0::numeric", name: "availability_slots_starts_at_check"
+  end
 
   create_table "doctor_profiles", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -44,6 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_114134) do
     t.check_constraint "role::text = ANY (ARRAY['patient'::character varying, 'doctor'::character varying]::text[])", name: "users_role_check"
   end
 
+  add_foreign_key "availability_slots", "users", column: "doctor_id"
   add_foreign_key "doctor_profiles", "users"
   add_foreign_key "sessions", "users"
 end

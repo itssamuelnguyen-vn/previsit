@@ -4,6 +4,8 @@
 en:
   locale_name: English
   doctor_name: Dr. %{name}
+  authorization:
+    not_authorized: You don't have permission to do that.
   layout:
     skip_to_content: Skip to main content
     menu: Menu

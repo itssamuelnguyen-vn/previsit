@@ -4,6 +4,8 @@
 vi:
   locale_name: Tiếng Việt
   doctor_name: BS. %{name}
+  authorization:
+    not_authorized: Bạn không có quyền thực hiện việc này.
   layout:
     skip_to_content: Chuyển đến nội dung chính
     menu: Menu
