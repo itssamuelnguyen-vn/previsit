@@ -14,6 +14,7 @@ en:
     sign_in: Sign in
     sign_up: Sign up
     sign_out: Sign out
+    schedule: Schedule
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
@@ -22,7 +23,8 @@ en:
       title: Your doctor knows why you're coming, before you walk in.
       intro: Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.
       signed_in_note_patient: You're signed in. Booking opens soon.
-      signed_in_note_doctor: You're signed in. Managing your work schedule opens soon.
+      signed_in_note_doctor: You're signed in. Add the times you can see patients to your schedule.
+      open_schedule: Open your schedule
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
@@ -117,8 +119,47 @@ en:
       link_text: this password reset page
       body_text: 'You can reset your password on this page:'
       expires: This link will expire in %{time}.
+  date:
+    formats:
+      day_month: "%-d %b"
+      weekday: "%a"
+      weekday_day_month: "%A %-d %B"
+  time:
+    formats:
+      clock: "%H:%M"
+      slot: "%a %-d %b, %H:%M"
+  availability_slots:
+    index:
+      title: Schedule
+      week_of: "Week of %{from} – %{to} · times in Ho Chi Minh City"
+      week_nav: Weeks
+      previous: "‹ Previous week"
+      next: "Next week ›"
+      grid_label: "Your time slots, week of %{from}"
+      time: Time
+      empty_title: No time slots in this week
+      empty_body: Add a time slot so patients can book you.
+      add_slot: Add a time slot
+    slot:
+      free: Free
+      past: Past
+      delete: "Delete the time slot on %{time}"
+      confirm_delete: "Delete the time slot on %{time}?"
+    form:
+      title: Add a time slot
+      day: Day
+      start_time: Start time
+      hint: "30 minutes, starting on the hour or half hour, up to %{days} days ahead."
+      submit: Add time slot
+    create:
+      created: Time slot added.
+    destroy:
+      deleted: Time slot deleted.
   activerecord:
     models:
+      availability_slot:
+        one: Time slot
+        other: Time slots
       user:
         one: User
         other: Users
@@ -136,8 +177,21 @@ en:
         display_name: Display name
         specialty: Specialty
         bio: Bio
+      availability_slot:
+        doctor: Doctor
+        starts_at: Start time
     errors:
       models:
+        availability_slot:
+          attributes:
+            doctor:
+              not_a_doctor: must be a doctor
+            starts_at:
+              blank: Please choose a start time.
+              off_grid: A time slot starts on the hour or half hour, for example 09:00 or 09:30.
+              in_the_past: This time has already passed. Please choose a later time.
+              too_far_ahead: "You can add time slots up to %{days} days ahead."
+              overlap: You already have a time slot at this time.
         doctor_profile:
           attributes:
             user:

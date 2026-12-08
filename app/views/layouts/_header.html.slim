@@ -7,6 +7,9 @@ header class="bg-surface border-b border-line"
     / Desktop
     div class="ml-auto hidden sm:flex items-center gap-3 text-sm"
       = render "layouts/language_switch"
+      - if policy(AvailabilitySlot).index?
+        = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "availability_slots") }
       - if Current.user
         span class="text-muted"
           span.sr-only = t("layout.signed_in_as")
@@ -23,6 +26,9 @@ header class="bg-surface border-b border-line"
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
       div class="card absolute right-0 top-14 z-40 w-72 grid gap-4 shadow-lg"
         = render "layouts/language_switch"
+        - if policy(AvailabilitySlot).index?
+          = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "availability_slots") }
         - if Current.user
           p class="text-sm text-muted break-all"
             span.sr-only = t("layout.signed_in_as")

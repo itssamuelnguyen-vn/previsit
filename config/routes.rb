@@ -18,6 +18,8 @@ Rails.application.routes.draw do
     end
     resources :passwords, param: :token
     resources :confirmations, only: %i[ show update ], param: :token
+    # The doctor's Schedule page (BR-010 to BR-013): GET a week, POST one slot, DELETE (soft delete) one slot.
+    resources :availability_slots, path: "schedule", only: %i[ index create destroy ]
 
     root "home#index"
   end

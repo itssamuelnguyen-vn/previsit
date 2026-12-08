@@ -11,7 +11,8 @@ RSpec.describe "Home", type: :request do
       sign_in_as(create(:user, :doctor, password: "password123"))
       get root_path(locale: :vi)
 
-      expect(response.body).to include("Bạn đã đăng nhập. Sắp có chức năng quản lý lịch làm việc.")
+      expect(response.body).to include("Bạn đã đăng nhập. Hãy thêm các khung giờ bạn có thể khám vào lịch làm việc.")
+      expect(Nokogiri::HTML(response.body).at_css("main a[href='/vi/schedule']").text).to eq("Mở lịch làm việc")
       expect(response.body).not_to include("đặt lịch hẹn.")
     end
 

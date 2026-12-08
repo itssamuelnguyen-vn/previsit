@@ -14,6 +14,7 @@ vi:
     sign_in: Đăng nhập
     sign_up: Đăng ký
     sign_out: Đăng xuất
+    schedule: Lịch làm việc
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
@@ -22,7 +23,8 @@ vi:
       title: Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám.
       intro: Đặt lịch hẹn 30 phút, kể triệu chứng trước khi đến, và bác sĩ sẽ đọc bản tóm tắt ngắn trước buổi khám.
       signed_in_note_patient: Bạn đã đăng nhập. Sắp có chức năng đặt lịch hẹn.
-      signed_in_note_doctor: Bạn đã đăng nhập. Sắp có chức năng quản lý lịch làm việc.
+      signed_in_note_doctor: Bạn đã đăng nhập. Hãy thêm các khung giờ bạn có thể khám vào lịch làm việc.
+      open_schedule: Mở lịch làm việc
       sign_up: Đăng ký
       sign_in: Đăng nhập
       example_label: Lịch hẹn mẫu
@@ -117,8 +119,47 @@ vi:
       link_text: trang đặt lại mật khẩu
       body_text: 'Bạn có thể đặt lại mật khẩu tại liên kết sau:'
       expires: Liên kết này sẽ hết hạn sau %{time}.
+  date:
+    formats:
+      day_month: "%-d/%-m"
+      weekday: "%a"
+      weekday_day_month: "%A, %-d/%-m"
+  time:
+    formats:
+      clock: "%H:%M"
+      slot: "%a %-d/%-m, %H:%M"
+  availability_slots:
+    index:
+      title: Lịch làm việc
+      week_of: "Tuần %{from} – %{to} · theo giờ TP. Hồ Chí Minh"
+      week_nav: Chuyển tuần
+      previous: "‹ Tuần trước"
+      next: "Tuần sau ›"
+      grid_label: "Khung giờ của bạn, tuần từ %{from}"
+      time: Giờ
+      empty_title: Tuần này chưa có khung giờ nào
+      empty_body: Hãy thêm khung giờ để bệnh nhân có thể đặt lịch hẹn với bạn.
+      add_slot: Thêm khung giờ
+    slot:
+      free: Trống
+      past: Đã qua
+      delete: "Xoá khung giờ %{time}"
+      confirm_delete: "Xoá khung giờ %{time}?"
+    form:
+      title: Thêm khung giờ
+      day: Ngày
+      start_time: Giờ bắt đầu
+      hint: "Mỗi khung giờ 30 phút, bắt đầu lúc :00 hoặc :30. Tạo trước tối đa %{days} ngày."
+      submit: Thêm khung giờ
+    create:
+      created: Đã thêm khung giờ.
+    destroy:
+      deleted: Đã xoá khung giờ.
   activerecord:
     models:
+      availability_slot:
+        one: Khung giờ
+        other: Khung giờ
       user:
         one: Người dùng
         other: Người dùng
@@ -136,8 +177,21 @@ vi:
         display_name: Tên hiển thị
         specialty: Chuyên khoa
         bio: Giới thiệu
+      availability_slot:
+        doctor: Bác sĩ
+        starts_at: Giờ bắt đầu
     errors:
       models:
+        availability_slot:
+          attributes:
+            doctor:
+              not_a_doctor: phải là bác sĩ
+            starts_at:
+              blank: Vui lòng chọn giờ bắt đầu.
+              off_grid: Khung giờ phải bắt đầu đúng giờ hoặc nửa giờ, ví dụ 09:00 hoặc 09:30.
+              in_the_past: Thời điểm này đã qua. Bạn hãy chọn giờ muộn hơn.
+              too_far_ahead: "Bạn chỉ có thể thêm khung giờ trước tối đa %{days} ngày."
+              overlap: Bạn đã có một khung giờ vào thời điểm này.
         doctor_profile:
           attributes:
             user:
