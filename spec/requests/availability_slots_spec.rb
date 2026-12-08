@@ -34,6 +34,16 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
       expect(html.at_css("#flash-alert").text).to include("You don't have permission to do that.")
     end
 
+    # rescue_from runs outside the around_action that sets the locale, so the handler must set it again.
+    it "keeps Vietnamese when it sends a patient away from /vi/schedule", :aggregate_failures do
+      sign_in_as(patient)
+      get availability_slots_path(locale: :vi)
+
+      expect(response).to redirect_to(root_path(locale: :vi))
+      follow_redirect!
+      expect(html.at_css("#flash-alert").text).to include("Bạn không có quyền thực hiện việc này.")
+    end
+
     # The Referer is the forbidden page itself: "redirect back" would send the patient to it again and again.
     it "sends a patient to the home page once, even when the Referer is the Schedule page (no redirect loop)",
        :aggregate_failures do
