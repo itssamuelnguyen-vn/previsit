@@ -63,9 +63,11 @@
     `docs/design/index.html`.
   - Done: slot foundation (PR #36): Pundit set up, `availability_slots` table (grid check, partial unique index)
     with database specs, `AvailabilitySlotPolicy` (`create?`, `destroy?`, `Scope`) with policy specs.
-  - Now: availability slots, part 2 (branch `feat/slot-schedule`). Done on the branch: `config.time_zone =
-    "Asia/Ho_Chi_Minh"` with a BR-014 spec (it was UTC before). The owner writes the model rules below and their
-    specs, Claude reviews. Then the Schedule page from the mock.
+  - Done: `config.time_zone = "Asia/Ho_Chi_Minh"` with a BR-014 spec (PR #37; it was UTC before).
+  - Now: availability slots, part 2 (branch `feat/slot-schedule`, not pushed yet). Done on the branch, written by
+    Claude at the owner's request (the owner reads them): slot validations (BR-010 grid, BR-011 window and "must be
+    a doctor", one error per field), `save_unless_overlapping` (BR-012), `soft_delete!` with `with_lock` (BR-013),
+    EN/VI error texts, 14 model specs. Left: the Schedule page from the mock.
     Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
     `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
     `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
@@ -75,9 +77,8 @@
 
 ## Next 3 tasks
 
-1. Slot model rules, written by the owner (decisions above): BR-011 validation, grid validation (BR-010), "doctor
-   must be a doctor", rescue `RecordNotUnique` on create (BR-012), `soft_delete!` with `lock!` (BR-013), with
-   specs. Then the Schedule page from the mock, push and open the PR.
+1. The owner reads the slot model rules and specs on `feat/slot-schedule`. Then the Schedule page from the mock
+   (`docs/design/index.html`, "Doctor schedule"): controller, routes, views, request specs. Push and open the PR.
 2. Booking: `appointments` with the partial unique index (ADR-0001), the booking transaction (`slot.lock!`, then
    `patient.lock!`), BR-020 to BR-024 specs. **Add the BR-013 "no booked appointment" check to `soft_delete!`
    (under the same `slot.lock!`) and its race spec in this PR.**
