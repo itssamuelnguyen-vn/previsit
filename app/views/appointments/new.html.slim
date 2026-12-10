@@ -31,8 +31,9 @@ div
             span class="grid place-items-center size-10 shrink-0 rounded-full bg-soft text-soft-ink text-sm font-bold" aria-hidden="true"
               = doctor_initials(doctor.doctor_profile.display_name)
             span> class="grid min-w-0 flex-1"
-              b> class="truncate" = doctor_name(doctor.doctor_profile.display_name)
-              small class="text-muted" = doctor.doctor_profile.specialty
+              / The name wraps on a narrow screen: a cut name ("Lan Pham (de…") would hide which doctor it is.
+              b> class="break-words" = doctor_name(doctor.doctor_profile.display_name)
+              small class="text-muted" = specialty_name(doctor.doctor_profile.specialty)
             span class=class_names("badge", "badge-info" => free.positive?, "bg-sunk text-muted" => free.zero?)
               = free.positive? ? t(".free_times", count: free) : t(".no_free_times")
 
@@ -72,7 +73,7 @@ div
             b class="text-ink" = t(".chosen_time", day: l(slot.starts_at.to_date, format: :weekday_day_month),
                 from: l(slot.starts_at, format: :clock), to: l(slot.ends_at, format: :clock))
             span class="text-sm" = t(".chosen_doctor", doctor: doctor_name(page.doctor.doctor_profile.display_name),
-                specialty: page.doctor.doctor_profile.specialty)
+                specialty: specialty_name(page.doctor.doctor_profile.specialty))
             = form_with scope: :appointment, url: appointments_path, class: "mt-3" do |form|
               = form.hidden_field :availability_slot_id, value: slot.id
               = form.submit t(".submit"), class: "btn btn-primary w-full"

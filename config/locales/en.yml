@@ -4,6 +4,10 @@
 en:
   locale_name: English
   doctor_name: Dr. %{name}
+  specialties:
+    general_practice: General practice
+    pediatrics: Pediatrics
+    dermatology: Dermatology
   authorization:
     not_authorized: You don't have permission to do that.
   layout:
@@ -32,7 +36,7 @@ en:
       example_label: Example appointment
       example_date: Thursday 10 December 2026
       example_doctor: Lan Pham (demo)
-      example_specialty: General practice · 30 minutes
+      example_specialty: "%{specialty} · 30 minutes"
       example_status: Form sent
       steps:
         book:
@@ -168,8 +172,8 @@ en:
       step_day: 2. Day
       step_time: 3. Time
       free_times:
-        one: "%{count} free time"
-        other: "%{count} free times"
+        one: "%{count} time left"
+        other: "%{count} times left"
       no_free_times: No free times
       none_free_title: There are no free times right now.
       none_free_body: Please check again later.

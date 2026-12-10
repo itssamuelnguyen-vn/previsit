@@ -4,6 +4,10 @@
 vi:
   locale_name: Tiếng Việt
   doctor_name: BS. %{name}
+  specialties:
+    general_practice: Đa khoa
+    pediatrics: Nhi khoa
+    dermatology: Da liễu
   authorization:
     not_authorized: Bạn không có quyền thực hiện việc này.
   layout:
@@ -32,7 +36,7 @@ vi:
       example_label: Lịch hẹn mẫu
       example_date: Thứ Năm, 10 tháng 12, 2026
       example_doctor: Lan Pham (demo)
-      example_specialty: Đa khoa · 30 phút
+      example_specialty: "%{specialty} · 30 phút"
       example_status: Đã gửi phiếu khám
       steps:
         book:
@@ -168,9 +172,9 @@ vi:
       step_day: 2. Ngày
       step_time: 3. Giờ
       free_times:
-        one: "%{count} giờ trống"
-        other: "%{count} giờ trống"
-      no_free_times: Hết giờ trống
+        one: "Còn %{count} khung giờ"
+        other: "Còn %{count} khung giờ"
+      no_free_times: Không còn giờ trống
       none_free_title: Hiện chưa có giờ trống nào.
       none_free_body: Bạn vui lòng quay lại sau.
       doctor_none_free_title: "%{doctor} chưa có giờ trống trong 30 ngày tới."

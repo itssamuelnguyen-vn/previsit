@@ -1,7 +1,12 @@
 class DoctorProfile < ApplicationRecord
   belongs_to :user
 
-  validates :display_name, :specialty, presence: true
+  # Stored as a code, checked by doctor_profiles_specialty_check (ADR-0003). The name a person reads comes from the
+  # locale files (`specialties.<code>`, AccountHelper#specialty_name), so it follows the page's language.
+  enum :specialty, { general_practice: "general_practice", pediatrics: "pediatrics", dermatology: "dermatology" },
+       validate: true
+
+  validates :display_name, presence: true
   validate :user_must_be_doctor
 
   private

@@ -22,9 +22,9 @@ RSpec.describe "Appointments (booking page)", type: :request do
   end
 
   let(:patient) { create(:user, password: "password123") }
-  let(:lan) { doctor_named("Lan Pham (demo)", "General practice") }
-  let(:minh) { doctor_named("Minh Tran (demo)", "Pediatrics") }
-  let!(:hoa) { doctor_named("Hoa Vo (demo)", "Dermatology") } # no slots
+  let(:lan) { doctor_named("Lan Pham (demo)", "general_practice") }
+  let(:minh) { doctor_named("Minh Tran (demo)", "pediatrics") }
+  let!(:hoa) { doctor_named("Hoa Vo (demo)", "dermatology") } # no slots
 
   let!(:lan_nine) { create(:availability_slot, doctor: lan, starts_at: at(9, 9)) }
   let!(:lan_nine_thirty) { create(:availability_slot, doctor: lan, starts_at: at(9, 9, 30)) }
@@ -61,15 +61,15 @@ RSpec.describe "Appointments (booking page)", type: :request do
 
         expect(texts("#booking-doctors a")).to eq([
           "Dr. Hoa Vo (demo) Dermatology No free times",
-          "Dr. Lan Pham (demo) General practice 3 free times",
-          "Dr. Minh Tran (demo) Pediatrics 1 free time"
+          "Dr. Lan Pham (demo) General practice 3 times left",
+          "Dr. Minh Tran (demo) Pediatrics 1 time left"
         ])
       end
 
       it "starts with the first doctor who has free times, and their first day", :aggregate_failures do
         get book_path
 
-        expect(texts('#booking-doctors a[aria-current="true"]')).to eq([ "Dr. Lan Pham (demo) General practice 3 free times" ])
+        expect(texts('#booking-doctors a[aria-current="true"]')).to eq([ "Dr. Lan Pham (demo) General practice 3 times left" ])
         expect(texts("#booking-days a")).to eq([ "Wed 9 Dec", "Thu 10 Dec" ])
         expect(texts('#booking-days a[aria-current="true"]')).to eq([ "Wed 9 Dec" ])
       end
@@ -135,16 +135,27 @@ RSpec.describe "Appointments (booking page)", type: :request do
         end
 
         before_more = queries_for_page
-        3.times { |i| create(:availability_slot, doctor: doctor_named("Extra #{i}", "Pediatrics"), starts_at: at(12, 9)) }
+        3.times { |i| create(:availability_slot, doctor: doctor_named("Extra #{i}", "pediatrics"), starts_at: at(12, 9)) }
 
         expect(queries_for_page).to eq(before_more)
       end
 
-      it "is in Vietnamese under /vi", :aggregate_failures do
+      it "is in Vietnamese under /vi, specialties included", :aggregate_failures do
         get book_path(locale: :vi)
 
         expect(html.at_css("h1").text).to eq("Đặt lịch khám")
-        expect(texts('#booking-doctors a[aria-current="true"]')).to eq([ "BS. Lan Pham (demo) General practice 3 giờ trống" ])
+        expect(texts("#booking-doctors a")).to eq([
+          "BS. Hoa Vo (demo) Da liễu Không còn giờ trống",
+          "BS. Lan Pham (demo) Đa khoa Còn 3 khung giờ",
+          "BS. Minh Tran (demo) Nhi khoa Còn 1 khung giờ"
+        ])
+      end
+
+      # On a phone the doctor's name wraps; a cut name ("Lan Pham (de…") would hide which doctor it is.
+      it "lets a long doctor name wrap instead of cutting it" do
+        get book_path
+
+        expect(html.css("#booking-doctors a b").map { |name| name["class"].to_s.split }.flatten).not_to include("truncate")
       end
     end
   end

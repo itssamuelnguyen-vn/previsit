@@ -60,13 +60,18 @@ One profile per doctor (1-to-1 with `users`).
 |---|---|---|---|---|
 | `user_id` | bigint | no | | FK → `users`, unique |
 | `display_name` | string | no | | Name patients see when they choose a doctor, e.g. "Lan Pham (demo)", with no title: views add "Dr." / "BS." from the locale. Fake names only (BR-060) |
-| `specialty` | string | no | | |
+| `specialty` | string | no | | A code: `general_practice`, `pediatrics` or `dermatology` (ADR-0003). Views show the name from the locale files (`specialties.<code>`), like the title |
 | `bio` | text | yes | | |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Indexes**
 
 - Unique index on `user_id`: at most one profile per user.
+
+**Check constraints**
+
+- `doctor_profiles_specialty_check`: `specialty IN ('general_practice', 'pediatrics', 'dermatology')`. A new specialty
+  needs a migration, the enum in `DoctorProfile` and a name in `en.yml` and `vi.yml`.
 
 The user must have `role = 'doctor'`. A check constraint cannot look at another table, so this is validated in Ruby only.
 

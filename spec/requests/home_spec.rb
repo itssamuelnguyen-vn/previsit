@@ -33,5 +33,13 @@ RSpec.describe "Home", type: :request do
       get root_path(locale: :vi)
       expect(response.body).to include("BS. Lan Pham (demo)")
     end
+
+    it "names the specialty with the same translation as the booking page", :aggregate_failures do
+      get root_path
+      expect(response.body).to include("General practice · 30 minutes")
+
+      get root_path(locale: :vi)
+      expect(response.body).to include("Đa khoa · 30 phút")
+    end
   end
 end

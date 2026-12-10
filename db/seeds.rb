@@ -17,9 +17,9 @@ DEMO_PASSWORD =
   end
 
 doctors = [
-  { email_address: "doctor1@example.com", display_name: "Lan Pham (demo)",  specialty: "General practice", bio: "Fake demo doctor." },
-  { email_address: "doctor2@example.com", display_name: "Minh Tran (demo)", specialty: "Pediatrics",       bio: "Fake demo doctor." },
-  { email_address: "doctor3@example.com", display_name: "Hoa Vo (demo)",    specialty: "Dermatology",      bio: nil }
+  { email_address: "doctor1@example.com", display_name: "Lan Pham (demo)",  specialty: "general_practice", bio: "Fake demo doctor." },
+  { email_address: "doctor2@example.com", display_name: "Minh Tran (demo)", specialty: "pediatrics",       bio: "Fake demo doctor." },
+  { email_address: "doctor3@example.com", display_name: "Hoa Vo (demo)",    specialty: "dermatology",      bio: nil }
 ]
 
 patients = %w[patient1@example.com patient2@example.com]
