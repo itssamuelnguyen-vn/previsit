@@ -3,6 +3,12 @@
 class Appointment < ApplicationRecord
   MIN_NOTICE = 1.hour # BR-021: a slot can be booked only if it starts in 1 hour or more
   MAX_UPCOMING = 3    # BR-022: at most 3 upcoming booked appointments per patient
+  CANCEL_NOTICE = 2.hours # BR-030: a patient can cancel only if the visit starts in 2 hours or more
+
+  # BR-030: raised by cancel! when the visit starts in less than 2 hours.
+  class TooLateToCancel < StandardError; end
+  # Raised by cancel! when the appointment is cancelled already (a double click, or a second tab).
+  class AlreadyCancelled < StandardError; end
 
   belongs_to :availability_slot
   belongs_to :patient, class_name: "User", inverse_of: :appointments
@@ -39,6 +45,30 @@ class Appointment < ApplicationRecord
     # Outside the transaction: after this error PostgreSQL refuses every later query in it (ADR-0001).
     errors.add(:availability_slot_id, :already_booked)
     false
+  end
+
+  # BR-024, BR-030, BR-031 (data-model.md, "Cancel an appointment"). Sets status and cancelled_at; the row stays.
+  # with_lock = a transaction + `SELECT ... FOR UPDATE` on this row, which also reloads it: a second click waits,
+  # then sees the first one's cancel, raises AlreadyCancelled and leaves its cancelled_at alone. Only this row is locked: cancelling checks no rule
+  # across rows, so it needs neither the slot nor the patient lock. The slot is free again at once (BR-031): the
+  # partial unique index counts booked rows only.
+  def cancel!
+    with_lock do
+      raise AlreadyCancelled if cancelled?
+      raise TooLateToCancel unless cancellable?
+
+      update!(status: :cancelled, cancelled_at: Time.current)
+    end
+  end
+
+  # The same test as the `upcoming` scope, for an appointment that is already loaded.
+  def upcoming?
+    booked? && availability_slot.starts_at >= Time.current
+  end
+
+  # BR-030. The page shows the cancel button only when this is true; cancel! checks it again under the lock.
+  def cancellable?
+    booked? && availability_slot.starts_at >= CANCEL_NOTICE.from_now
   end
 
   private

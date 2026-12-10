@@ -67,8 +67,10 @@ class AvailabilitySlotsController < ApplicationController
     nil
   end
 
-  # One query for the week; the view reads only @week.
+  # The week's slots and their booked appointments, in two queries whatever the number of slots; the view reads only
+  # @week.
   def load_slots
-    @week.slots = policy_scope(AvailabilitySlot).active.where(starts_at: @week.time_range).order(:starts_at).to_a
+    @week.slots = policy_scope(AvailabilitySlot).active.where(starts_at: @week.time_range).order(:starts_at)
+                                                .preload(:booked_appointment).to_a
   end
 end

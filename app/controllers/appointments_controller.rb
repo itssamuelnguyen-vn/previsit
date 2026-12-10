@@ -1,6 +1,15 @@
 # The patient's booking page and the booking itself (BR-020 to BR-023). The rules live in Appointment.book; this
 # controller reads the choice, calls it, and picks the response.
 class AppointmentsController < ApplicationController
+  # "My appointments": upcoming first (soonest first), then past and cancelled ones, folded (newest first).
+  def index
+    authorize Appointment
+    appointments = policy_scope(Appointment).includes(availability_slot: { doctor: :doctor_profile })
+                                            .sort_by { |appointment| appointment.availability_slot.starts_at }
+    @upcoming, past = appointments.partition(&:upcoming?)
+    @past = past.reverse
+  end
+
   def new
     authorize Appointment
     bookable = policy_scope(AvailabilitySlot, policy_scope_class: AvailabilitySlotPolicy::BookableScope)
@@ -16,12 +25,27 @@ class AppointmentsController < ApplicationController
     appointment = Appointment.book(slot: slot, patient: Current.user)
 
     if appointment.persisted?
-      # "My appointments" comes in the next PR; until then the home page shows the confirmation.
-      redirect_to root_path, notice: booked_notice(slot), status: :see_other
+      redirect_to appointments_path, notice: booked_notice(slot), status: :see_other
     else
       redirect_to book_path(doctor: slot.doctor_id, day: slot.starts_at.to_date.iso8601),
                   alert: appointment.errors.first.message, status: :see_other
     end
+  end
+
+  # BR-030 is checked by cancel! under the row lock. Through the scope: another patient's appointment, or any
+  # appointment for a doctor, is a 404, so this never tells anyone which ids exist (BR-003).
+  def cancel
+    appointment = policy_scope(Appointment).find(params[:id])
+    authorize appointment
+    appointment.cancel!
+
+    redirect_to appointments_path, notice: t(".cancelled", time: l(appointment.availability_slot.starts_at, format: :slot)),
+                                   status: :see_other
+  rescue Appointment::TooLateToCancel
+    redirect_to appointments_path, alert: t(".too_late"), status: :see_other
+  rescue Appointment::AlreadyCancelled
+    # Not a second success message: nothing changed this time.
+    redirect_to appointments_path, alert: t(".already_cancelled"), status: :see_other
   end
 
   private

@@ -20,6 +20,7 @@ vi:
     sign_out: Đăng xuất
     schedule: Lịch làm việc
     book: Đặt lịch khám
+    my_appointments: Lịch hẹn của tôi
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
@@ -150,6 +151,7 @@ vi:
       no_slots_today: Hôm nay chưa có khung giờ nào.
     slot:
       free: Trống
+      booked: Đã đặt
       past: Đã qua
       delete: "Xoá khung giờ %{time}"
       confirm_delete: "Xoá khung giờ %{time}?"
@@ -165,6 +167,22 @@ vi:
       deleted: Đã xoá khung giờ.
       booked: Khung giờ này đã có lịch hẹn nên không thể xoá.
   appointments:
+    index:
+      title: Lịch hẹn của tôi
+      book_visit: Đặt lịch khám
+      upcoming: Lịch hẹn sắp tới
+      empty_title: Bạn chưa có lịch hẹn nào sắp tới
+      empty_body: Hãy đặt lịch khám 30 phút với một bác sĩ của phòng khám.
+      cancel: Huỷ lịch
+      confirm_cancel: "Huỷ lịch hẹn lúc %{time}?"
+      cancel_label: "Huỷ lịch hẹn lúc %{time}"
+      past:
+        one: "Đã qua và đã huỷ (%{count})"
+        other: "Đã qua và đã huỷ (%{count})"
+      cancelled: Đã huỷ
+      done: Đã qua
+    appointment:
+      cancelled_on: "Đã huỷ ngày %{date}"
     new:
       title: Đặt lịch khám
       rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
@@ -185,6 +203,10 @@ vi:
       submit: Đặt giờ này
     create:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
+    cancel:
+      cancelled: "Đã huỷ lịch hẹn lúc %{time}."
+      already_cancelled: Lịch hẹn này đã được huỷ trước đó.
+      too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
   activerecord:
     models:
       appointment:

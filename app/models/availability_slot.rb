@@ -12,6 +12,8 @@ class AvailabilitySlot < ApplicationRecord
   belongs_to :doctor, class_name: "User", inverse_of: :availability_slots
   # Slots are soft deleted, never destroyed; restrict keeps an appointment's slot from disappearing (BR-024).
   has_many :appointments, dependent: :restrict_with_exception
+  # At most one (BR-020, the partial unique index). Preload it to show "Booked" without a query per slot.
+  has_one :booked_appointment, -> { booked }, class_name: "Appointment", inverse_of: false
 
   validates :starts_at, presence: true
   validate :doctor_must_be_doctor
@@ -36,6 +38,9 @@ class AvailabilitySlot < ApplicationRecord
   def ends_at = starts_at + DURATION
 
   def deleted? = deleted_at.present?
+
+  # For the Schedule page; uses the preloaded booked_appointment. soft_delete! checks again under the lock (BR-013).
+  def booked? = booked_appointment.present?
 
   # BR-012. The partial unique index is the only overlap check: no uniqueness validation (ADR-0001), because two
   # requests could both pass it. Returns true or false like `save`, so a lost race is a form error, not a 500.

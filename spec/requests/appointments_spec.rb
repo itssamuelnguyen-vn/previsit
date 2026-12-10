@@ -172,11 +172,11 @@ RSpec.describe "Appointments (booking page)", type: :request do
     context "when a patient books" do
       before { sign_in_as(patient) }
 
-      it "books the slot for the signed-in patient and says when", :aggregate_failures do
+      it "books the slot for the signed-in patient and shows it in \"My appointments\"", :aggregate_failures do
         expect { book(lan_nine_thirty) }.to change(Appointment, :count).by(1)
 
         expect(Appointment.last).to have_attributes(patient: patient, availability_slot: lan_nine_thirty, status: "booked")
-        expect(response).to redirect_to(root_path)
+        expect(response).to redirect_to(appointments_path)
         follow_redirect!
         expect(html.at_css("#flash-notice").text).to eq("Your appointment is booked: Wed 9 Dec, 09:30 with Dr. Lan Pham (demo).")
       end
