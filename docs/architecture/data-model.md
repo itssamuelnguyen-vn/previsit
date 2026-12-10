@@ -24,7 +24,7 @@ erDiagram
     users ||--o{ appointments : "books (patient)"
     availability_slots ||--o{ appointments : "has (max 1 booked)"
     appointments ||--o| intake_forms : "has"
-    intake_forms ||--|{ visit_summaries : "has (one per version)"
+    intake_forms ||--|| visit_summaries : "has one"
 ```
 
 ## Tables
@@ -155,17 +155,22 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 |---|---|---|---|---|
 | `appointment_id` | bigint | no | | FK → `appointments`, unique |
 | `answers` | jsonb | no | `{}` | Form fields (BR-041), read with `store_accessor` |
-| `version` | integer | no | `1` | +1 on each edit (BR-044) |
-| `last_submitted_at` | datetime | no | | Updated on every submit and edit. Used for "late" (BR-042) |
-| `red_flags` | string array | no | `[]` | Red flag keywords that matched at the last submit or edit (BR-054) |
-| `created_at`, `updated_at` | datetime | no | | `created_at` = time of the first submit |
+| `locale` | string | no | | `en` or `vi`: the language of the request that sent the form (BR-073). The job writes the summary in it |
+| `red_flags` | string array | no | `[]` | Red flag keywords that matched when the form was sent (BR-054) |
+| `created_at`, `updated_at` | datetime | no | | `created_at` = the time the form was sent; used for "late" (BR-042) |
+
+The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10). There is no `version` and no
+`last_submitted_at`: ADR-0002, "How to bring it back later", says how to add them.
 
 **Indexes**
 
-- Unique index on `appointment_id`: one form per appointment (BR-040).
+- Unique index on `appointment_id`: one form per appointment (BR-040). Two sends at the same moment: the second
+  insert fails on it (`RecordNotUnique`, rescued outside the transaction: "this form was already sent").
 
 **Constraints**
 
+- Check `intake_forms_locale_check`: `locale IN ('en', 'vi')` (BR-073, ADR-0003), the same two locales as the URL
+  (ADR-0004).
 - Check `intake_forms_answers_required_check`: every required field of BR-041 (main symptom, when it started, severity) has a value in `answers`:
   ```sql
   COALESCE(answers ->> 'main_symptom', '') <> ''
@@ -192,20 +197,19 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
-| `intake_form_id` | bigint | no | | FK → `intake_forms` |
-| `intake_form_version` | integer | no | | The form version this summary was made from |
-| `status` | string | no | `'pending'` | `pending`, `ready`, `failed` or `skipped` (BR-051) |
-| `content` | text | yes | | The summary text, set when `ready` |
+| `intake_form_id` | bigint | no | | FK → `intake_forms`, unique |
+| `status` | string | no | `'pending'` | `pending`, `ready` or `failed` (BR-051) |
+| `content` | text | yes | | The summary text, set when `ready`, in the form's `locale` (BR-073) |
 | `error_message` | text | yes | | Set when `failed`, cleared on retry |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Indexes**
 
-- Unique index on `[intake_form_id, intake_form_version]`: one summary per form version (BR-057). The same index also serves "newest ready summary of this form" (sort by `intake_form_version`).
+- Unique index on `intake_form_id`: one summary per form (BR-057).
 
 **Constraints**
 
-- Check `visit_summaries_status_check`: `status IN ('pending', 'ready', 'failed', 'skipped')` (BR-051, ADR-0003)
+- Check `visit_summaries_status_check`: `status IN ('pending', 'ready', 'failed')` (BR-051, ADR-0003)
 
 ## Derived values
 
@@ -214,11 +218,8 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 | Slot end time | BR-010 | `availability_slots.starts_at + 30 minutes` |
 | Active slot | BR-013 | `availability_slots.deleted_at IS NULL` (scope `AvailabilitySlot.active`) |
 | Active appointment | BR-020 | `appointments.status = 'booked'` |
-| Form is late | BR-042 | `last_submitted_at > slot start − 1 hour` |
-| Form is locked | BR-043, BR-045 | `now ≥ slot start − 10 minutes`, or the appointment is cancelled |
-| Summary the doctor sees | BR-059 | The `ready` summary of the form with the highest `intake_form_version` |
-| Summary is stale | BR-059 | `visit_summaries.intake_form_version < intake_forms.version` |
-| Current summary status | BR-051 | Status of the summary where `intake_form_version = intake_forms.version` |
+| Form is late | BR-042 | `intake_forms.created_at > slot start − 1 hour` |
+| Form can no longer be sent | BR-043, BR-045 | `now ≥ slot start − 10 minutes`, or the appointment is cancelled, or the form exists already |
 
 ## Lifecycles
 
@@ -263,24 +264,26 @@ In **one** database transaction:
 Only the appointment row is locked: cancelling checks no rule across rows. The slot is free again at once (BR-031),
 because the partial unique index counts `booked` rows only. Code: `Appointment#cancel!`.
 
-### Submit or edit the form
+### Send the form (patient)
 
 In **one** database transaction:
 
-1. Check the form is not locked (BR-043, BR-045).
-2. Save `answers`. Set `version` to 1 for a new form, or add 1 for an edit. Set `last_submitted_at` to now.
-3. Run the red flag check and overwrite `red_flags` (BR-054).
-4. Create a `visit_summaries` row: `status = 'pending'`, `intake_form_version` = the new `version` (BR-050).
+1. Check the form can still be sent (BR-043, BR-045).
+2. Save `answers`, and `locale` = the locale of this request (`I18n.locale`, from the URL, ADR-0004) (BR-073).
+3. Run the red flag check and save `red_flags` (BR-054).
+4. Create a `visit_summaries` row with `status = 'pending'` (BR-050).
 
-After the transaction **commits**, enqueue the summary job with the **summary id**.
+After the transaction **commits**, enqueue the summary job with the **summary id** (ADR-0002, point 4).
 
-If two edits of the same form arrive at the same time, both try to create a summary for the same version. The unique index rejects one of them, and its whole transaction is rolled back.
+If the same form is sent twice at the same moment (two tabs, a double click), the unique index on
+`intake_forms.appointment_id` rejects the second insert and its whole transaction is rolled back. Rescue
+`RecordNotUnique` **outside** the transaction and say the form was already sent.
 
 **Every status change is a conditional update** on the status we expect (ADR-0002):
 
 | Change | Condition |
 |---|---|
-| `pending` → `ready`, `failed` or `skipped` | `WHERE id = ? AND status = 'pending'` |
+| `pending` → `ready` or `failed` | `WHERE id = ? AND status = 'pending'` |
 | `failed` → `pending` (Retry) | `WHERE id = ? AND status = 'failed'` |
 
 If 0 rows change, someone else already changed the status: **stop** and do nothing more.
@@ -289,25 +292,23 @@ If 0 rows change, someone else already changed the status: **stop** and do nothi
 
 1. Load the summary by id.
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
-3. If `intake_forms.version > intake_form_version`: change the status to `skipped` (conditional) and stop. No LLM call (BR-058).
-4. Send only the form answers to the LLM (BR-055).
-5. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
-6. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_message` (conditional) (BR-052).
+3. Send only the form answers to the LLM (BR-055), and ask for the summary in the form's `locale` (BR-073).
+4. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
+5. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_message` (conditional) (BR-052).
 
 ### Retry (doctor)
 
 `failed` → `pending` (conditional) and clear `error_message` in the same update. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not enqueue. No new row (BR-052).
 
-Allowed only for the `failed` summary of the **current** form version, and only by the **doctor of the appointment**. The Pundit policy enforces both (ADR-0002).
+Allowed only for a `failed` summary, and only by the **doctor of the appointment**. The Pundit policy enforces both.
 
 ### Status flow
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending: form submit/edit
+    [*] --> pending: form sent
     pending --> ready: LLM success
     pending --> failed: 3 retries failed
-    pending --> skipped: newer form version exists
     failed --> pending: doctor presses Retry
 ```
 

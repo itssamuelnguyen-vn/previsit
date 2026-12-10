@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.5 |
-| **Date** | 2026-12-07 |
+| **Version** | 0.6 |
+| **Date** | 2026-12-10 |
 | **Related** | [PRD](product/PRD.md) |
 
 Each rule has an ID (`BR-xxx`). Code, tests, pull requests and issues refer to these IDs.
@@ -58,25 +58,25 @@ Every rule must have at least one automated test.
 |---|---|
 | BR-040 | Each appointment has at most **one** intake form. |
 | BR-041 | Form fields: **main symptom** (required, max 500 characters), **when it started** (required, one of: today, 1–3 days, 4–7 days, 1–4 weeks, over 1 month), **severity from 1 to 10** (required), **current medicines** (optional), **allergies** (optional), **other notes** (optional, max 1,000 characters). |
-| BR-042 | The patient should submit the form **at least 1 hour** before the visit. The form is **late** if its last submit or edit was less than 1 hour before the visit start. A late form is still accepted, and the doctor sees a "late" mark. "Late" is computed from the times, not stored, so a form that was on time becomes late if the patient edits it in the last hour. |
-| BR-043 | The patient can submit and edit the form until **10 minutes before** the visit start. After that, the form cannot be submitted or edited. |
-| BR-044 | Before the cutoff in BR-043, the patient can edit the form. Each submit or edit creates a new **form version** (1, 2, 3, …) and a new summary for that version. Old summaries are kept. |
-| BR-045 | If an appointment is cancelled, its form can no longer be edited. |
+| BR-042 | The patient should send the form **at least 1 hour** before the visit. The form is **late** if it was sent less than 1 hour before the visit start. A late form is still accepted, and the doctor sees a "late" mark. "Late" is computed from the times, not stored. |
+| BR-043 | The patient sends the form **once**, until **10 minutes before** the visit start. After that, the form cannot be sent. A sent form cannot be edited (BR-044 is deferred). |
+| BR-044 | *Deferred on 2026-12-10 (ADR-0002 Deferred, PRD "Later").* Was: before the cutoff in BR-043 the patient can edit the form; each submit or edit creates a new form version and a new summary. |
+| BR-045 | If an appointment is cancelled, its form can no longer be sent. |
 
 ## 6. AI pre-visit summary
 
 | ID | Rule |
 |---|---|
-| BR-050 | Each submit or edit creates a `pending` summary for the new form version, in the same database transaction as the form change. A **background job** is enqueued after the transaction commits and writes the summary. The patient does not wait for the AI. |
-| BR-051 | Summary status is `pending`, `ready`, `failed` or `skipped`. The doctor always sees the original form and the status of the summary for the current form version. |
-| BR-052 | If the LLM call fails (timeout, HTTP 429 or 5xx), the job retries up to **3 times** with backoff. After that the status is `failed`, and the doctor can press "Retry". Retry sets the **same** summary back to `pending`, clears the error message and enqueues the job again. It does not create a new summary. Retry is allowed only for the `failed` summary of the **current** form version, and only by the **doctor of the appointment**. |
+| BR-050 | Sending the form creates a `pending` summary, in the same database transaction as the form. A **background job** is enqueued after the transaction commits and writes the summary. The patient does not wait for the AI. |
+| BR-051 | Summary status is `pending`, `ready` or `failed`. The doctor always sees the original form and the status of its summary. |
+| BR-052 | If the LLM call fails (timeout, HTTP 429 or 5xx), the job retries up to **3 times** with backoff. After that the status is `failed`, and the doctor can press "Retry". Retry sets the **same** summary back to `pending`, clears the error message and enqueues the job again. It does not create a new summary. Retry is allowed only for a `failed` summary, and only by the **doctor of the appointment**. |
 | BR-053 | The summary only restates what the patient wrote, in this order: main symptom, when it started, severity, medicines, allergies, notes. It **must not** include a diagnosis, a possible disease, or treatment advice. |
-| BR-054 | **Red flags** are checked by a keyword rule in code, **not by AI**. Red flags: chest pain, trouble breathing, fainting, heavy bleeding. If the form mentions a red flag, the patient immediately sees "If this is an emergency, call 115 now", and the doctor sees a "Possible urgent symptoms" mark. The check runs again on **every submit and edit**. The matched keywords are saved on the form and replaced on each edit, so they show what the patient was warned about. |
-| BR-055 | Only the form content is sent to the LLM. **No** name, email, phone number or date of birth. |
+| BR-054 | **Red flags** are checked by a keyword rule in code, **not by AI**. Red flags: chest pain, trouble breathing, fainting, heavy bleeding. If the form mentions a red flag, the patient immediately sees "If this is an emergency, call 115 now", and the doctor sees a "Possible urgent symptoms" mark. The check runs when the form is sent. The matched keywords are saved on the form, so they show what the patient was warned about. |
+| BR-055 | Only the form content is sent to the LLM, with the form's language (BR-073), which says nothing about the person. **No** name, email, phone number or date of birth. |
 | BR-056 | Every summary is shown with the label: "AI-generated — please confirm with the patient." |
-| BR-057 | The job is **idempotent**: there is at most one summary per form version, and running the job twice for the same form version does not create two summaries. |
-| BR-058 | If the form already has a newer version when the job starts, the job sets its summary to `skipped` and stops. It does not call the LLM. |
-| BR-059 | The doctor sees the newest `ready` summary (the one with the highest form version). It is marked **stale** if its form version is older than the current form version. "Stale" is computed, not stored. |
+| BR-057 | The job is **idempotent**: there is at most one summary per form, and running the job twice does not create two summaries or change a finished one. |
+| BR-058 | *Deferred on 2026-12-10 (ADR-0002 Deferred).* Was: if the form has a newer version when the job starts, the summary becomes `skipped` and the LLM is not called. |
+| BR-059 | *Deferred on 2026-12-10 (ADR-0002 Deferred).* Was: the doctor sees the newest `ready` summary by form version, marked **stale** when the form has a newer version. |
 
 ## 7. Data and privacy
 
@@ -92,6 +92,7 @@ Every rule must have at least one automated test.
 | BR-070 | The UI and emails are available in **English** and **Vietnamese**. Every text shown to users comes from the translation files (`config/locales/en.yml`, `vi.yml`), never from code. Both files have the same keys. |
 | BR-071 | The language is part of the URL (`/en/...`, `/vi/...`). A URL without a language is redirected using the browser's `Accept-Language` (Vietnamese → `vi`, anything else → `en`). An unknown language in the URL is a 404. Every page has a link to the same page in the other language. |
 | BR-072 | Every email contains **Vietnamese first, then English**, in one message. Links in an email keep the language of the page where the user started the action. |
+| BR-073 | The AI summary is written in the **language the patient used to send the form**: the locale of that request (`en` or `vi`), saved on the form. Everything around the summary on the doctor's page (the "AI-generated" label, the status, "Retry") follows the **doctor's** UI language; only the summary text follows the form. |
 
 ---
 
@@ -99,6 +100,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-10 | v0.2 scope cut (ADR-0002 Deferred): the form is sent once and cannot be edited. BR-042, BR-043, BR-045, BR-050, BR-051, BR-052, BR-054, BR-057 changed; BR-044, BR-058, BR-059 deferred. New BR-073: the summary is written in the form's language |
 | 0.5 | 2026-12-07 | Email confirmation and no account enumeration: BR-002 and BR-006 changed, new BR-007 and BR-008, BR-072 emails in both languages (ADR-0005) |
 | 0.4 | 2026-12-07 | English and Vietnamese UI (BR-070 to BR-072) |
 | 0.3 | 2026-12-07 | Editable form with versions and versioned summaries (BR-042, BR-043, BR-044, BR-050, BR-051, BR-052, BR-054, BR-057). Fixed list for "when it started" (BR-041). Retry limits (BR-052). Soft delete of slots (BR-013). New: BR-058 (job skips old versions), BR-059 (doctor sees newest ready summary, "stale" mark) |

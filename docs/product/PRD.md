@@ -107,8 +107,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 **US-09** As a patient, I want to describe my symptoms before the visit, so that the doctor understands my problem.
 
-- I should submit the form at least 1 hour before the visit. If I submit or edit it later, the form is still accepted but marked as late. (BR-042)
-- I can submit and edit the form until 10 minutes before the visit starts. After that, the form is locked. (BR-043)
+- I should send the form at least 1 hour before the visit. If I send it later, the form is still accepted but marked as late. (BR-042)
+- I send the form once, until 10 minutes before the visit starts. After that it can no longer be sent, and a sent form cannot be edited. (BR-043; editing is in "Later", ADR-0002 Deferred)
 - If my form mentions emergency signs, I see a message to call 115 right away. (BR-054)
 
 ### F-05 AI pre-visit summary
@@ -117,6 +117,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 - The summary only restates what the patient wrote. It has no diagnosis and no treatment advice. (BR-053)
 - The summary is labeled "AI-generated — please confirm with the patient." (BR-056)
+- The summary is written in the language the patient used to send the form; the labels around it follow my UI language. (BR-073)
 - If the summary fails, I can see the failed status and the original form. (BR-051, BR-052)
 
 ### F-06 Doctor schedule
@@ -186,6 +187,7 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Several LLM providers with automatic fallback, local model (Ollama)
 - Mobile app and public API
 - Several intake question sets (`form_version` column on `intake_forms`, default 1)
+- Edit the intake form after sending it, with one summary per form version, "skipped" and "stale" summaries (BR-044, BR-058, BR-059; ADR-0002, deferred on 2026-12-10 to keep the v0.2 date; the ADR says how to add it back)
 - Slots with variable length (needs a PostgreSQL exclusion constraint on `availability_slots` instead of the partial unique index on `[doctor_id, starts_at]`)
 - Delete accounts that are not confirmed after a number of days
 - A separate "send the confirmation link again" page (today: sign in with the correct password)
@@ -205,7 +207,7 @@ Decided on 2026-12-08, so the work needs no new questions:
 ## 12. Open questions
 
 - [ ] Default values marked "(default)" in `business-rules.md` need to be confirmed.
-- [ ] Language of the AI pre-visit summary (v0.2): the doctor's UI language, the language the patient wrote in, or always English?
+- [x] Language of the AI pre-visit summary (v0.2): decided on 2026-12-10, the language the patient used to send the form (BR-073).
 
 ## 13. Glossary
 
