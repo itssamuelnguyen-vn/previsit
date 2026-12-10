@@ -75,10 +75,10 @@ RSpec.describe "Demo sign in", type: :request do
       expect(demo_buttons.map { it.text.squish }).to eq([ "Vào vai bệnh nhân", "Vào vai bác sĩ" ])
     end
 
-    it "signs in the demo patient and opens their start page", :aggregate_failures do
+    it "signs in the demo patient and opens their start page, My appointments", :aggregate_failures do
       post demo_login_path(role: "patient")
 
-      expect(response).to redirect_to(root_url)
+      expect(response).to redirect_to(appointments_url)
       follow_redirect!
       expect(response.body).to include("patient1@example.com")
     end
