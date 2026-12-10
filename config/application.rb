@@ -33,10 +33,27 @@ module Previsit
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # BR-014: times are read and shown in the clinic time zone. The database still stores UTC
+    # (active_record.default_timezone stays :utc, the Rails default).
+    config.time_zone = "Asia/Ho_Chi_Minh"
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # We only write model specs and request specs (see CLAUDE.md).
+    config.generators do |g|
+      g.test_framework :rspec, view_specs: false, helper_specs: false
+    end
+
+    config.active_job.queue_adapter = :sidekiq
+
+    # BR-070, ADR-0004: the UI is in English and Vietnamese. Only these two locales are accepted.
+    config.i18n.available_locales = %i[en vi]
+    config.i18n.default_locale = :en
+
+    # The app has no image uploads, and image_processing was removed in PR #16.
+    # Without this, Rails tries the default :vips processor and logs a warning at boot.
+    config.active_storage.variant_processor = :disabled
   end
 end

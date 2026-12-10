@@ -1,0 +1,50 @@
+header class="bg-surface border-b border-line"
+  div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4"
+    = link_to root_path, class: "flex items-center gap-2 text-lg font-bold text-ink no-underline" do
+      = render "layouts/logo"
+      span PreVisit
+
+    / Desktop
+    div class="ml-auto hidden sm:flex items-center gap-3 text-sm"
+      = render "layouts/language_switch"
+      - if policy(AvailabilitySlot).index?
+        = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "availability_slots") }
+      - if policy(Appointment).new?
+        = link_to t("layout.book"), book_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
+        = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
+      - if Current.user
+        span class="text-muted"
+          span.sr-only = t("layout.signed_in_as")
+          '
+          = account_name(Current.user)
+        = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary btn-sm"
+      - else
+        = link_to t("layout.sign_in"), new_session_path, class: "btn btn-secondary btn-sm"
+        = link_to t("layout.sign_up"), new_registration_path, class: "btn btn-primary btn-sm"
+
+    / Phone: everything moves into the menu (docs/design/README.md, decision 2)
+    details class="phone-menu ml-auto sm:hidden relative"
+      summary class="btn btn-secondary btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label=t("layout.menu")
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>
+      div class="card absolute right-0 top-14 z-40 w-72 grid gap-4 shadow-lg"
+        = render "layouts/language_switch"
+        - if policy(AvailabilitySlot).index?
+          = link_to t("layout.schedule"), availability_slots_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "availability_slots") }
+        - if policy(Appointment).new?
+          = link_to t("layout.book"), book_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
+          = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
+        - if Current.user
+          p class="text-sm text-muted break-all"
+            span.sr-only = t("layout.signed_in_as")
+            '
+            = account_name(Current.user)
+          = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
+        - else
+          = link_to t("layout.sign_up"), new_registration_path, class: "btn btn-primary w-full"
+          = link_to t("layout.sign_in"), new_session_path, class: "btn btn-secondary w-full"

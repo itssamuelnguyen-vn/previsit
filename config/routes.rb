@@ -5,10 +5,28 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
+  # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.slim)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # BR-071, ADR-0004: every page lives under /en or /vi. A URL without a locale is
+  # redirected by the Localization concern; an unknown locale (/xx/...) matches no route (404).
+  scope "(:locale)", locale: /en|vi/ do
+    resource :session
+    resource :registration, only: %i[new create] do
+      get :check_email
+    end
+    resources :passwords, param: :token
+    resources :confirmations, only: %i[ show update ], param: :token
+    # The doctor's Schedule page (BR-010 to BR-013): GET a week, POST one slot, DELETE (soft delete) one slot.
+    resources :availability_slots, path: "schedule", only: %i[ index create destroy ]
+    # The patient's booking page (BR-020 to BR-023): GET /book chooses doctor, day and time; POST books one slot.
+    get "book", to: "appointments#new", as: :book
+    # "My appointments" and cancel (BR-024, BR-030): PATCH, not DELETE, because a cancelled appointment stays.
+    resources :appointments, only: %i[ index create ] do
+      patch :cancel, on: :member
+    end
+
+    root "home#index"
+  end
 end

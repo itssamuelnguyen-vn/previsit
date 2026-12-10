@@ -1,0 +1,192 @@
+# PreVisit — Status
+
+**Last updated:** 2026-12-10
+
+## Done
+
+- PRD v0.1 (`docs/product/PRD.md`)
+- Business rules v0.2, all default values confirmed (`docs/business-rules.md`)
+- `rails new previsit --database=postgresql --css=tailwind --skip-test` (Ruby 3.4.11, Rails 8.1.4)
+- Repository pushed to GitHub
+- `CLAUDE.md` and this status file
+- Development setup (PR #5, merged 2026-11-17):
+  - PostgreSQL service inside WSL stopped (avoids a port 5432 conflict)
+  - Docker Compose for PostgreSQL 17 and Redis 7 (`compose.yml`)
+  - `config/database.yml` points to the Docker database
+  - RSpec + FactoryBot
+  - Sidekiq as the Active Job adapter, Solid Queue removed
+  - GitHub Actions runs RSpec with PostgreSQL and Redis
+- Ruby 3.4.13 and Brakeman 8.1.1 (PR #10), bootsnap 1.26.2 (PR #7), puma 8.1.4 (PR #13)
+- Security fix (PR #16): `image_processing` removed (not used), `rack` 3.2.9, `websocket-driver` 0.9.2
+- Data model and business rules v0.3 (PR #9). All v1.0 tables are designed, no open questions:
+  - A doctor is a `users` row with `role = 'doctor'`, plus `doctor_profiles` (1-to-1)
+  - `availability_slots`: `starts_at` on a 30-minute grid (check constraint), soft delete with `deleted_at`,
+    partial unique index on `[doctor_id, starts_at] WHERE deleted_at IS NULL` (BR-012, BR-013)
+  - BR-022 and BR-023 are checked in Ruby with `patient.lock!`. Booking and slot deletion lock the slot row first
+  - `symptom_start` is a fixed list (BR-041). Every summary status change is a conditional update
+- ADRs:
+  - ADR-0001 partial unique index against double booking (PR #11)
+  - ADR-0002 editable intake form with one summary per version (PR #14)
+  - ADR-0003 enums as strings with check constraints (PR #15)
+- HTML views in Slim instead of ERB, `slim-rails` (PR #18)
+- Generators make only model and request specs; new work split in `CLAUDE.md` (PR #20)
+- Rails 8 authentication, `users.role` (patient/doctor, `users_role_check`), home page with sign in/out, first model specs (PR #19)
+- Active Storage variant processing disabled, no more `image_processing` boot warning (PR #21)
+- `doctor_profiles` with `display_name`, demo seeds (production only with `SEED_DEMO=1` and `DEMO_PASSWORD`),
+  DoctorProfile specs, RSpec in random order (PR #22)
+- English and Vietnamese UI, locale in the URL `/en`, `/vi` (PR #23, ADR-0004, BR-070 to BR-072)
+- Patient sign up (PR #24, US-01, BR-002, BR-006): always a patient, EN and VI
+- Release process (`docs/release.md`); GitHub rulesets `protect-main` and `protect-release-tags`; CI spec that
+  `en.yml` and `vi.yml` have the same keys
+- `CONVENTION.md`: binding rules for branches, commits, PRs, code and specs; PR template; Dependabot prefixes (PR #26).
+  The 24 earlier commits on `develop` were reworded to the convention, and all authors set to Samuel Cruz
+- Sidekiq web dashboard unmounted until v0.2 (PR #28); sidekiq 8.1.8 (PR #27)
+- Development emails written to `tmp/mails`, read with `bin/rails mails:last ADDRESS=...` (PR #30)
+- Email confirmation and sign up that does not reveal existing accounts (PR #29, BR-002, BR-006 to BR-008, BR-072,
+  ADR-0005): same response for new and existing emails, confirm page with a button, unconfirmed accounts cannot sign
+  in, every email in Vietnamese then English. Checked in the browser on 2026-12-07, all items passed
+- UI redesign, steps 1 and 2 (PR #32 mock, direction A · Jade; PR #33 UI foundation): Tailwind `@theme` tokens,
+  shared components, self-hosted Be Vietnam Pro, layout with a phone menu, accessible field errors, all existing
+  pages restyled (`docs/design/README.md`)
+- Owner's review of the restyled pages (PR #34): password hint, natural EN and VI text with voice and terms rules,
+  one sentence per field error, doctor name in the header
+- Owner's browser review (PR #35): field errors show the message only, static 404/422/500 pages in VI and EN,
+  "Dr." / "BS." title from the locale (`display_name` has no title), wrong sign-in keeps the email, flash in the
+  form column, doctor note on the home page
+
+## In progress
+
+- v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
+  - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
+  - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
+  - Done: UI redesign steps 1 and 2 (PR #32, #33), reviews (PR #34, #35). Step 3: new screens follow
+    `docs/design/index.html`.
+  - Done: slot foundation (PR #36): Pundit set up, `availability_slots` table (grid check, partial unique index)
+    with database specs, `AvailabilitySlotPolicy` (`create?`, `destroy?`, `Scope`) with policy specs.
+  - Done: `config.time_zone = "Asia/Ho_Chi_Minh"` with a BR-014 spec (PR #37; it was UTC before).
+  - Done: availability slots, part 2 (PR #38, merged 2026-12-08 at the owner's request **before** the owner
+    explained its 3 "What you need to understand" points). Written by Claude at the owner's request: slot validations (BR-010 grid, BR-011 window and "must be
+    a doctor", one error per field), `save_unless_overlapping` (BR-012), `soft_delete!` with `with_lock` (BR-013),
+    EN/VI error texts, 14 model specs. The Schedule page (`/schedule`, owner's choices 2026-12-08): week grid with
+    rows only for times that have a slot, stacked day list on a phone, a form with all 48 start times, delete with
+    a confirm; `ScheduleWeek` groups the week's slots (one query); policy `index?`; "Schedule" link for doctors in
+    the header and on the home page; 22 request and policy specs.
+    Fixed after the owner's browser checks (2026-12-08, all re-checked): the form starts at tomorrow 09:00; new VI
+    hint; `aria-current` on the Schedule link; the delete button fits a narrow grid cell (container query; checked
+    at 375/768/1024/1280px); a forbidden request goes to the home page, not "back" (no redirect loop), in the URL's
+    language (`rescue_from` runs outside the locale's `around_action`). 136 examples.
+    Decisions (2026-12-07): BR-011 "future" = after `Time.current`; "30 days" = until the end of the 30th day in
+    `Asia/Ho_Chi_Minh`; a Ruby grid validation for a clear message (the check constraint stays); overlap = rescue
+    `RecordNotUnique` only, no uniqueness validation (ADR-0001); delete = `slot.lock!` + soft delete in a model
+    method, a deleted slot gives 404. **The "no active appointment" check of BR-013 and its race spec come with the
+    booking PR**, because `appointments` does not exist yet. This PR does only `lock!` + soft delete.
+  - Done: `CLAUDE.md` "UI design" rules (the `frontend-design` skill, but `docs/design/` wins) and the PRD F-08
+    plan for search engines and sharing (PR #39).
+  - Done: Schedule page UX (PR #40, merged 2026-12-08 at the owner's request before the owner explained its
+    points): a doctor lands on Schedule after sign in (the page that asked for sign in wins, but only a page on this host: open redirect guard); today is
+    tinted with `aria-current="date"`; after adding a slot the form keeps the day and moves to the next half hour;
+    a "This week" link on other weeks.
+  - Done: the owner explained the "What you need to understand" points of PR #38, #39 and #40 in their own words
+    and answered the check questions (2026-12-08, reviewed by Claude). All points correct. Notes from the review:
+    - #38: race conditions are the reason only for rules across rows (overlap); a check constraint on one row
+      (the grid) is there to stop every write path, not races. `with_lock` reloads, so the second request sees
+      the first one's `deleted_at`.
+    - #39: `noindex` is not a security control; authentication protects private pages. The allowlist matters
+      for public pages with a token (password reset, email confirmation).
+    - #40: the classic open redirect (a `return_to` query param) does not exist here; the return URL is written
+      by the app into the signed session, so `internal_path` is defense in depth. Check question part 1 was
+      answered wrong: with the host check kept, returning the whole URL fails no spec (mutation test: 0
+      failures); only removing both layers fails spec line 98 with `OpenRedirectError`. Lesson: when guessing
+      which spec fails, walk the code line by line.
+  - Done: booking PR 1, foundation (PR #42, merged 2026-12-10): `appointments` table (partial unique index `index_appointments_on_slot_when_booked`, ADR-0001;
+    `appointments_status_check`; `appointments_cancelled_at_check`), `Appointment` model with the ADR-0001
+    uniqueness validation for a clear message, factory, database specs; BR-013: `soft_delete!` raises
+    `AvailabilitySlot::HasBooking` for a booked slot, and the Schedule page shows why. The BR-013 race spec moved
+    to PR 2 (owner's choice), so it uses the real booking code.
+  - Done: new way of working (PR #43, 2026-12-10, owner's decision). Claude writes all code, business logic and
+    jobs included; at most 3 PRs per session. PR descriptions have no learning section any more: after each merged
+    PR Claude sums up its main points in the chat and in `notes/fyi.md` (local, in `.gitignore`). The notes for
+    every merged PR worth learning from (#5 to #43) were written on 2026-12-10, with a topic index.
+  - Done: booking PR 2, book a slot (PR #44, merged 2026-12-10; owner's choices: a model
+    method, plain GET links, race specs with real threads). `Appointment.book(slot:, patient:)` locks the slot,
+    then the patient, and refuses BR-013, BR-021, BR-023, BR-022 with one reason; BR-020 by the validation and the
+    index (`RecordNotUnique` rescued outside the transaction). `spec/models/booking_race_spec.rb` runs delete and
+    booking (both orders) and two patients on one slot in two threads with two connections (transactional tests
+    off for that file); mutation-tested. The booking page `/book` (doctor, day, time, confirm) loads in a fixed
+    number of queries (N+1 spec); `AppointmentPolicy` (patients only); `AvailabilitySlotPolicy::BookableScope`
+    for the free slots, separate from `Scope` so the Schedule page still answers 404 to patients. "Book a visit"
+    in the header and on the home page. A booking lands on the home page until "My appointments" exists (PR 3).
+    The owner checked it in the browser on 2026-12-10, all correct: BR-013, BR-020 to BR-023, POST with CSRF, the
+    server checks again, a doctor cannot book, an unknown slot is a 404. Fixed after that review: "Còn 3 khung
+    giờ" / "3 times left" and "Không còn giờ trống"; `doctor_profiles.specialty` is a code with
+    `doctor_profiles_specialty_check`, named through `en.yml` / `vi.yml` (booking page and home sample card);
+    a long doctor name wraps on a phone.
+  - Now: booking PR 3, "My appointments" and cancel (branch `feat/my-appointments`, PR open; owner's choices
+    2026-12-10: lock only the appointment row to cancel; past and cancelled appointments folded below).
+    `Appointment#cancel!` under `with_lock` (a double click keeps the first `cancelled_at`), refuses BR-030 with
+    `Appointment::TooLateToCancel`; the row stays (BR-024) and the slot is free again (BR-031). `/appointments`:
+    upcoming first with Cancel or the BR-030 text, then a closed "Past and cancelled" list; no N+1 (spec).
+    `AppointmentPolicy` `index?`, `cancel?` (own only) and `Scope` (a patient's own; none for doctors until F-06),
+    so another patient's appointment is a 404. A booking lands on "My appointments"; "My appointments" in the
+    header. The Schedule page shows "Booked" / "Đã đặt" with no delete button (preloaded `booked_appointment`,
+    no N+1). `data-model.md` has "Cancel an appointment".
+    The owner checked it in the browser on 2026-12-10, all correct: the list, cancel, BR-030 (page and server),
+    BR-031, "Past and cancelled", "Booked" on the Schedule page, IDOR → 404, doctors kept out of /appointments.
+    Fixed after that review: the Cancel button's aria-label has the date and time; a second cancel raises
+    `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
+    success (spec); on a phone the date block stays left of the text.
+  - Left for v0.1: merge PR 3, then release `v0.1.0` (`docs/release.md`).
+  - Scope cuts proposed on 2026-12-10, **paused by the owner, to discuss later**: (1) v0.2 intake form sent once,
+    not editable (versions, `skipped` and "stale" to "Later"; ADR-0002 would become Deferred); (2) v1.0 F-08
+    trimmed: keep `noindex`, title and description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags
+    with `public/icon.png` (a LinkedIn link keeps its preview card); cut canonical, `hreflang` and the designed
+    `og:image`. (A third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it is in PR 3.)
+
+## Next 3 tasks
+
+1. The owner checks booking PR 3 in the browser (EN and VI, desktop and phone): "My appointments", cancel and
+   the BR-030 text, "Booked" on the Schedule page. Fix what comes up, then merge.
+2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
+   (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
+3. Discuss the paused scope cuts, then start v0.2 (intake form, AI summary, the doctor's appointment page
+   below); it is already late (target 2026-12-13). Also open: a spec for the second layer of `internal_path`
+   (same host, another port).
+
+Planned for v0.2 (owner's request, 2026-12-10):
+- **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
+  appointment with who the patient is, their intake form and the AI summary (status, "AI-generated" label,
+  BR-056). Only the doctor of that appointment may open it (policy + `Scope`, another doctor's appointment is a
+  404). Patients have no name column yet (PRD "Later"), so "who" is the email for now; it is shown to the doctor
+  only and never sent to the LLM (BR-055).
+
+Later (not blocking v0.1):
+- v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
+  `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
+  production, a 1200×630 `og:image` (`public/icon.png` until then).
+- When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
+  because nothing used it yet and it had no authentication).
+- ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
+- Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
+
+## Milestones
+
+| Version | Content | Target date |
+|---|---|---|
+| Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
+| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
+| v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
+
+## Notes
+
+- The local PostgreSQL inside WSL is disabled on purpose. The project uses PostgreSQL from Docker Compose, so anyone can run it with one command.
+- The code lives in the WSL file system (`~/projects/previsit`), not on a Windows drive, for speed.
+- 2026-12-07: the history of `develop` was rewritten twice (commit messages, then author names). Another clone must run
+  `git fetch origin && git switch develop && git reset --hard origin/develop`, not `git pull`. The two backup
+  branches were deleted on 2026-12-10 at the owner's request (tips: `2e5dab9` before-rewrite, `65177f9`
+  before-author-rewrite). The 25 merged local branches were deleted the same day, each checked against its PR.
+- CI fix: the first `test` job run failed at `bin/rails db:test:prepare` because `db/schema.rb` did not exist yet (there are no migrations). The fix commits the empty initial `db/schema.rb`. Keep `db/schema.rb` in Git; CI loads it.
+- Branch protection: the `protect-develop` ruleset protects the default branch (`develop`). It blocks deletion and force pushes, requires a pull request and a linear history, and requires the `test`, `lint`, `scan_js` and `scan_ruby` checks to pass. All work goes through a branch and a PR. To rewrite history on `develop`, the ruleset must be turned off for a moment and then turned on again.
+- `scan_ruby` can fail on a PR that changes no code: `bundler-audit` checks `Gemfile.lock` against advisories published **after** the last run. On 2026-12-07 this blocked every PR until PR #16.
+- Dependabot: #12 (`image_processing` 2.x) was closed by Dependabot after PR #16 removed the gem. #13 (`puma` 8.1.2 → 8.1.4, includes two security fixes) was merged.
+- 2026-12-07: `docker` was not reachable from WSL (Docker Desktop not running, or WSL integration off). Start Docker Desktop before `docker compose up -d`.

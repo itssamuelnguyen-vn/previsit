@@ -1,0 +1,43 @@
+/ "My appointments" (docs/design/index.html, "My appointments"): upcoming first, each with Cancel or the BR-030
+/ advice; past and cancelled ones folded below. Everything comes from @upcoming and @past, loaded with their slot,
+/ doctor and profile by the controller: no query runs in this view.
+- content_for :title, t(".title")
+
+div class="flex flex-wrap items-end justify-between gap-3"
+  h1.page-title = t(".title")
+  = link_to t(".book_visit"), book_path, class: "btn btn-primary btn-sm"
+
+= render_flash_once
+
+- if @upcoming.empty?
+  div.empty-state
+    b class="text-ink" = t(".empty_title")
+    span = t(".empty_body")
+    = link_to t(".book_visit"), book_path, class: "btn btn-primary btn-sm"
+- else
+  ul#upcoming-appointments class="grid gap-3 list-none p-0" aria-label=t(".upcoming")
+    - @upcoming.each do |appointment|
+      li class="card flex flex-wrap items-center gap-4"
+        = render "appointment", appointment: appointment
+        div class="ml-auto"
+          - if appointment.cancellable?
+            / A form with PATCH (button_to), not a link: cancelling changes data. Turbo asks first.
+            / Every button says "Cancel"; aria-label says which appointment, for a screen reader's list of buttons.
+            - time = l(appointment.availability_slot.starts_at, format: :slot)
+            = button_to t(".cancel"), cancel_appointment_path(appointment), method: :patch,
+                class: "btn btn-danger btn-sm", aria: { label: t(".cancel_label", time: time) },
+                form: { data: { turbo_confirm: t(".confirm_cancel", time: time) } }
+          - else
+            / BR-030: the exact text of the rule. The server refuses a late cancel too.
+            p class="text-sm text-muted max-w-56" = t("appointments.cancel.too_late")
+
+- if @past.any?
+  / Folded: past visits and cancelled appointments matter less than what is coming (mock: "Past visits fold below").
+  details#past-appointments
+    summary class="cursor-pointer font-semibold" = t(".past", count: @past.size)
+    ul class="mt-3 grid gap-3 list-none p-0"
+      - @past.each do |appointment|
+        li class="card flex flex-wrap items-center gap-4 bg-sunk"
+          = render "appointment", appointment: appointment
+          span class="badge ml-auto bg-surface text-muted"
+            = appointment.cancelled? ? t(".cancelled") : t(".done")

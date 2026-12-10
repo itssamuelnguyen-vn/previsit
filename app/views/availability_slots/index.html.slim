@@ -1,0 +1,63 @@
+/ The doctor's Schedule page (docs/design/index.html, "Doctor schedule"). Everything shown comes from @week, which the
+/ controller filled with one query: no query runs in this view.
+- content_for :title, t(".title")
+
+div class="flex flex-wrap items-end justify-between gap-3"
+  div
+    h1.page-title = t(".title")
+    p.page-sub = t(".week_of", from: l(@week.first_day, format: :day_month), to: l(@week.last_day, format: :day_month))
+  nav class="flex gap-2" aria-label=t(".week_nav")
+    = link_to t(".previous"), availability_slots_path(week: @week.previous), class: "btn btn-secondary btn-sm"
+    - unless @week.current?
+      = link_to t(".this_week"), availability_slots_path, class: "btn btn-secondary btn-sm"
+    = link_to t(".next"), availability_slots_path(week: @week.next), class: "btn btn-secondary btn-sm"
+
+/ Two columns on a wide screen; on a phone the form goes below the slots (docs/design/README.md, decision 1).
+div class="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start"
+  div
+    - if @week.empty?
+      div.empty-state
+        b class="text-ink" = t(".empty_title")
+        span = t(".empty_body")
+        = link_to t(".add_slot"), "#slot-form", class: "btn btn-primary btn-sm"
+    - else
+      / Wide screen: a week grid. Rows are only the times that have a slot this week (owner's choice, 2026-12-08).
+      table#week-grid class="hidden md:table w-full table-fixed border-separate border-spacing-1.5 text-[13px]"
+        caption.sr-only = t(".grid_label", from: l(@week.first_day, format: :day_month))
+        thead
+          tr
+            th class="w-14" scope="col"
+              span.sr-only = t(".time")
+            - @week.days.each do |day|
+              / Today: tinted, and aria-current="date" so a screen reader says "current date".
+              th class=class_names("font-semibold text-center py-1 rounded-control", "bg-soft text-soft-ink" => @week.today?(day)) scope="col" aria-current=("date" if @week.today?(day))
+                = l(day, format: :weekday)
+                small class="block font-normal text-muted" = l(day, format: :day_month)
+        tbody
+          - @week.times.each do |time|
+            tr data-row-time=time
+              th class="text-right pr-1 font-normal text-muted align-top pt-3 whitespace-nowrap" scope="row" = time
+              - @week.days.each do |day|
+                td class=class_names("align-top rounded-control", "bg-soft/50" => @week.today?(day))
+                  - if (slot = @week.slot_at(day, time))
+                    = render "slot", slot: slot
+
+      / Phone: the same slots as a list, one day after another (owner's choice, 2026-12-08).
+      div#week-list class="grid gap-4 md:hidden"
+        - @week.days.each do |day|
+          - slots = @week.slots_on(day)
+          / Days with no slot are left out, except today, so the doctor always sees where today is.
+          - next if slots.empty? && !@week.today?(day)
+          section
+            h2 class=class_names("font-semibold", "px-2 py-1 rounded-control bg-soft text-soft-ink" => @week.today?(day)) aria-current=("date" if @week.today?(day))
+              = l(day, format: :weekday_day_month)
+            - if slots.empty?
+              p class="mt-2 text-sm text-muted" = t(".no_slots_today")
+            - else
+              ul class="mt-2 grid gap-2 list-none p-0"
+                - slots.each do |slot|
+                  li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3"
+                    b = l(slot.starts_at, format: :clock)
+                    = render "slot", slot: slot
+
+  = render "form"

@@ -36,3 +36,10 @@
 
 /app/assets/builds/*
 !/app/assets/builds/.keep
+
+.claude/settings.local.json
+# RSpec example status (--only-failures, --bisect)
+/spec/examples.txt
+
+# Local notes after each merged PR (CLAUDE.md). Never committed.
+/notes/

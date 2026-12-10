@@ -1,0 +1,277 @@
+# Vietnamese UI text (BR-070). Every key here must also exist in en.yml.
+# Rails' own messages (validation errors, dates) come from the rails-i18n gem.
+
+vi:
+  locale_name: Tiếng Việt
+  doctor_name: BS. %{name}
+  specialties:
+    general_practice: Đa khoa
+    pediatrics: Nhi khoa
+    dermatology: Da liễu
+  authorization:
+    not_authorized: Bạn không có quyền thực hiện việc này.
+  layout:
+    skip_to_content: Chuyển đến nội dung chính
+    menu: Menu
+    language: Ngôn ngữ
+    signed_in_as: 'Đang đăng nhập:'
+    sign_in: Đăng nhập
+    sign_up: Đăng ký
+    sign_out: Đăng xuất
+    schedule: Lịch làm việc
+    book: Đặt lịch khám
+    my_appointments: Lịch hẹn của tôi
+    footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
+  rate_limit:
+    try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
+  home:
+    index:
+      title: Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám.
+      intro: Đặt lịch hẹn 30 phút, kể triệu chứng trước khi đến, và bác sĩ sẽ đọc bản tóm tắt ngắn trước buổi khám.
+      signed_in_note_patient: Bạn đã đăng nhập. Hãy chọn bác sĩ và một giờ còn trống để đặt lịch khám.
+      signed_in_note_doctor: Bạn đã đăng nhập. Hãy thêm các khung giờ bạn có thể khám vào lịch làm việc.
+      open_schedule: Mở lịch làm việc
+      book_visit: Đặt lịch khám
+      sign_up: Đăng ký
+      sign_in: Đăng nhập
+      example_label: Lịch hẹn mẫu
+      example_date: Thứ Năm, 10 tháng 12, 2026
+      example_doctor: Lan Pham (demo)
+      example_specialty: "%{specialty} · 30 phút"
+      example_status: Đã gửi phiếu khám
+      steps:
+        book:
+          title: Đặt lịch hẹn
+          body: Chọn bác sĩ và một khung giờ còn trống.
+        form:
+          title: Điền phiếu khám
+          body: Kể triệu chứng, bắt đầu từ khi nào và nặng ra sao. Bạn có thể sửa đến 10 phút trước giờ hẹn.
+        ready:
+          title: Bác sĩ đã sẵn sàng
+          body: Bác sĩ đọc bản tóm tắt ngắn do AI viết lại từ lời bạn. AI không đưa ra chẩn đoán.
+  sessions:
+    new:
+      heading: Đăng nhập
+      intro: Dùng email bạn đã xác nhận khi đăng ký.
+      email_label: Email
+      password_label: Mật khẩu
+      submit: Đăng nhập
+      forgot_password: Quên mật khẩu?
+      sign_up: Đăng ký
+    create:
+      invalid: Email hoặc mật khẩu không đúng. Vui lòng thử lại.
+  registrations:
+    new:
+      title: Đăng ký
+      heading: Đăng ký tài khoản bệnh nhân
+      errors_heading: Vui lòng kiểm tra lại thông tin bên dưới.
+      password_hint: Ít nhất 8 ký tự
+      submit: Đăng ký
+      have_account: Đã có tài khoản?
+      sign_in: Đăng nhập
+    check_email:
+      title: Kiểm tra email
+      heading: Kiểm tra email của bạn
+      body: Chúng tôi đã gửi email đến địa chỉ bạn vừa nhập. Bạn hãy mở email và làm theo hướng dẫn.
+      no_email: Chưa nhận được email sau vài phút? Hãy xem thư mục spam, hoặc đăng nhập bằng email và mật khẩu để nhận liên kết mới.
+      sign_in: Đến trang đăng nhập
+  confirmations:
+    invalid_token: Liên kết xác nhận không còn dùng được. Bạn hãy đăng nhập bằng email và mật khẩu để nhận liên kết mới.
+    show:
+      title: Xác nhận email
+      heading: Xác nhận email của bạn
+      body: Bấm nút bên dưới để xác nhận email và hoàn tất đăng ký.
+      submit: Xác nhận email
+    update:
+      success: Đã xác nhận email. Bạn có thể đăng nhập ngay.
+  passwords:
+    invalid_token: Liên kết đặt lại mật khẩu không còn dùng được. Bạn hãy yêu cầu liên kết mới.
+    new:
+      heading: Quên mật khẩu?
+      intro: Chúng tôi sẽ gửi liên kết đặt lại mật khẩu nếu email này có tài khoản.
+      email_label: Email
+      submit: Gửi liên kết đặt lại mật khẩu
+    create:
+      sent: Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu. Bạn hãy kiểm tra hộp thư.
+    edit:
+      heading: Đặt mật khẩu mới
+      password_label: Mật khẩu mới
+      password_confirmation_label: Nhập lại mật khẩu mới
+      submit: Lưu mật khẩu mới
+    update:
+      success: Đã đổi mật khẩu. Bạn hãy đăng nhập lại.
+      mismatch: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.
+  registrations_mailer:
+    confirmation:
+      subject: Xác nhận tài khoản PreVisit
+      intro: Cảm ơn bạn đã đăng ký tài khoản bệnh nhân tại PreVisit.
+      action_html: Vui lòng xác nhận email của bạn tại %{link}.
+      link_text: trang xác nhận này
+      action_text: 'Vui lòng xác nhận email của bạn tại trang sau:'
+      expires: Liên kết có hiệu lực trong 24 giờ và chỉ dùng được một lần.
+      ignore: Nếu bạn không đăng ký, hãy bỏ qua email này.
+    already_registered:
+      subject: Có người vừa đăng ký bằng email của bạn
+      intro: Có người vừa dùng email này để đăng ký PreVisit, nhưng email này đã có tài khoản.
+      action_html: Nếu đó là bạn, hãy %{sign_in_link} hoặc %{reset_link}.
+      sign_in_link_text: đăng nhập
+      reset_link_text: đặt lại mật khẩu
+      sign_in_text: 'Nếu đó là bạn, hãy đăng nhập:'
+      reset_text: 'Hoặc đặt lại mật khẩu:'
+      ignore: Nếu không phải bạn, hãy bỏ qua email này. Tài khoản của bạn không có gì thay đổi.
+  passwords_mailer:
+    reset:
+      subject: Đặt lại mật khẩu
+      body_html: Bạn có thể đặt lại mật khẩu tại %{link}.
+      link_text: trang đặt lại mật khẩu
+      body_text: 'Bạn có thể đặt lại mật khẩu tại liên kết sau:'
+      expires: Liên kết này sẽ hết hạn sau %{time}.
+  date:
+    formats:
+      day_month: "%-d/%-m"
+      weekday: "%a"
+      weekday_day_month: "%A, %-d/%-m"
+  time:
+    formats:
+      clock: "%H:%M"
+      slot: "%a %-d/%-m, %H:%M"
+  availability_slots:
+    index:
+      title: Lịch làm việc
+      week_of: "Tuần %{from} – %{to} · theo giờ TP. Hồ Chí Minh"
+      week_nav: Chuyển tuần
+      previous: "‹ Tuần trước"
+      next: "Tuần sau ›"
+      this_week: Tuần này
+      grid_label: "Khung giờ của bạn, tuần từ %{from}"
+      time: Giờ
+      empty_title: Tuần này chưa có khung giờ nào
+      empty_body: Hãy thêm khung giờ để bệnh nhân có thể đặt lịch hẹn với bạn.
+      add_slot: Thêm khung giờ
+      no_slots_today: Hôm nay chưa có khung giờ nào.
+    slot:
+      free: Trống
+      booked: Đã đặt
+      past: Đã qua
+      delete: "Xoá khung giờ %{time}"
+      confirm_delete: "Xoá khung giờ %{time}?"
+    form:
+      title: Thêm khung giờ
+      day: Ngày
+      start_time: Giờ bắt đầu
+      hint: "Mỗi khung giờ 30 phút, bắt đầu lúc :00 hoặc :30. Tạo trước tối đa %{days} ngày."
+      submit: Thêm khung giờ
+    create:
+      created: Đã thêm khung giờ.
+    destroy:
+      deleted: Đã xoá khung giờ.
+      booked: Khung giờ này đã có lịch hẹn nên không thể xoá.
+  appointments:
+    index:
+      title: Lịch hẹn của tôi
+      book_visit: Đặt lịch khám
+      upcoming: Lịch hẹn sắp tới
+      empty_title: Bạn chưa có lịch hẹn nào sắp tới
+      empty_body: Hãy đặt lịch khám 30 phút với một bác sĩ của phòng khám.
+      cancel: Huỷ lịch
+      confirm_cancel: "Huỷ lịch hẹn lúc %{time}?"
+      cancel_label: "Huỷ lịch hẹn lúc %{time}"
+      past:
+        one: "Đã qua và đã huỷ (%{count})"
+        other: "Đã qua và đã huỷ (%{count})"
+      cancelled: Đã huỷ
+      done: Đã qua
+    appointment:
+      cancelled_on: "Đã huỷ ngày %{date}"
+    new:
+      title: Đặt lịch khám
+      rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
+      step_doctor: 1. Bác sĩ
+      step_day: 2. Ngày
+      step_time: 3. Giờ
+      free_times:
+        one: "Còn %{count} khung giờ"
+        other: "Còn %{count} khung giờ"
+      no_free_times: Không còn giờ trống
+      none_free_title: Hiện chưa có giờ trống nào.
+      none_free_body: Bạn vui lòng quay lại sau.
+      doctor_none_free_title: "%{doctor} chưa có giờ trống trong 30 ngày tới."
+      doctor_none_free_body: Bạn hãy chọn bác sĩ khác hoặc quay lại sau.
+      chosen_time: "%{day} · %{from}–%{to}"
+      chosen_doctor: "%{doctor} · %{specialty}"
+      choose_time: Hãy chọn một giờ để đặt lịch.
+      submit: Đặt giờ này
+    create:
+      booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
+    cancel:
+      cancelled: "Đã huỷ lịch hẹn lúc %{time}."
+      already_cancelled: Lịch hẹn này đã được huỷ trước đó.
+      too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
+  activerecord:
+    models:
+      appointment:
+        one: Lịch hẹn
+        other: Lịch hẹn
+      availability_slot:
+        one: Khung giờ
+        other: Khung giờ
+      user:
+        one: Người dùng
+        other: Người dùng
+      doctor_profile:
+        one: Hồ sơ bác sĩ
+        other: Hồ sơ bác sĩ
+    attributes:
+      appointment:
+        availability_slot: Khung giờ
+        patient: Bệnh nhân
+        status: Trạng thái
+      user:
+        email_address: Email
+        password: Mật khẩu
+        password_confirmation: Nhập lại mật khẩu
+        role: Vai trò
+      doctor_profile:
+        user: Người dùng
+        display_name: Tên hiển thị
+        specialty: Chuyên khoa
+        bio: Giới thiệu
+      availability_slot:
+        doctor: Bác sĩ
+        starts_at: Giờ bắt đầu
+    errors:
+      models:
+        appointment:
+          attributes:
+            base:
+              slot_unavailable: "Khung giờ này không còn trống. Bạn hãy chọn giờ khác."
+              too_soon: "Bạn chỉ có thể đặt khung giờ bắt đầu sau ít nhất 1 tiếng nữa. Bạn hãy chọn giờ muộn hơn."
+              same_time: "Bạn đã có một lịch hẹn vào giờ này. Bạn hãy chọn giờ khác."
+              too_many: "Bạn đã có %{count} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch hẹn để đặt giờ khác."
+            availability_slot_id:
+              already_booked: Khung giờ này vừa có người khác đặt. Bạn hãy chọn giờ khác.
+        availability_slot:
+          attributes:
+            doctor:
+              not_a_doctor: phải là bác sĩ
+            starts_at:
+              blank: Vui lòng chọn giờ bắt đầu.
+              off_grid: Khung giờ phải bắt đầu đúng giờ hoặc nửa giờ, ví dụ 09:00 hoặc 09:30.
+              in_the_past: Thời điểm này đã qua. Bạn hãy chọn giờ muộn hơn.
+              too_far_ahead: "Bạn chỉ có thể thêm khung giờ trước tối đa %{days} ngày."
+              overlap: Bạn đã có một khung giờ vào thời điểm này.
+        doctor_profile:
+          attributes:
+            user:
+              not_a_doctor: phải là bác sĩ
+        user:
+          attributes:
+            email_address:
+              blank: Vui lòng nhập email.
+              invalid: Email chưa đúng định dạng. Bạn vui lòng kiểm tra lại.
+            password:
+              blank: Vui lòng nhập mật khẩu.
+              too_short: Mật khẩu cần ít nhất %{count} ký tự.
+              password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
+            password_confirmation:
+              confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

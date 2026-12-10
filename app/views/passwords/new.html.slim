@@ -1,0 +1,14 @@
+- content_for :title, t(".heading")
+
+div class="page-column"
+  div
+    h1.page-title = t(".heading")
+    p.page-sub = t(".intro")
+  = render_flash_once
+
+  = form_with url: passwords_path, class: "card grid gap-4" do |form|
+    div
+      = form.label :email_address, t(".email_label"), class: "label"
+      = form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+          value: params[:email_address], class: "input"
+    = form.submit t(".submit"), class: "btn btn-primary w-full"
