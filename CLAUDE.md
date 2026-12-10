@@ -52,23 +52,23 @@ policies, Sidekiq jobs, specs, UI, config, CI. The owner does not write code (no
 - Security work (authentication, authorization, locks, race conditions) always has specs.
 - At most **3 PRs per session**.
 
-### "Tôi làm thay bạn, nhưng bạn cần biết"
+### After each merged PR
 
-Every PR description ends with this section. It is the one part of a PR written in Vietnamese.
+After each PR is merged, summarize its main technical points in the chat and save them to `notes/fyi.md` (a local
+file, never committed: `notes/` is in `.gitignore`). PR descriptions do not hold this summary.
 
+- Newest entry at the top. Heading: date, PR number, PR title, e.g. `## 2026-12-10 · #42 · feat(booking): ...`.
 - At most **3 points**: the most important ones, the ones an interviewer is most likely to ask about. Skip config,
-  CSS and generated code. If the PR touches security (authentication, authorization, locks, race conditions), that
-  is one of the points, and it names the specs that cover it.
+  CSS and generated code. Security work (authentication, authorization, locks, race conditions) is always a point
+  and names the specs that cover it.
 - Each point has:
-  - **What and why**: what was done and why, in 2–3 simple Vietnamese sentences.
+  - **What and why**: 2–3 simple Vietnamese sentences.
   - **Trade-off**: the other option and why it was not chosen (1 sentence).
-  - **Where**: the main file and line to open, as `path:line`.
-  - **Interview line**: one short English sentence the owner can practise saying.
-- When a point builds on something the owner already learned (partial unique index, `with_lock`, open redirect,
-  Host header, ...), write "liên quan tới ..." and do not explain it again from the start.
-- No check question. The owner asks follow-up questions when needed; answer them by comparing with Minitest or
-  MySQL where that helps.
-- The owner merges a PR only after reading this section. Never merge before the owner says they have read it.
+  - **Where**: the main file and line, as `path:line`.
+  - **Interview line**: one short English sentence.
+- When a point builds on something already covered (partial unique index, `with_lock`, open redirect, Host header,
+  ...), write "liên quan tới ..." instead of explaining it again.
+- No check question. Answer follow-up questions by comparing with Minitest or MySQL where that helps.
 
 ## Scope rules
 
