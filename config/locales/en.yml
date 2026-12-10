@@ -294,6 +294,14 @@ en:
       already_ready: The summary is already there.
       cancelled: This appointment is cancelled, so its summary is not written again.
       rate_limited: You have retried many times. Please wait a few minutes.
+  demo_login:
+    title: Try the demo
+    intro: Sign in as a demo account with fake data, no password needed.
+    as_patient: Try as a patient
+    as_doctor: Try as a doctor
+  demo_sessions:
+    create:
+      not_seeded: The demo accounts are not set up yet.
   activerecord:
     models:
       appointment:

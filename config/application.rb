@@ -52,6 +52,14 @@ module Previsit
     # in ruby_llm's model list (a spec checks it) and in the Gemini free tier (checked by hand with the real key).
     config.x.visit_summary_model = ENV.fetch("VISIT_SUMMARY_MODEL", "gemini-3.5-flash-lite")
 
+    # One-click demo sign in (DemoSessionsController): on in development, off in test and production unless
+    # DEMO_LOGIN=1. Off, its route does not exist and no button is shown. A class method, so a spec can check every
+    # environment without loading it.
+    def self.demo_login_enabled?(rails_env, value)
+      value.nil? ? rails_env.to_s == "development" : value == "1"
+    end
+    config.x.demo_login = demo_login_enabled?(Rails.env, ENV["DEMO_LOGIN"])
+
     # BR-070, ADR-0004: the UI is in English and Vietnamese. Only these two locales are accepted.
     config.i18n.available_locales = %i[en vi]
     config.i18n.default_locale = :en

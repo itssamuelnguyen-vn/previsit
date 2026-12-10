@@ -1,0 +1,122 @@
+require "rails_helper"
+
+# One-click demo sign in (owner's plan, 2026-12-10): POST /demo_login/patient or /demo_login/doctor signs in the seeded
+# demo account, only when the DEMO_LOGIN flag is on. Off, the route does not exist (404) and no button is shown.
+RSpec.describe "Demo sign in", type: :request do
+  def html = Nokogiri::HTML(response.body)
+  def demo_buttons = html.css("form[action*='/demo_login/']")
+
+  # The flag is read per request by the route's constraint, so a spec can turn it on and off without reloading routes.
+  def with_demo_login(enabled)
+    original = Rails.configuration.x.demo_login
+    Rails.configuration.x.demo_login = enabled
+    yield
+  ensure
+    Rails.configuration.x.demo_login = original
+  end
+
+  describe "the flag's defaults (config/application.rb)" do
+    def enabled?(env, value) = Previsit::Application.demo_login_enabled?(env, value)
+
+    it "is on in development unless DEMO_LOGIN says otherwise", :aggregate_failures do
+      expect(enabled?("development", nil)).to be(true)
+      expect(enabled?("development", "0")).to be(false)
+    end
+
+    it "is off in test and production unless DEMO_LOGIN=1", :aggregate_failures do
+      expect(enabled?("test", nil)).to be(false)
+      expect(enabled?("production", nil)).to be(false)
+      expect(enabled?("production", "yes")).to be(false)
+      expect(enabled?("production", "1")).to be(true)
+    end
+
+    it "is off in this test run" do
+      expect(Rails.configuration.x.demo_login).to be(false)
+    end
+  end
+
+  context "when the flag is off (production by default)" do
+    around { |example| with_demo_login(false) { example.run } }
+
+    it "has no route: a POST is a 404 and signs nobody in", :aggregate_failures do
+      create(:user, email_address: "patient1@example.com")
+      post "/en/demo_login/patient"
+
+      expect(response).to have_http_status(:not_found)
+      expect(cookies[:session_id]).to be_blank
+    end
+
+    # The route itself is absent, not only refused by the controller (which also refuses, as a second layer).
+    it "does not route /demo_login at all" do
+      expect { Rails.application.routes.recognize_path("/en/demo_login/patient", method: :post) }
+        .to raise_error(ActionController::RoutingError)
+    end
+
+    it "shows no demo button on the home page or the sign-in page", :aggregate_failures do
+      get root_path
+      expect(demo_buttons).to be_empty
+
+      get new_session_path
+      expect(demo_buttons).to be_empty
+    end
+  end
+
+  context "when the flag is on" do
+    around { |example| with_demo_login(true) { example.run } }
+
+    let!(:patient) { create(:user, email_address: "patient1@example.com") }
+    let!(:doctor) { create(:user, :doctor, email_address: "doctor1@example.com") }
+
+    it "shows both buttons on the home page and the sign-in page, in Vietnamese too", :aggregate_failures do
+      get root_path
+      expect(demo_buttons.map { it.text.squish }).to eq([ "Try as a patient", "Try as a doctor" ])
+
+      get new_session_path(locale: :vi)
+      expect(demo_buttons.map { it.text.squish }).to eq([ "Vào vai bệnh nhân", "Vào vai bác sĩ" ])
+    end
+
+    it "signs in the demo patient and opens their start page", :aggregate_failures do
+      post demo_login_path(role: "patient")
+
+      expect(response).to redirect_to(root_url)
+      follow_redirect!
+      expect(response.body).to include("patient1@example.com")
+    end
+
+    it "signs in the demo doctor and opens the Schedule page" do
+      post demo_login_path(role: "doctor")
+
+      expect(response).to redirect_to(availability_slots_url)
+    end
+
+    it "only knows the two demo roles: anything else is a 404, never another account", :aggregate_failures do
+      post "/en/demo_login/admin"
+      expect(response).to have_http_status(:not_found)
+
+      post "/en/demo_login/patient", params: { email_address: "someone@example.com" }
+      expect(response).to redirect_to(root_url) # the param is ignored: still patient1
+    end
+
+    it "routes /demo_login while on" do
+      expect(Rails.application.routes.recognize_path("/en/demo_login/patient", method: :post))
+        .to include(controller: "demo_sessions", action: "create", role: "patient")
+    end
+
+    it "does not sign in with a GET (a link could be followed without a click)" do
+      get "/en/demo_login/patient"
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "says so when the demo accounts are not seeded, instead of failing", :aggregate_failures do
+      patient.sessions.delete_all
+      Appointment.delete_all
+      patient.destroy!
+      post demo_login_path(role: "patient")
+
+      expect(response).to redirect_to(new_session_path)
+      follow_redirect!
+      expect(html.at_css("#flash-alert").text).to eq("The demo accounts are not set up yet.")
+    end
+  end
+end

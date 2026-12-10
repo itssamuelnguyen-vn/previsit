@@ -36,6 +36,12 @@ Rails.application.routes.draw do
       resource :intake_form, only: %i[ new create show ]
     end
 
+    # One-click demo sign in, only while config.x.demo_login is on. The constraint is checked on every request, so
+    # with the flag off this route does not exist at all: a POST is a 404. Two fixed roles, never an email.
+    constraints(->(_request) { Rails.configuration.x.demo_login }) do
+      post "demo_login/:role", to: "demo_sessions#create", as: :demo_login, constraints: { role: /patient|doctor/ }
+    end
+
     root "home#index"
   end
 end
