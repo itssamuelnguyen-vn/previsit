@@ -48,6 +48,10 @@ module Previsit
 
     config.active_job.queue_adapter = :sidekiq
 
+    # The Gemini model of the AI summary (F-05). A setting, not code: another model needs no code change. It must be
+    # in ruby_llm's model list (a spec checks it) and in the Gemini free tier (checked by hand with the real key).
+    config.x.visit_summary_model = ENV.fetch("VISIT_SUMMARY_MODEL", "gemini-3.5-flash-lite")
+
     # BR-070, ADR-0004: the UI is in English and Vietnamese. Only these two locales are accepted.
     config.i18n.available_locales = %i[en vi]
     config.i18n.default_locale = :en

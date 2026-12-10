@@ -159,10 +159,28 @@
   Also out of v0.2: the Sidekiq web dashboard (stays unmounted, "Later"), ADR-0006 and ADR-0007 (short, written
   with PR 2 only if time allows).
 
-  **Needed before PR 2:** a Gemini API key from the owner, stored in Rails credentials (`bin/rails
-  credentials:edit`), never in Git.
+  **PR 2, AI summary: code done on 2026-12-10, PR open** (branch `feat/ai-summary`; owner's decisions: `ruby_llm
+  ~> 2.2`, at most 4 calls with the gem's retries off, `request_timeout` 30, `error_code` with a check constraint,
+  the model in a setting). `visit_summaries` (one per form, a check constraint per state); the pending summary in
+  the form's transaction and the job enqueued after the commit (`enqueue_after_transaction_commit`, with a
+  rollback spec); `VisitSummaryWriter` (ADR-0007): only answers and locale, restate-only prompt with the patient's
+  text read as data, temperature 0.2, a 600-token cap, thinking off, errors turned into Retryable / Permanent with
+  codes, empty or filtered answers fail with `empty_response`, logs at `warn` with redacted error messages
+  (BR-061); `SummarizeIntakeFormJob`: idempotent, conditional updates with `updated_at` set by hand, `retry_on`
+  4 attempts `:polynomially_longer`, `rescue_from StandardError` first (handler order), Sidekiq retries off;
+  `VisitSummary#retry!` for a failed summary or one pending more than 10 minutes (BR-052, business rules v0.8).
+  The owner's real-key test (2026-12-10) found and fixed three problems in this PR: SQL logs inlined values
+  (Query Log Tags off in development), `with_thinking(false)` raised `ArgumentError` for this model (now effort
+  `:minimal`, a 1500-token cap, and unexpected errors logged), and the summary's `content` was not filtered (now
+  `/\Acontent\z/`, with a spec listing every health column). Both test summaries (EN, VI) came back `ready`, in
+  the form's language, restating only. Keys live in development credentials, never in Git, even encrypted
+  (`docs/release.md`, "Credentials").
 
-  **PR 1, intake form: code done on 2026-12-10, PR open** (branch `feat/intake-form`). `intake_forms` (answers in
+  **Notes for PR 3** (the doctor's appointment page): show the summary as plain text, escaped as usual: never
+  `html_safe`, never rendered as Markdown (it comes from an LLM, and the patient's words are in it); translate
+  `error_code`; offer Retry when `VisitSummary#retriable?`, only to the appointment's doctor.
+
+  **PR 1, intake form: merged on 2026-12-10 (PR #48)**, after the owner's browser check and four fixes (red flags matched by whole words with their accents, the length message, `aria-invalid="true"`, "Form deadline passed"). `intake_forms` (answers in
   jsonb with the BR-041 checks, `locale`, `red_flags` codes with a check constraint); `IntakeForm.submit` under the
   appointment lock (the same lock as `cancel!`, so no form for an appointment cancelled a moment ago), sent once,
   10-minute cutoff, a second send stopped by the unique index; red flags by English and Vietnamese keywords,
@@ -172,12 +190,11 @@
 
 ## Next 3 tasks
 
-1. The owner checks v0.2 PR 1 in the browser (EN and VI, desktop and phone): the form, the red-flag alert, the
-   demo and late notices, "My appointments"; then merge. Then the owner adds the Gemini API key to Rails
-   credentials (needed for PR 2).
-2. v0.2 PR 2, AI summary with Sidekiq (12 Dec), as in the plan above.
-3. v0.2 PR 2, AI summary with Sidekiq (12 Dec); then PR 3, the doctor's appointment page (13 Dec), and release
-   `v0.2.0`. Still open, small: a spec for the second layer of `internal_path` (same host, another port).
+1. v0.2 PR 2, AI summary: the owner adds the Gemini key to Rails credentials and checks one real summary in
+   development (`bin/dev`, send a form, read `VisitSummary.last` in `bin/rails console`); then merge.
+2. v0.2 PR 3, the doctor's appointment page (13 Dec), with the notes for PR 3 above.
+3. Release `v0.2.0` after the owner's browser check. Still open, small: a spec for the second layer of
+   `internal_path` (same host, another port).
 
 Planned for v0.2 (owner's request, 2026-12-10):
 - **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
@@ -196,7 +213,7 @@ Later (not in v0.2):
   production, a 1200×630 `og:image` (`public/icon.png` until then).
 - Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
   it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
-- ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
+- ADR-0006 Sidekiq instead of Solid Queue (ADR-0007, our own class around the LLM library, is written).
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 
 ## Milestones

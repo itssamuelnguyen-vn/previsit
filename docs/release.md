@@ -45,6 +45,33 @@ A merge commit keeps the commits of `develop` as they are, and the merge commit 
    them from the PR titles since the last tag.)
 6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
 
+## Credentials
+
+API keys never go to Git, **not even encrypted**: the repository will be public. (Owner's rule, 2026-12-10.)
+
+- **Development.** Each developer keeps their keys in `config/credentials/development.yml.enc`, with its key
+  `config/credentials/development.key`. Both are in `.gitignore`. When the file exists, Rails reads it instead of
+  `config/credentials.yml.enc` in development. Create or edit it **in your own terminal**, not through an AI
+  assistant:
+
+  ```bash
+  EDITOR="code --wait" bin/rails credentials:edit --environment development
+  ```
+
+  Then add, for the AI summary (v0.2):
+
+  ```yaml
+  gemini:
+    api_key: ...
+  ```
+
+  Check it without printing it:
+  `bin/rails runner 'puts Rails.application.credentials.dig(:gemini, :api_key).present?'`. Restart `bin/dev`
+  (the web server and Sidekiq read credentials at boot).
+- **Test and CI.** No key: no spec calls the LLM (`CLAUDE.md`).
+- **Production.** Decided with the deploy (v1.0), for example an environment variable set on the host.
+- `config/credentials.yml.enc` stays as generated (it holds `secret_key_base`); do not add API keys to it.
+
 ## Hotfix
 
 1. Branch from `main`: `git switch -c fix/<name> origin/main`.

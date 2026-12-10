@@ -20,6 +20,8 @@ class IntakeForm < ApplicationRecord
   }.freeze
 
   belongs_to :appointment
+  # BR-057: one summary per form (index_visit_summaries_on_intake_form_id). Forms are never deleted.
+  has_one :visit_summary, dependent: :restrict_with_exception
 
   store_accessor :answers, :main_symptom, :symptom_start, :severity, :current_medicines, :allergies, :other_notes
 
@@ -63,7 +65,12 @@ class IntakeForm < ApplicationRecord
     # The appointment row, the same lock as cancel!: a cancel and a send run one after the other, so a form is never
     # sent for an appointment cancelled a moment ago (BR-045). lock! reloads the row.
     appointment.with_lock do
-      save if sendable?
+      next unless sendable? && save
+
+      # BR-050: the pending summary in the same transaction as the form; the job is enqueued after the commit
+      # (SummarizeIntakeFormJob.enqueue_after_transaction_commit).
+      summary = create_visit_summary!
+      SummarizeIntakeFormJob.perform_later(summary.id)
     end
     persisted?
   rescue ActiveRecord::RecordNotUnique
