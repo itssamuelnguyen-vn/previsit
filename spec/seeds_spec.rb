@@ -15,4 +15,47 @@ RSpec.describe "db/seeds.rb" do
       expect(User.where(confirmed_at: nil)).to be_empty
     end
   end
+
+  # v0.2: the doctor's appointment page can be shown without an API key (owner's plan for PR 3).
+  describe "demo appointments for the doctor's appointment page" do
+    include ActiveJob::TestHelper
+
+    let(:lan) { User.find_by!(email_address: "doctor1@example.com") }
+    let(:appointments) { Appointment.joins(:availability_slot).where(availability_slots: { doctor_id: lan.id }) }
+
+    def summaries = VisitSummary.where(intake_form: IntakeForm.where(appointment: appointments))
+
+    it "creates 5 appointments with Lan Pham: summaries ready (VI with a red flag, EN), pending, failed, and one with no form",
+       :aggregate_failures do
+      load_seeds
+
+      expect(appointments.count).to eq(5)
+      expect(appointments.left_joins(:intake_form).where(intake_forms: { id: nil }).count).to eq(1)
+
+      ready = summaries.ready.includes(:intake_form)
+      expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en")
+      expect(ready.find { it.intake_form.locale == "vi" }.intake_form.red_flags).to eq([ "chest_pain" ])
+      expect(summaries.failed.pluck(:error_code)).to eq([ "rate_limited" ])
+      expect(summaries.pending.sole).to be_retriable # waited more than 10 minutes: Try again is offered
+    end
+
+    it "writes the ready summaries in the format of a real Gemini answer: one plain paragraph", :aggregate_failures do
+      load_seeds
+
+      summaries.ready.pluck(:content).each do |content|
+        expect(content.lines.count).to eq(1)
+        expect(content).not_to match(/[#*\-]\s|\n/) # no Markdown, no list
+      end
+    end
+
+    it "is safe to run twice: nothing is duplicated" do
+      load_seeds
+
+      expect { load_seeds }.not_to change { [ Appointment.count, IntakeForm.count, VisitSummary.count, AvailabilitySlot.count ] }
+    end
+
+    it "enqueues no summary job, so it never calls the LLM" do
+      expect { load_seeds }.not_to have_enqueued_job(SummarizeIntakeFormJob)
+    end
+  end
 end
