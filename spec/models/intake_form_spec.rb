@@ -199,6 +199,38 @@ RSpec.describe IntakeForm, type: :model do
       expect(refusal(form)).to eq("This form was already sent. A sent form cannot be changed.")
     end
 
+    describe "BR-050: the AI summary" do
+      include ActiveJob::TestHelper
+
+      it "creates a pending summary in the same transaction, and enqueues the job with its id", :aggregate_failures do
+        form = nil
+
+        expect { form = submit }.to change(VisitSummary, :count).by(1)
+        expect(form.visit_summary).to be_pending
+        expect(SummarizeIntakeFormJob).to have_been_enqueued.with(form.visit_summary.id)
+      end
+
+      it "creates no summary and enqueues nothing when the form is refused", :aggregate_failures do
+        appointment.cancel!
+
+        expect { submit }.not_to change(VisitSummary, :count)
+        expect(SummarizeIntakeFormJob).not_to have_been_enqueued
+      end
+
+      # ADR-0002, point 4: a job enqueued inside the transaction waits for the commit, and is dropped on a rollback.
+      # Otherwise it could start before its row is visible, or run for a row that never existed.
+      it "enqueues the job only after the commit, never after a rollback", :aggregate_failures do
+        ActiveRecord::Base.transaction do
+          submit
+          expect(SummarizeIntakeFormJob).not_to have_been_enqueued # not yet: still inside the transaction
+          raise ActiveRecord::Rollback
+        end
+
+        expect(SummarizeIntakeFormJob).not_to have_been_enqueued
+        expect(VisitSummary.count).to eq(0)
+      end
+    end
+
     it "keeps field errors for wrong answers", :aggregate_failures do
       answers[:main_symptom] = ""
       form = submit

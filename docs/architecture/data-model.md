@@ -202,7 +202,7 @@ The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10)
 | `intake_form_id` | bigint | no | | FK → `intake_forms`, unique |
 | `status` | string | no | `'pending'` | `pending`, `ready` or `failed` (BR-051) |
 | `content` | text | yes | | The summary text, set when `ready`, in the form's `locale` (BR-073) |
-| `error_message` | text | yes | | Set when `failed`, cleared on retry |
+| `error_code` | string | yes | | Set when `failed`, cleared on retry (BR-052): `rate_limited`, `timeout`, `unavailable`, `not_configured`, `rejected`, `empty_response`, `unexpected`. A code, not the provider's message: the doctor's page translates it. The original error goes to the log (never the prompt or the answer) |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Indexes**
@@ -212,6 +212,10 @@ The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10)
 **Constraints**
 
 - Check `visit_summaries_status_check`: `status IN ('pending', 'ready', 'failed')` (BR-051, ADR-0003)
+- Check `visit_summaries_error_code_check`: `error_code` is one of the codes above.
+- Check `visit_summaries_content_check`: `(status = 'ready') = (content IS NOT NULL)`.
+- Check `visit_summaries_error_code_presence_check`: `(status = 'failed') = (error_code IS NOT NULL)`. Like
+  `appointments_cancelled_at_check`: each state has exactly its own data.
 
 ## Derived values
 
@@ -296,11 +300,11 @@ If 0 rows change, someone else already changed the status: **stop** and do nothi
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
 3. Send only the form answers to the LLM (BR-055), and ask for the summary in the form's `locale` (BR-073).
 4. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
-5. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_message` (conditional) (BR-052).
+5. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_code` (conditional) (BR-052).
 
 ### Retry (doctor)
 
-`failed` → `pending` (conditional) and clear `error_message` in the same update. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not enqueue. No new row (BR-052).
+`failed` → `pending` (conditional) and clear `error_code` in the same update. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not enqueue. No new row (BR-052).
 
 Allowed only for a `failed` summary, and only by the **doctor of the appointment**. The Pundit policy enforces both.
 
