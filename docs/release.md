@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Agreed 2026-12-07. `main` is created at the first release (v0.1.0). |
+| **Status** | Agreed 2026-12-07. `main` was created at the first release, `v0.1.0` (2026-12-10). |
 | **Related** | [STATUS.md](STATUS.md) (milestones), GitHub rulesets `protect-develop`, `protect-main`, `protect-release-tags` |
 
 ## Branches
@@ -32,13 +32,17 @@ A merge commit keeps the commits of `develop` as they are, and the merge commit 
 ## Release steps
 
 1. All PRs for the milestone are merged into `develop`, and CI on `develop` is green.
-2. **First release only:** create `main` from `develop`:
-   `gh api -X POST repos/itssamuelnguyen-vn/previsit/git/refs -f ref=refs/heads/main -f sha=$(git rev-parse origin/develop)`
+2. **First release only** (done for v0.1.0 on 2026-12-10): create `main` from the repository's **first commit**,
+   not from `develop`:
+   `gh api -X POST repos/itssamuelnguyen-vn/previsit/git/refs -f ref=refs/heads/main -f sha=$(git rev-list --max-parents=0 origin/develop)`
+   A `main` equal to `develop` would leave the release PR with no commits, and GitHub refuses an empty PR. From
+   the first commit, the release PR holds the whole milestone and its merge commit marks the release.
 3. Open the release PR: `gh pr create -B main -H develop -t "Release v0.1.0"`. The body lists the PRs in the release.
 4. Wait for the 4 checks, then merge with a **merge commit** (`gh pr merge <number> --merge`).
 5. Tag and publish on the merge commit:
-   `gh release create v0.1.0 --target main --title "v0.1.0" --generate-notes`
-   (`--generate-notes` builds the notes from the PR titles since the last tag.)
+   `gh release create v0.1.0 --target main --title "v0.1.0" --notes-file <notes>`
+   The notes start with a short summary of the features, then list the PRs. (`--generate-notes` instead builds
+   them from the PR titles since the last tag.)
 6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
 
 ## Hotfix

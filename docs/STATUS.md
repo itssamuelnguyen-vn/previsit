@@ -54,9 +54,9 @@
   "Dr." / "BS." title from the locale (`display_name` has no title), wrong sign-in keeps the email, flash in the
   form column, doctor note on the home page
 
-## In progress
-
-- v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
+- **v0.1 released on 2026-12-10 as `v0.1.0`** (target 2026-12-06: 4 days late). Release PR #46 (merge commit
+  `2447c6f` on `main`), tag and GitHub release `v0.1.0`. `main` was created that day from the first commit
+  (`ffe5ab4`), so the release PR held the whole milestone (`docs/release.md`). How v0.1 went:
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
   - Done: UI redesign steps 1 and 2 (PR #32, #33), reviews (PR #34, #35). Step 3: new screens follow
@@ -121,7 +121,7 @@
     giờ" / "3 times left" and "Không còn giờ trống"; `doctor_profiles.specialty` is a code with
     `doctor_profiles_specialty_check`, named through `en.yml` / `vi.yml` (booking page and home sample card);
     a long doctor name wraps on a phone.
-  - Now: booking PR 3, "My appointments" and cancel (branch `feat/my-appointments`, PR open; owner's choices
+  - Done: booking PR 3, "My appointments" and cancel (PR #45, merged 2026-12-10; owner's choices
     2026-12-10: lock only the appointment row to cancel; past and cancelled appointments folded below).
     `Appointment#cancel!` under `with_lock` (a double click keeps the first `cancelled_at`), refuses BR-030 with
     `Appointment::TooLateToCancel`; the row stays (BR-024) and the slot is free again (BR-031). `/appointments`:
@@ -135,22 +135,37 @@
     Fixed after that review: the Cancel button's aria-label has the date and time; a second cancel raises
     `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
     success (spec); on a phone the date block stays left of the text.
-  - Left for v0.1: merge PR 3, then release `v0.1.0` (`docs/release.md`).
-  - Scope cuts proposed on 2026-12-10, **paused by the owner, to discuss later**: (1) v0.2 intake form sent once,
-    not editable (versions, `skipped` and "stale" to "Later"; ADR-0002 would become Deferred); (2) v1.0 F-08
-    trimmed: keep `noindex`, title and description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags
-    with `public/icon.png` (a LinkedIn link keeps its preview card); cut canonical, `hreflang` and the designed
-    `og:image`. (A third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it is in PR 3.)
+
+## In progress
+
+- **v0.2: intake form, AI pre-visit summary, the doctor's appointment page.** Target 2026-12-13 (kept: when late,
+  cut scope, not time). Planned on 2026-12-10, right after the v0.1.0 release: 3 working days left
+  (11, 12, 13 December), one PR per day, release `v0.2.0` on 13 December after the owner's browser check.
+
+  | Day | PR | Content | Rules |
+  |---|---|---|---|
+  | 11 Dec | v0.2 PR 1, intake form | `intake_forms` table and model, the form page from "My appointments" (fields of BR-041), "late" mark (BR-042), locked 10 minutes before the visit and when cancelled (BR-043, BR-045), red flags by a keyword rule with the 115 message (BR-054) | BR-040 to BR-045, BR-054 |
+  | 12 Dec | v0.2 PR 2, AI summary | `visit_summaries` table, one summary per form by a unique index (BR-057), created `pending` in the form's transaction and the job enqueued after commit (BR-050), our own LLM service class around `ruby_llm` + Gemini, only the form content sent (BR-055), restate-only prompt (BR-053), 3 retries then `failed` (BR-052) | BR-050 to BR-057 |
+  | 13 Dec | v0.2 PR 3, the doctor's appointment page | From a "Booked" slot on the Schedule page: the patient (email for now), the form, the summary with its status and the "AI-generated" label (BR-056), "Retry" on a failed summary (BR-052), the urgent mark (BR-054); only the doctor of the appointment (BR-004, BR-005; another doctor's is a 404); summary status on the Schedule page (US-11) | BR-004, BR-005, BR-051, BR-052, BR-056 |
+
+  **Scope cut in this plan (needs the owner's yes, because it changes ADR-0002):** the form is sent **once** and
+  cannot be edited. One form, one summary. Versions (BR-044), `skipped` (BR-058) and "stale" (BR-059) go to the
+  PRD "Later" list and ADR-0002 becomes "Deferred". Without this cut, the three days do not fit editing, versioned
+  summaries and their races; something else would have to go instead (for example "Retry" or the urgent mark).
+  Also out of v0.2: the Sidekiq web dashboard (stays unmounted, "Later"), ADR-0006 and ADR-0007 (short, written
+  with PR 2 only if time allows).
+
+  **Needed before PR 2:** (1) a Gemini API key from the owner, stored in Rails credentials, never in Git;
+  (2) the PRD open question "language of the AI summary" answered (proposal: the language the patient wrote in,
+  since the summary only restates their words).
 
 ## Next 3 tasks
 
-1. The owner checks booking PR 3 in the browser (EN and VI, desktop and phone): "My appointments", cancel and
-   the BR-030 text, "Booked" on the Schedule page. Fix what comes up, then merge.
-2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
-   (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
-3. Discuss the paused scope cuts, then start v0.2 (intake form, AI summary, the doctor's appointment page
-   below); it is already late (target 2026-12-13). Also open: a spec for the second layer of `internal_path`
-   (same host, another port).
+1. The owner says yes or no to the v0.2 scope cut above (form sent once, ADR-0002 Deferred), answers the
+   summary-language question, and creates the Gemini API key.
+2. v0.2 PR 1, intake form (11 Dec), as in the plan above.
+3. v0.2 PR 2, AI summary with Sidekiq (12 Dec); then PR 3, the doctor's appointment page (13 Dec), and release
+   `v0.2.0`. Still open, small: a spec for the second layer of `internal_path` (same host, another port).
 
 Planned for v0.2 (owner's request, 2026-12-10):
 - **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
@@ -159,12 +174,16 @@ Planned for v0.2 (owner's request, 2026-12-10):
   404). Patients have no name column yet (PRD "Later"), so "who" is the email for now; it is shown to the doctor
   only and never sent to the LLM (BR-055).
 
-Later (not blocking v0.1):
+- Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
+  description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
+  keeps its preview card); cut canonical, `hreflang` and the designed `og:image`.
+
+Later (not in v0.2):
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
   `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
   production, a 1200×630 `og:image` (`public/icon.png` until then).
-- When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
-  because nothing used it yet and it had no authentication).
+- Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
+  it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
 - ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 
@@ -173,8 +192,8 @@ Later (not blocking v0.1):
 | Version | Content | Target date |
 |---|---|---|
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
-| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
-| v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
+| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
+| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (in progress) |
 | v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
 
 ## Notes
