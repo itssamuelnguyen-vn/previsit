@@ -185,6 +185,70 @@ RSpec.describe Appointment, type: :model do
     end
   end
 
+  # data-model.md "Cancel an appointment".
+  describe "#cancel!" do
+    # Tuesday 8 Dec 2026, 10:00 in Vietnam.
+    before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
+
+    def booked_at(hour) = create(:appointment, availability_slot: create(:availability_slot, starts_at: Time.zone.local(2026, 12, 8, hour)))
+
+    it "BR-024: cancels the appointment and keeps the row", :aggregate_failures do
+      appointment = booked_at(14)
+
+      appointment.cancel!
+
+      expect(appointment.reload).to be_cancelled
+      expect(appointment.cancelled_at).to eq(Time.current)
+    end
+
+    it "locks the appointment row, so it sees a cancel that happened a moment ago" do
+      appointment = booked_at(14)
+
+      expect(appointment).to receive(:lock!).and_call_original
+
+      appointment.cancel!
+    end
+
+    it "keeps the first cancelled_at when called twice (a double click)" do
+      appointment = booked_at(14)
+      appointment.cancel!
+      first = appointment.reload.cancelled_at
+
+      travel 1.minute
+      appointment.cancel!
+
+      expect(appointment.reload.cancelled_at).to eq(first)
+    end
+
+    describe "BR-030: only 2 hours or more before the visit" do
+      it "refuses a visit that starts in less than 2 hours and keeps it booked", :aggregate_failures do
+        appointment = booked_at(11)
+
+        expect { appointment.cancel! }.to raise_error(Appointment::TooLateToCancel)
+        expect(appointment.reload).to be_booked
+      end
+
+      it "accepts a visit that starts in exactly 2 hours" do
+        appointment = booked_at(12)
+
+        expect { appointment.cancel! }.to change { appointment.reload.status }.from("booked").to("cancelled")
+      end
+
+      it "tells the view whether the cancel button can be offered", :aggregate_failures do
+        expect(booked_at(12)).to be_cancellable
+        expect(booked_at(11)).not_to be_cancellable
+        expect(booked_at(14).tap(&:cancel!)).not_to be_cancellable
+      end
+    end
+
+    it "BR-031: frees the slot, so another patient can book it" do
+      appointment = booked_at(14)
+      appointment.cancel!
+
+      expect(described_class.book(slot: appointment.availability_slot, patient: create(:user))).to be_persisted
+    end
+  end
+
   describe "BR-024: appointments are never deleted" do
     it "keeps a patient with appointments from being destroyed" do
       appointment = create(:appointment, availability_slot: slot)

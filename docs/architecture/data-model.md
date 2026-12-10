@@ -250,6 +250,18 @@ In **one** database transaction:
 Both checks pass, and we get a booked appointment on a deleted slot. The partial unique index on `appointments` does not catch this.
 With the lock, the second transaction waits, then sees the result of the first one.
 
+### Cancel an appointment (patient)
+
+In **one** database transaction:
+
+1. Lock the appointment row (`appointment.lock!`, through `with_lock`, which also reloads it).
+2. If it is already `cancelled` (a double click), stop: the first `cancelled_at` stays.
+3. Check the visit starts in 2 hours or more (BR-030); otherwise raise `Appointment::TooLateToCancel`.
+4. Set `status = 'cancelled'` and `cancelled_at` to now. The row is never deleted (BR-024).
+
+Only the appointment row is locked: cancelling checks no rule across rows. The slot is free again at once (BR-031),
+because the partial unique index counts `booked` rows only. Code: `Appointment#cancel!`.
+
 ### Submit or edit the form
 
 In **one** database transaction:
