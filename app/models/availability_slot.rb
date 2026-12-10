@@ -20,6 +20,12 @@ class AvailabilitySlot < ApplicationRecord
   validate :starts_at_within_booking_window, on: :create
 
   scope :active, -> { where(deleted_at: nil) }
+  # What a patient can book now: active (BR-013), with no booked appointment (BR-020; a cancelled one frees the slot,
+  # BR-031), and starting in 1 hour or more (BR-021). Appointment.book checks all of this again under the locks.
+  scope :bookable, lambda {
+    active.where(starts_at: Appointment::MIN_NOTICE.from_now..)
+          .where.not(id: Appointment.booked.select(:availability_slot_id))
+  }
 
   # The start after this one on the grid ("09:30" -> "10:00"). The last start of the day stays ("23:30").
   def self.next_start_time(start_time)

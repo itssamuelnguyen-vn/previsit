@@ -1,0 +1,80 @@
+/ The patient's booking page (docs/design/index.html, "Choose a doctor and book"): doctor, day, time, confirm.
+/ Every choice is a plain GET link (?doctor=, ?day=, ?slot=), so the page works without JavaScript and can be reloaded.
+/ Everything shown comes from @page, which the controller filled: no query runs in this view.
+- content_for :title, t(".title")
+- page = @page
+
+div
+  h1.page-title = t(".title")
+  p.page-sub = t(".rules", max: Appointment::MAX_UPCOMING)
+
+= render_flash_once
+
+- if page.doctors.none? { |doctor| page.free_count(doctor).positive? }
+  div.empty-state
+    b class="text-ink" = t(".none_free_title")
+    span = t(".none_free_body")
+- else
+  / Two columns on a wide screen; on a phone the steps stack: doctor, then day, time and confirm.
+  div class="grid gap-6 md:grid-cols-2 md:items-start"
+    section class="grid gap-2" aria-labelledby="booking-doctors-title"
+      h2#booking-doctors-title.label = t(".step_doctor")
+      nav#booking-doctors class="grid gap-2" aria-labelledby="booking-doctors-title"
+        - page.doctors.each do |doctor|
+          - chosen = doctor == page.doctor
+          - free = page.free_count(doctor)
+          = link_to book_path(doctor: doctor.id),
+              class: class_names("flex items-center gap-3 rounded-card border p-3 no-underline text-ink",
+                                 "border-pri bg-soft" => chosen, "border-line bg-surface hover:bg-sunk" => !chosen),
+              aria: { current: ("true" if chosen) } do
+            / Trailing spaces (">") keep the parts apart in the link's accessible name: "Dr. Lan Pham General practice …".
+            span class="grid place-items-center size-10 shrink-0 rounded-full bg-soft text-soft-ink text-sm font-bold" aria-hidden="true"
+              = doctor_initials(doctor.doctor_profile.display_name)
+            span> class="grid min-w-0 flex-1"
+              b> class="truncate" = doctor_name(doctor.doctor_profile.display_name)
+              small class="text-muted" = doctor.doctor_profile.specialty
+            span class=class_names("badge", "badge-info" => free.positive?, "bg-sunk text-muted" => free.zero?)
+              = free.positive? ? t(".free_times", count: free) : t(".no_free_times")
+
+    div class="grid gap-5"
+      - if page.days.empty?
+        div.empty-state
+          b class="text-ink" = t(".doctor_none_free_title", doctor: doctor_name(page.doctor.doctor_profile.display_name))
+          span = t(".doctor_none_free_body")
+      - else
+        section class="grid gap-2" aria-labelledby="booking-days-title"
+          h2#booking-days-title.label = t(".step_day")
+          nav#booking-days class="flex flex-wrap gap-2" aria-labelledby="booking-days-title"
+            - page.days.each do |day|
+              - chosen = day == page.day
+              = link_to book_path(doctor: page.doctor.id, day: day.iso8601),
+                  class: class_names("grid min-w-16 justify-items-center rounded-control border px-3 py-2 no-underline text-sm",
+                                     "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+                  aria: { current: ("true" if chosen) } do
+                span = l(day, format: :weekday)
+                '
+                b = l(day, format: :day_month)
+
+        section class="grid gap-2" aria-labelledby="booking-times-title"
+          h2#booking-times-title.label = t(".step_time")
+          nav#booking-times class="flex flex-wrap gap-2" aria-labelledby="booking-times-title"
+            - page.slots.each do |slot|
+              - chosen = slot == page.slot
+              = link_to l(slot.starts_at, format: :clock),
+                  book_path(doctor: page.doctor.id, day: page.day.iso8601, slot: slot.id),
+                  class: class_names("grid min-h-11 min-w-16 place-items-center rounded-control border px-3 no-underline font-semibold",
+                                     "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+                  aria: { current: ("true" if chosen) }
+
+        / The chosen time and the button that books it. A form with POST, not a link: booking changes data.
+        section#booking-confirm class="rounded-card bg-soft text-soft-ink p-5 grid gap-1" aria-live="polite"
+          - if (slot = page.slot)
+            b class="text-ink" = t(".chosen_time", day: l(slot.starts_at.to_date, format: :weekday_day_month),
+                from: l(slot.starts_at, format: :clock), to: l(slot.ends_at, format: :clock))
+            span class="text-sm" = t(".chosen_doctor", doctor: doctor_name(page.doctor.doctor_profile.display_name),
+                specialty: page.doctor.doctor_profile.specialty)
+            = form_with scope: :appointment, url: appointments_path, class: "mt-3" do |form|
+              = form.hidden_field :availability_slot_id, value: slot.id
+              = form.submit t(".submit"), class: "btn btn-primary w-full"
+          - else
+            span = t(".choose_time")

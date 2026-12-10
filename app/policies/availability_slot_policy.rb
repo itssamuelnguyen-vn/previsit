@@ -19,9 +19,18 @@ class AvailabilitySlotPolicy < ApplicationPolicy
 
   class Scope < ApplicationPolicy::Scope
     # The Schedule page: a doctor sees their own slots, deleted ones included (the controller adds `.active`).
-    # Anyone else sees none for now; which slots a patient may book comes with the booking PR.
+    # Anyone else sees none, so a patient who sends DELETE /schedule/:id gets a 404, never "not allowed".
     def resolve
       user&.doctor? ? scope.where(doctor_id: user.id) : scope.none
+    end
+  end
+
+  # The booking page: a patient sees the slots they can book now; anyone else sees none. A separate class on purpose:
+  # giving patients these slots in Scope would let the Schedule page find them, and then answer "not allowed"
+  # instead of 404 (it would confirm that the slot exists). The controller asks for it with `policy_scope_class:`.
+  class BookableScope < ApplicationPolicy::Scope
+    def resolve
+      user&.patient? ? scope.bookable : scope.none
     end
   end
 

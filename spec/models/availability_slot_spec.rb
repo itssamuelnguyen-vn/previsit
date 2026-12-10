@@ -73,6 +73,33 @@ RSpec.describe AvailabilitySlot, type: :model do
     end
   end
 
+  describe ".bookable: the slots a patient can book now" do
+    before { travel_to Time.zone.local(2026, 12, 8, 10, 0) } # Tuesday 8 Dec 2026, 10:00 in Vietnam
+
+    def slot_at(hour, min = 0, *traits) = create(:availability_slot, *traits, starts_at: Time.zone.local(2026, 12, 8, hour, min))
+
+    it "has free, active slots that start in 1 hour or more (BR-021)" do
+      free = slot_at(11)
+      slot_at(10, 30) # starts in 30 minutes
+
+      expect(described_class.bookable).to contain_exactly(free)
+    end
+
+    it "leaves out deleted slots (BR-013) and booked slots (BR-020)" do
+      slot_at(12, 0, :deleted)
+      create(:appointment, availability_slot: slot_at(13))
+
+      expect(described_class.bookable).to be_empty
+    end
+
+    it "keeps a slot whose appointment was cancelled (BR-031)" do
+      slot = slot_at(14)
+      create(:appointment, :cancelled, availability_slot: slot)
+
+      expect(described_class.bookable).to contain_exactly(slot)
+    end
+  end
+
   describe "a doctor with slots" do
     it "cannot be destroyed, so slots and their appointment history are never lost" do
       create(:availability_slot, doctor: doctor)
