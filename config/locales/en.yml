@@ -151,6 +151,7 @@ en:
       no_slots_today: No time slots today.
     slot:
       free: Free
+      booked: Booked
       past: Past
       delete: "Delete the time slot on %{time}"
       confirm_delete: "Delete the time slot on %{time}?"

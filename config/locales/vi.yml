@@ -151,6 +151,7 @@ vi:
       no_slots_today: Hôm nay chưa có khung giờ nào.
     slot:
       free: Trống
+      booked: Đã đặt
       past: Đã qua
       delete: "Xoá khung giờ %{time}"
       confirm_delete: "Xoá khung giờ %{time}?"

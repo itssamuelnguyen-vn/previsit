@@ -93,6 +93,52 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         expect(delete_forms).to eq([ availability_slot_path(AvailabilitySlot.find_by!(starts_at: at(10, 11)), locale: :en) ])
       end
 
+      # Owner's requirement for booking PR 3: a booked slot says so and has no delete button. The server still refuses
+      # the delete (BR-013, see DELETE below); hiding the button only keeps the doctor from trying.
+      it "BR-013: shows a booked slot as \"Booked\" with no delete button, in the grid and the phone list",
+         :aggregate_failures do
+        booked = create(:availability_slot, doctor: doctor, starts_at: at(11, 9, 30))
+        create(:appointment, availability_slot: booked)
+        get availability_slots_path
+
+        %w[#week-grid #week-list].each do |view|
+          forms = html.css("#{view} form[action]").map { it["action"] }
+          expect(forms).to eq([ availability_slot_path(free, locale: :en) ])
+          expect(html.at_css(view).text).to include("Booked", "Free")
+        end
+      end
+
+      it "shows \"Free\" again when the appointment was cancelled (BR-031)" do
+        cancelled = create(:availability_slot, doctor: doctor, starts_at: at(11, 9, 30))
+        create(:appointment, :cancelled, availability_slot: cancelled)
+        get availability_slots_path
+
+        expect(html.css("#week-grid form[action]").size).to eq(2)
+      end
+
+      it "says \"Đã đặt\" in Vietnamese" do
+        create(:appointment, availability_slot: free)
+        get availability_slots_path(locale: :vi)
+
+        expect(html.at_css("#week-grid").text).to include("Đã đặt")
+      end
+
+      # ScheduleWeek gets the slots and their booked state up front; a query per slot would make this fail.
+      it "runs the same number of queries with more booked slots (no N+1)" do
+        def queries_for_page
+          count = 0
+          counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
+          ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get availability_slots_path }
+          count
+        end
+
+        create(:appointment, availability_slot: free)
+        before_more = queries_for_page
+        [ 10, 11, 12 ].each { |hour| create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, hour))) }
+
+        expect(queries_for_page).to eq(before_more)
+      end
+
       it "marks today in the week grid and in the phone list", :aggregate_failures do
         get availability_slots_path
 
