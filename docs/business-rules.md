@@ -83,7 +83,7 @@ Every rule must have at least one automated test.
 | ID | Rule |
 |---|---|
 | BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
-| BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. |
+| BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. Values in SQL logs are filtered only when prepared statements are on (the values are then binds, which `filter_attributes` filters); Query Log Tags turn prepared statements off, so they are off in every environment. Production logs at `info` and writes no SQL. |
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
 
 ## 8. Language
