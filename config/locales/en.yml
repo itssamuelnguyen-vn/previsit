@@ -241,6 +241,25 @@ en:
         starts_at: Start time
     errors:
       models:
+        intake_form:
+          attributes:
+            base:
+              too_late: "It is too late to send the form: the visit starts in less than 10 minutes."
+              cancelled: This appointment is cancelled, so its form can no longer be sent.
+              already_sent: This form was already sent. A sent form cannot be changed.
+            main_symptom:
+              blank: Please describe your main symptom.
+              too_long: "Please keep it under %{count} characters."
+            symptom_start:
+              inclusion: Please choose when it started.
+            severity:
+              inclusion: Please choose how bad it is, from 1 to 10.
+            current_medicines:
+              too_long: "Please keep it under %{count} characters."
+            allergies:
+              too_long: "Please keep it under %{count} characters."
+            other_notes:
+              too_long: "Please keep it under %{count} characters."
         appointment:
           attributes:
             base:

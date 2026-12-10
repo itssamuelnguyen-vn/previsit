@@ -241,6 +241,25 @@ vi:
         starts_at: Giờ bắt đầu
     errors:
       models:
+        intake_form:
+          attributes:
+            base:
+              too_late: "Đã quá giờ gửi phiếu: chỉ còn chưa tới 10 phút là đến giờ khám."
+              cancelled: Lịch hẹn này đã huỷ nên không thể gửi phiếu nữa.
+              already_sent: Phiếu này đã được gửi. Phiếu đã gửi không thể sửa.
+            main_symptom:
+              blank: Vui lòng mô tả triệu chứng chính.
+              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+            symptom_start:
+              inclusion: Vui lòng chọn thời điểm bắt đầu.
+            severity:
+              inclusion: Vui lòng chọn mức độ từ 1 đến 10.
+            current_medicines:
+              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+            allergies:
+              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+            other_notes:
+              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
         appointment:
           attributes:
             base:

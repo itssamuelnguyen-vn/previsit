@@ -156,7 +156,7 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 | `appointment_id` | bigint | no | | FK → `appointments`, unique |
 | `answers` | jsonb | no | `{}` | Form fields (BR-041), read with `store_accessor` |
 | `locale` | string | no | | `en` or `vi`: the language of the request that sent the form (BR-073). The job writes the summary in it |
-| `red_flags` | string array | no | `[]` | Red flag keywords that matched when the form was sent (BR-054) |
+| `red_flags` | string array | no | `[]` | Codes of the red flags that matched when the form was sent: `chest_pain`, `trouble_breathing`, `fainting`, `heavy_bleeding` (BR-054). Codes, not words, so both languages can name them |
 | `created_at`, `updated_at` | datetime | no | | `created_at` = the time the form was sent; used for "late" (BR-042) |
 
 The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10). There is no `version` and no
@@ -171,6 +171,8 @@ The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10)
 
 - Check `intake_forms_locale_check`: `locale IN ('en', 'vi')` (BR-073, ADR-0003), the same two locales as the URL
   (ADR-0004).
+- Check `intake_forms_red_flags_check`: `red_flags <@ ARRAY['chest_pain', 'trouble_breathing', 'fainting',
+  'heavy_bleeding']`: only known codes (BR-054). The keyword lists live in `IntakeForm::RED_FLAGS`.
 - Check `intake_forms_answers_required_check`: every required field of BR-041 (main symptom, when it started, severity) has a value in `answers`:
   ```sql
   COALESCE(answers ->> 'main_symptom', '') <> ''

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_011855) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_034459) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -50,6 +50,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_011855) do
     t.check_constraint "specialty::text = ANY (ARRAY['general_practice'::character varying, 'pediatrics'::character varying, 'dermatology'::character varying]::text[])", name: "doctor_profiles_specialty_check"
   end
 
+  create_table "intake_forms", force: :cascade do |t|
+    t.bigint "appointment_id", null: false
+    t.jsonb "answers", default: {}, null: false
+    t.string "locale", null: false
+    t.string "red_flags", default: [], null: false, array: true
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["appointment_id"], name: "index_intake_forms_on_appointment_id", unique: true
+    t.check_constraint "(answers ->> 'symptom_start'::text) = ANY (ARRAY['today'::text, '1_3_days'::text, '4_7_days'::text, '1_4_weeks'::text, 'over_1_month'::text])", name: "intake_forms_symptom_start_check"
+    t.check_constraint "COALESCE(answers ->> 'main_symptom'::text, ''::text) <> ''::text AND COALESCE(answers ->> 'symptom_start'::text, ''::text) <> ''::text AND COALESCE(answers ->> 'severity'::text, ''::text) <> ''::text", name: "intake_forms_answers_required_check"
+    t.check_constraint "locale::text = ANY (ARRAY['en'::character varying, 'vi'::character varying]::text[])", name: "intake_forms_locale_check"
+    t.check_constraint "red_flags <@ ARRAY['chest_pain'::character varying, 'trouble_breathing'::character varying, 'fainting'::character varying, 'heavy_bleeding'::character varying]", name: "intake_forms_red_flags_check"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -74,5 +88,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_011855) do
   add_foreign_key "appointments", "users", column: "patient_id"
   add_foreign_key "availability_slots", "users", column: "doctor_id"
   add_foreign_key "doctor_profiles", "users"
+  add_foreign_key "intake_forms", "appointments"
   add_foreign_key "sessions", "users"
 end

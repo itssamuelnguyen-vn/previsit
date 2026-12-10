@@ -12,6 +12,8 @@ class Appointment < ApplicationRecord
 
   belongs_to :availability_slot
   belongs_to :patient, class_name: "User", inverse_of: :appointments
+  # BR-040: at most one (index_intake_forms_on_appointment_id). Appointments are never deleted (BR-024).
+  has_one :intake_form, dependent: :restrict_with_exception
 
   # BR-024. Stored as strings, checked by appointments_status_check (ADR-0003). "Active" means booked.
   enum :status, { booked: "booked", cancelled: "cancelled" }, validate: true
