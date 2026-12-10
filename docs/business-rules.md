@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.6 |
+| **Version** | 0.7 |
 | **Date** | 2026-12-10 |
 | **Related** | [PRD](product/PRD.md) |
 
@@ -69,7 +69,7 @@ Every rule must have at least one automated test.
 |---|---|
 | BR-050 | Sending the form creates a `pending` summary, in the same database transaction as the form. A **background job** is enqueued after the transaction commits and writes the summary. The patient does not wait for the AI. |
 | BR-051 | Summary status is `pending`, `ready` or `failed`. The doctor always sees the original form and the status of its summary. |
-| BR-052 | If the LLM call fails (timeout, HTTP 429 or 5xx), the job retries up to **3 times** with backoff. After that the status is `failed`, and the doctor can press "Retry". Retry sets the **same** summary back to `pending`, clears the error message and enqueues the job again. It does not create a new summary. Retry is allowed only for a `failed` summary, and only by the **doctor of the appointment**. |
+| BR-052 | If the LLM call fails (timeout, HTTP 429, which Gemini's free tier returns as `RESOURCE_EXHAUSTED` when its quota is used up, or 5xx), the job retries up to **3 times** with backoff. After that the status is `failed`, and the doctor can press "Retry". Retry sets the **same** summary back to `pending`, clears the error message and enqueues the job again. It does not create a new summary. Retry is allowed only for a `failed` summary, and only by the **doctor of the appointment**. |
 | BR-053 | The summary only restates what the patient wrote, in this order: main symptom, when it started, severity, medicines, allergies, notes. It **must not** include a diagnosis, a possible disease, or treatment advice. |
 | BR-054 | **Red flags** are checked by a keyword rule in code, **not by AI**. Red flags: chest pain, trouble breathing, fainting, heavy bleeding. If the form mentions a red flag, the patient immediately sees "If this is an emergency, call 115 now", and the doctor sees a "Possible urgent symptoms" mark. The check runs when the form is sent. The matched keywords are saved on the form, so they show what the patient was warned about. |
 | BR-055 | Only the form content is sent to the LLM, with the form's language (BR-073), which says nothing about the person. **No** name, email, phone number or date of birth. |
@@ -84,6 +84,7 @@ Every rule must have at least one automated test.
 |---|---|
 | BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. |
+| BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
 
 ## 8. Language
 
@@ -100,6 +101,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-10 | Gemini free tier: BR-052 names `RESOURCE_EXHAUSTED` (HTTP 429) as a retryable error; new BR-062, a "demo, no real health information" notice on the intake form |
 | 0.6 | 2026-12-10 | v0.2 scope cut (ADR-0002 Deferred): the form is sent once and cannot be edited. BR-042, BR-043, BR-045, BR-050, BR-051, BR-052, BR-054, BR-057 changed; BR-044, BR-058, BR-059 deferred. New BR-073: the summary is written in the form's language |
 | 0.5 | 2026-12-07 | Email confirmation and no account enumeration: BR-002 and BR-006 changed, new BR-007 and BR-008, BR-072 emails in both languages (ADR-0005) |
 | 0.4 | 2026-12-07 | English and Vietnamese UI (BR-070 to BR-072) |

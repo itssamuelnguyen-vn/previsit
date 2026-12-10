@@ -110,6 +110,7 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - I should send the form at least 1 hour before the visit. If I send it later, the form is still accepted but marked as late. (BR-042)
 - I send the form once, until 10 minutes before the visit starts. After that it can no longer be sent, and a sent form cannot be edited. (BR-043; editing is in "Later", ADR-0002 Deferred)
 - If my form mentions emergency signs, I see a message to call 115 right away. (BR-054)
+- The form reminds me that this is a demo and that I must not enter real health information. (BR-062)
 
 ### F-05 AI pre-visit summary
 
@@ -164,7 +165,11 @@ Decided on 2026-12-08, so the work needs no new questions:
 
 - One clinic, one time zone: **Asia/Ho_Chi_Minh**. Times are stored in UTC.
 - The user interface is in English.
-- The free LLM tier has daily limits, so the app must handle rate-limit errors (HTTP 429).
+- The free LLM tier has daily limits, so the app must handle rate-limit errors (HTTP 429, `RESOURCE_EXHAUSTED` on
+  Gemini), through the normal retry path (BR-052).
+- The demo uses the **Gemini free tier**, which may use what is sent to improve Google's products. The intake form
+  therefore warns the patient not to enter real health information (BR-062), on top of "fake data only" (BR-060).
+- Specs and CI never call the real LLM: the call is stubbed in specs, and CI needs no API key.
 - Built by one developer in about 4 weeks next to a job search.
 
 ## 10. Risks and mitigations
@@ -173,6 +178,7 @@ Decided on 2026-12-08, so the work needs no new questions:
 |---|---|---|
 | AI writes a diagnosis or advice | Patient safety, trust | Strict prompt, doctor-only summary, label "AI-generated", test with 10 sample forms |
 | Free LLM tier limit is reached | Summary not created | Retry with backoff, `failed` status, doctor can retry, original form is always visible |
+| The free LLM tier may use the form content | Real health data could leave the app | Fake data only (BR-060), a notice on the form (BR-062); a paid tier before any real use (section 11) |
 | Two patients book the same slot | Broken schedule | Unique constraint in the database, not only a check in Ruby |
 | Users see other users' data | Privacy problem | Pundit policies and policy tests for every action |
 | Project scope grows | Not finished on time | Anything new goes to "Later" (section 11) |
@@ -203,6 +209,9 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
 - Reset the demo data on a schedule (deployed demo)
 - Decide whether to show the demo login details on the sign-in page
+- **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
+  improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
+  data only (BR-060, BR-062)
 
 ## 12. Open questions
 
