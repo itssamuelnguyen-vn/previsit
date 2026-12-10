@@ -12,7 +12,9 @@ header class="bg-surface border-b border-line"
             aria: { current: ("page" if controller_name == "availability_slots") }
       - if policy(Appointment).new?
         = link_to t("layout.book"), book_path, class: "btn btn-secondary btn-sm",
-            aria: { current: ("page" if controller_name == "appointments") }
+            aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
+        = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary btn-sm",
+            aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
       - if Current.user
         span class="text-muted"
           span.sr-only = t("layout.signed_in_as")
@@ -34,7 +36,9 @@ header class="bg-surface border-b border-line"
               aria: { current: ("page" if controller_name == "availability_slots") }
         - if policy(Appointment).new?
           = link_to t("layout.book"), book_path, class: "btn btn-secondary w-full",
-              aria: { current: ("page" if controller_name == "appointments") }
+              aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
+          = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
         - if Current.user
           p class="text-sm text-muted break-all"
             span.sr-only = t("layout.signed_in_as")

@@ -20,6 +20,7 @@ en:
     sign_out: Sign out
     schedule: Schedule
     book: Book a visit
+    my_appointments: My appointments
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
@@ -165,6 +166,21 @@ en:
       deleted: Time slot deleted.
       booked: This time slot is booked, so it cannot be deleted.
   appointments:
+    index:
+      title: My appointments
+      book_visit: Book a visit
+      upcoming: Upcoming appointments
+      empty_title: No upcoming appointments
+      empty_body: Book a 30-minute visit with one of our doctors.
+      cancel: Cancel
+      confirm_cancel: "Cancel your appointment on %{time}?"
+      past:
+        one: "Past and cancelled (%{count})"
+        other: "Past and cancelled (%{count})"
+      cancelled: Cancelled
+      done: Past
+    appointment:
+      cancelled_on: "Cancelled on %{date}"
     new:
       title: Book a visit
       rules: "30 minutes · starts at least 1 hour from now · up to %{max} upcoming appointments · times in Ho Chi Minh City"
@@ -185,6 +201,9 @@ en:
       submit: Book this time
     create:
       booked: "Your appointment is booked: %{time} with %{doctor}."
+    cancel:
+      cancelled: "Your appointment on %{time} is cancelled."
+      too_late: It is too late to cancel online. Please call the clinic.
   activerecord:
     models:
       appointment:

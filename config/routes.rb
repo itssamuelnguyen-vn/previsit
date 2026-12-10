@@ -22,7 +22,10 @@ Rails.application.routes.draw do
     resources :availability_slots, path: "schedule", only: %i[ index create destroy ]
     # The patient's booking page (BR-020 to BR-023): GET /book chooses doctor, day and time; POST books one slot.
     get "book", to: "appointments#new", as: :book
-    resources :appointments, only: %i[ create ]
+    # "My appointments" and cancel (BR-024, BR-030): PATCH, not DELETE, because a cancelled appointment stays.
+    resources :appointments, only: %i[ index create ] do
+      patch :cancel, on: :member
+    end
 
     root "home#index"
   end

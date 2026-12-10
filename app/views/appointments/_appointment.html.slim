@@ -1,0 +1,12 @@
+/ One appointment: a date block, the time and doctor, and the specialty (or the day it was cancelled).
+- slot = appointment.availability_slot
+- profile = slot.doctor.doctor_profile
+div class="grid w-16 shrink-0 justify-items-center rounded-control bg-soft text-soft-ink py-2"
+  small = l(slot.starts_at.to_date, format: :weekday)
+  b = l(slot.starts_at.to_date, format: :day_month)
+div class="grid min-w-0"
+  b class="break-words" = "#{l(slot.starts_at, format: :clock)} · #{doctor_name(profile.display_name)}"
+  - if appointment.cancelled?
+    small class="text-muted" = t("appointments.appointment.cancelled_on", date: l(appointment.cancelled_at.to_date, format: :day_month))
+  - else
+    small class="text-muted" = specialty_name(profile.specialty)

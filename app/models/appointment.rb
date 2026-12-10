@@ -59,6 +59,11 @@ class Appointment < ApplicationRecord
     end
   end
 
+  # The same test as the `upcoming` scope, for an appointment that is already loaded.
+  def upcoming?
+    booked? && availability_slot.starts_at >= Time.current
+  end
+
   # BR-030. The page shows the cancel button only when this is true; cancel! checks it again under the lock.
   def cancellable?
     booked? && availability_slot.starts_at >= CANCEL_NOTICE.from_now
