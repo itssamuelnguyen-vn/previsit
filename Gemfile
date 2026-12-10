@@ -69,3 +69,5 @@ end
 gem "sidekiq", "~> 8.1"
 
 gem "pundit", "~> 2.5"
+
+gem "ruby_llm", "~> 2.2"
