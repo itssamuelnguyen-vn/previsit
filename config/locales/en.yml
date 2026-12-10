@@ -4,6 +4,10 @@
 en:
   locale_name: English
   doctor_name: Dr. %{name}
+  specialties:
+    general_practice: General practice
+    pediatrics: Pediatrics
+    dermatology: Dermatology
   authorization:
     not_authorized: You don't have permission to do that.
   layout:
@@ -15,6 +19,7 @@ en:
     sign_up: Sign up
     sign_out: Sign out
     schedule: Schedule
+    book: Book a visit
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
@@ -22,15 +27,16 @@ en:
     index:
       title: Your doctor knows why you're coming, before you walk in.
       intro: Book a 30-minute visit, tell us your symptoms before you arrive, and your doctor reads a short summary first.
-      signed_in_note_patient: You're signed in. Booking opens soon.
+      signed_in_note_patient: You're signed in. Choose a doctor and a free time to book a visit.
       signed_in_note_doctor: You're signed in. Add the times you can see patients to your schedule.
       open_schedule: Open your schedule
+      book_visit: Book a visit
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
       example_date: Thursday 10 December 2026
       example_doctor: Lan Pham (demo)
-      example_specialty: General practice · 30 minutes
+      example_specialty: "%{specialty} · 30 minutes"
       example_status: Form sent
       steps:
         book:
@@ -158,6 +164,27 @@ en:
     destroy:
       deleted: Time slot deleted.
       booked: This time slot is booked, so it cannot be deleted.
+  appointments:
+    new:
+      title: Book a visit
+      rules: "30 minutes · starts at least 1 hour from now · up to %{max} upcoming appointments · times in Ho Chi Minh City"
+      step_doctor: 1. Doctor
+      step_day: 2. Day
+      step_time: 3. Time
+      free_times:
+        one: "%{count} time left"
+        other: "%{count} times left"
+      no_free_times: No free times
+      none_free_title: There are no free times right now.
+      none_free_body: Please check again later.
+      doctor_none_free_title: "%{doctor} has no free times in the next 30 days."
+      doctor_none_free_body: Choose another doctor or check again later.
+      chosen_time: "%{day} · %{from}–%{to}"
+      chosen_doctor: "%{doctor} · %{specialty}"
+      choose_time: Choose a time to book it.
+      submit: Book this time
+    create:
+      booked: "Your appointment is booked: %{time} with %{doctor}."
   activerecord:
     models:
       appointment:
@@ -194,6 +221,11 @@ en:
       models:
         appointment:
           attributes:
+            base:
+              slot_unavailable: "This time is no longer available. Please choose another time."
+              too_soon: "You can book a time only if it starts in 1 hour or more. Please choose a later time."
+              same_time: "You already have an appointment at this time. Please choose another time."
+              too_many: "You already have %{count} upcoming appointments, the most you can have. Cancel one to book another time."
             availability_slot_id:
               already_booked: This time slot was just booked by someone else. Please choose another time.
         availability_slot:

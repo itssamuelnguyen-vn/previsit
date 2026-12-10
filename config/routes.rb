@@ -20,6 +20,9 @@ Rails.application.routes.draw do
     resources :confirmations, only: %i[ show update ], param: :token
     # The doctor's Schedule page (BR-010 to BR-013): GET a week, POST one slot, DELETE (soft delete) one slot.
     resources :availability_slots, path: "schedule", only: %i[ index create destroy ]
+    # The patient's booking page (BR-020 to BR-023): GET /book chooses doctor, day and time; POST books one slot.
+    get "book", to: "appointments#new", as: :book
+    resources :appointments, only: %i[ create ]
 
     root "home#index"
   end

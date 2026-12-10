@@ -16,11 +16,12 @@ RSpec.describe "Home", type: :request do
       expect(response.body).not_to include("đặt lịch hẹn.")
     end
 
-    it "tells a patient that booking opens soon" do
+    it "invites a patient to book, with a button to the booking page", :aggregate_failures do
       sign_in_as(create(:user, password: "password123"))
       get root_path
 
-      expect(response.body).to include("You&#39;re signed in. Booking opens soon.")
+      expect(response.body).to include("You&#39;re signed in. Choose a doctor and a free time to book a visit.")
+      expect(Nokogiri::HTML(response.body).at_css("main a[href='/en/book']").text).to eq("Book a visit")
     end
   end
 
@@ -31,6 +32,14 @@ RSpec.describe "Home", type: :request do
 
       get root_path(locale: :vi)
       expect(response.body).to include("BS. Lan Pham (demo)")
+    end
+
+    it "names the specialty with the same translation as the booking page", :aggregate_failures do
+      get root_path
+      expect(response.body).to include("General practice · 30 minutes")
+
+      get root_path(locale: :vi)
+      expect(response.body).to include("Đa khoa · 30 phút")
     end
   end
 end

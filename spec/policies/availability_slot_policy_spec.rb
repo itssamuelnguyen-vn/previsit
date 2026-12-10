@@ -59,5 +59,28 @@ RSpec.describe AvailabilitySlotPolicy, type: :policy do
 
       expect(resolved).to contain_exactly(own_slot)
     end
+
+    # Otherwise the Schedule page would find a patient's slot and answer "not allowed" instead of 404.
+    it "gives a patient and a signed-out visitor no slots", :aggregate_failures do
+      expect(described_class::Scope.new(create(:user), AvailabilitySlot).resolve).to be_empty
+      expect(described_class::Scope.new(nil, AvailabilitySlot).resolve).to be_empty
+    end
+  end
+
+  describe "BookableScope (the booking page)" do
+    let!(:free_slot) { create(:availability_slot) }
+
+    before { create(:appointment, availability_slot: create(:availability_slot)) } # booked by someone else
+
+    it "gives a patient only the slots they can book now" do
+      resolved = described_class::BookableScope.new(create(:user), AvailabilitySlot).resolve
+
+      expect(resolved).to contain_exactly(free_slot)
+    end
+
+    it "gives a doctor and a signed-out visitor no slots", :aggregate_failures do
+      expect(described_class::BookableScope.new(create(:user, :doctor), AvailabilitySlot).resolve).to be_empty
+      expect(described_class::BookableScope.new(nil, AvailabilitySlot).resolve).to be_empty
+    end
   end
 end

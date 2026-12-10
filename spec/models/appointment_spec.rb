@@ -54,6 +54,137 @@ RSpec.describe Appointment, type: :model do
     end
   end
 
+  # data-model.md "Book a slot". The race with a slot delete is in booking_race_spec.rb (real threads).
+  describe ".book" do
+    # Tuesday 8 Dec 2026, 10:00 in Vietnam.
+    before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
+
+    let(:patient) { create(:user) }
+    let(:slot) { create(:availability_slot, starts_at: at(14)) }
+
+    def at(hour, min = 0, day: 8) = Time.zone.local(2026, 12, day, hour, min)
+
+    # A booked appointment for this patient with another doctor.
+    def book_elsewhere(starts_at, *traits)
+      create(:appointment, *traits, patient: patient, availability_slot: create(:availability_slot, starts_at: starts_at))
+    end
+
+    def refusal(appointment) = appointment.errors.first&.message
+
+    it "books a free slot for the patient", :aggregate_failures do
+      appointment = described_class.book(slot: slot, patient: patient)
+
+      expect(appointment).to be_persisted
+      expect(appointment).to be_booked
+      expect(appointment).to have_attributes(availability_slot: slot, patient: patient)
+    end
+
+    it "locks the slot row first, then the patient row (the same order everywhere, so no deadlock)" do
+      expect(slot).to receive(:lock!).ordered.and_call_original
+      expect(patient).to receive(:lock!).ordered.and_call_original
+
+      described_class.book(slot: slot, patient: patient)
+    end
+
+    describe "BR-013: a deleted slot" do
+      it "is refused", :aggregate_failures do
+        slot.soft_delete!
+
+        appointment = described_class.book(slot: slot, patient: patient)
+
+        expect(appointment).not_to be_persisted
+        expect(refusal(appointment)).to eq("This time is no longer available. Please choose another time.")
+      end
+    end
+
+    describe "BR-020: a slot booked by someone else" do
+      before { create(:appointment, availability_slot: slot) }
+
+      it "is refused with the BR-020 message", :aggregate_failures do
+        appointment = nil
+
+        expect { appointment = described_class.book(slot: slot, patient: patient) }.not_to change(described_class, :count)
+        expect(refusal(appointment)).to eq("This time slot was just booked by someone else. Please choose another time.")
+      end
+
+      # The validation passed in both requests; the partial unique index stops the second insert (ADR-0001).
+      it "is refused with the same message when the unique index wins the race, not a 500", :aggregate_failures do
+        allow_any_instance_of(described_class).to receive(:valid?).and_return(true)
+
+        appointment = described_class.book(slot: slot, patient: patient)
+
+        expect(appointment).not_to be_persisted
+        expect(refusal(appointment)).to eq("This time slot was just booked by someone else. Please choose another time.")
+      end
+    end
+
+    describe "BR-031: a slot whose appointment was cancelled" do
+      it "can be booked again" do
+        create(:appointment, :cancelled, availability_slot: slot)
+
+        expect(described_class.book(slot: slot, patient: patient)).to be_persisted
+      end
+    end
+
+    describe "BR-021: the slot starts in 1 hour or more" do
+      it "refuses a slot that starts in 30 minutes", :aggregate_failures do
+        appointment = described_class.book(slot: create(:availability_slot, starts_at: at(10, 30)), patient: patient)
+
+        expect(appointment).not_to be_persisted
+        expect(refusal(appointment))
+          .to eq("You can book a time only if it starts in 1 hour or more. Please choose a later time.")
+      end
+
+      it "accepts a slot that starts in exactly 1 hour" do
+        expect(described_class.book(slot: create(:availability_slot, starts_at: at(11)), patient: patient)).to be_persisted
+      end
+    end
+
+    describe "BR-022: at most 3 upcoming booked appointments" do
+      it "refuses a 4th one", :aggregate_failures do
+        [ at(15), at(16), at(17) ].each { |time| book_elsewhere(time) }
+
+        appointment = described_class.book(slot: slot, patient: patient)
+
+        expect(appointment).not_to be_persisted
+        expect(refusal(appointment))
+          .to eq("You already have 3 upcoming appointments, the most you can have. Cancel one to book another time.")
+      end
+
+      it "does not count cancelled appointments" do
+        [ at(15), at(16) ].each { |time| book_elsewhere(time) }
+        book_elsewhere(at(17), :cancelled)
+
+        expect(described_class.book(slot: slot, patient: patient)).to be_persisted
+      end
+
+      it "does not count appointments that have already started" do
+        book_elsewhere(at(11))
+        [ at(15), at(16) ].each { |time| book_elsewhere(time) }
+        travel_to at(12)
+
+        expect(described_class.book(slot: slot, patient: patient)).to be_persisted
+      end
+    end
+
+    describe "BR-023: no two booked appointments at the same time" do
+      it "refuses a slot at the time of another booked appointment, even with another doctor", :aggregate_failures do
+        book_elsewhere(at(14))
+
+        appointment = described_class.book(slot: slot, patient: patient)
+
+        expect(appointment).not_to be_persisted
+        expect(refusal(appointment)).to eq("You already have an appointment at this time. Please choose another time.")
+      end
+
+      it "allows the time of a cancelled appointment" do
+        book_elsewhere(at(14), :cancelled)
+
+        expect(described_class.book(slot: slot, patient: patient)).to be_persisted
+      end
+    end
+  end
+
   describe "BR-024: appointments are never deleted" do
     it "keeps a patient with appointments from being destroyed" do
       appointment = create(:appointment, availability_slot: slot)

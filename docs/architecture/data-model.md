@@ -60,13 +60,18 @@ One profile per doctor (1-to-1 with `users`).
 |---|---|---|---|---|
 | `user_id` | bigint | no | | FK → `users`, unique |
 | `display_name` | string | no | | Name patients see when they choose a doctor, e.g. "Lan Pham (demo)", with no title: views add "Dr." / "BS." from the locale. Fake names only (BR-060) |
-| `specialty` | string | no | | |
+| `specialty` | string | no | | A code: `general_practice`, `pediatrics` or `dermatology` (ADR-0003). Views show the name from the locale files (`specialties.<code>`), like the title |
 | `bio` | text | yes | | |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Indexes**
 
 - Unique index on `user_id`: at most one profile per user.
+
+**Check constraints**
+
+- `doctor_profiles_specialty_check`: `specialty IN ('general_practice', 'pediatrics', 'dermatology')`. A new specialty
+  needs a migration, the enum in `DoctorProfile` and a name in `en.yml` and `vi.yml`.
 
 The user must have `role = 'doctor'`. A check constraint cannot look at another table, so this is validated in Ruby only.
 
@@ -221,10 +226,13 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 
 In **one** database transaction:
 
-1. Lock the slot row (`slot.lock!`).
+1. Lock the slot row (`slot.lock!`), then the patient row (`patient.lock!`).
 2. Check the slot is active (`deleted_at IS NULL`, BR-013) and starts in 1 hour or more (BR-021).
-3. Lock the patient row (`patient.lock!`). Check BR-022 and BR-023.
+3. Check BR-023, then BR-022.
 4. Insert the appointment with `status = 'booked'`.
+
+Code: `Appointment.book(slot:, patient:)`. A refused booking returns an unsaved appointment with one error that says
+why. Race specs with real threads: `spec/models/booking_race_spec.rb`.
 
 Rescue `ActiveRecord::RecordNotUnique` **outside** the transaction: another patient booked the slot first (BR-020, ADR-0001).
 

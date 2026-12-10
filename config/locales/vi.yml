@@ -4,6 +4,10 @@
 vi:
   locale_name: Tiếng Việt
   doctor_name: BS. %{name}
+  specialties:
+    general_practice: Đa khoa
+    pediatrics: Nhi khoa
+    dermatology: Da liễu
   authorization:
     not_authorized: Bạn không có quyền thực hiện việc này.
   layout:
@@ -15,6 +19,7 @@ vi:
     sign_up: Đăng ký
     sign_out: Đăng xuất
     schedule: Lịch làm việc
+    book: Đặt lịch khám
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
@@ -22,15 +27,16 @@ vi:
     index:
       title: Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám.
       intro: Đặt lịch hẹn 30 phút, kể triệu chứng trước khi đến, và bác sĩ sẽ đọc bản tóm tắt ngắn trước buổi khám.
-      signed_in_note_patient: Bạn đã đăng nhập. Sắp có chức năng đặt lịch hẹn.
+      signed_in_note_patient: Bạn đã đăng nhập. Hãy chọn bác sĩ và một giờ còn trống để đặt lịch khám.
       signed_in_note_doctor: Bạn đã đăng nhập. Hãy thêm các khung giờ bạn có thể khám vào lịch làm việc.
       open_schedule: Mở lịch làm việc
+      book_visit: Đặt lịch khám
       sign_up: Đăng ký
       sign_in: Đăng nhập
       example_label: Lịch hẹn mẫu
       example_date: Thứ Năm, 10 tháng 12, 2026
       example_doctor: Lan Pham (demo)
-      example_specialty: Đa khoa · 30 phút
+      example_specialty: "%{specialty} · 30 phút"
       example_status: Đã gửi phiếu khám
       steps:
         book:
@@ -158,6 +164,27 @@ vi:
     destroy:
       deleted: Đã xoá khung giờ.
       booked: Khung giờ này đã có lịch hẹn nên không thể xoá.
+  appointments:
+    new:
+      title: Đặt lịch khám
+      rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
+      step_doctor: 1. Bác sĩ
+      step_day: 2. Ngày
+      step_time: 3. Giờ
+      free_times:
+        one: "Còn %{count} khung giờ"
+        other: "Còn %{count} khung giờ"
+      no_free_times: Không còn giờ trống
+      none_free_title: Hiện chưa có giờ trống nào.
+      none_free_body: Bạn vui lòng quay lại sau.
+      doctor_none_free_title: "%{doctor} chưa có giờ trống trong 30 ngày tới."
+      doctor_none_free_body: Bạn hãy chọn bác sĩ khác hoặc quay lại sau.
+      chosen_time: "%{day} · %{from}–%{to}"
+      chosen_doctor: "%{doctor} · %{specialty}"
+      choose_time: Hãy chọn một giờ để đặt lịch.
+      submit: Đặt giờ này
+    create:
+      booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
   activerecord:
     models:
       appointment:
@@ -194,6 +221,11 @@ vi:
       models:
         appointment:
           attributes:
+            base:
+              slot_unavailable: "Khung giờ này không còn trống. Bạn hãy chọn giờ khác."
+              too_soon: "Bạn chỉ có thể đặt khung giờ bắt đầu sau ít nhất 1 tiếng nữa. Bạn hãy chọn giờ muộn hơn."
+              same_time: "Bạn đã có một lịch hẹn vào giờ này. Bạn hãy chọn giờ khác."
+              too_many: "Bạn đã có %{count} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch hẹn để đặt giờ khác."
             availability_slot_id:
               already_booked: Khung giờ này vừa có người khác đặt. Bạn hãy chọn giờ khác.
         availability_slot:

@@ -72,6 +72,29 @@ RSpec.describe "Layout", type: :request do
         expect(count(%(header form[action="#{session_path}"]))).to eq(2)
         expect(count(%(header details.phone-menu form[action="#{session_path}"]))).to eq(1)
       end
+
+      it "offers a patient \"Book a visit\", marked as the current page on the booking page", :aggregate_failures do
+        get root_path
+        expect(count(%(header a[href="#{book_path}"]))).to eq(2) # desktop and phone menu
+        expect(count(%(header a[href="#{book_path}"][aria-current]))).to eq(0)
+
+        get book_path
+        expect(count(%(header a[href="#{book_path}"][aria-current="page"]))).to eq(2)
+      end
+    end
+
+    context "when a doctor is signed in" do
+      # TEST FIXTURE ONLY — not a real secret
+      before do
+        doctor = create(:user, :doctor, password: "password123")
+        post session_path, params: { email_address: doctor.email_address, password: "password123" }
+      end
+
+      it "does not offer \"Book a visit\"" do
+        get root_path
+
+        expect(count(%(header a[href="#{book_path}"]))).to eq(0)
+      end
     end
   end
 

@@ -10,4 +10,14 @@ module AccountHelper
   def doctor_name(display_name)
     t("doctor_name", name: display_name)
   end
+
+  # "general_practice" -> "General practice" / "Đa khoa" (doctor_profiles.specialty holds the code).
+  def specialty_name(code)
+    t("specialties.#{code}")
+  end
+
+  # The letters in a doctor's avatar: "Lan Pham (demo)" -> "LP". Decorative only (the name is next to it).
+  def doctor_initials(display_name)
+    display_name.scan(/\p{L}+/).first(2).map { |word| word[0].upcase }.join
+  end
 end
