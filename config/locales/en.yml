@@ -197,6 +197,7 @@ en:
       cancelled_on: "Cancelled on %{date}"
     form_state:
       needed: Form needed
+      deadline: "Deadline: %{time}"
       fill_in: Fill in the form
       sent: Form sent
       view: View form

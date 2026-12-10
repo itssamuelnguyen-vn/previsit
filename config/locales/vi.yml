@@ -197,6 +197,7 @@ vi:
       cancelled_on: "Đã huỷ ngày %{date}"
     form_state:
       needed: Cần điền phiếu
+      deadline: "Hạn gửi: %{time}"
       fill_in: Điền phiếu khám
       sent: Đã gửi phiếu
       view: Xem phiếu
