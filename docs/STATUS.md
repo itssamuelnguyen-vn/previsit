@@ -184,11 +184,13 @@
   advisor's answers, to five PRs, all required in v0.2.0 on 13 December, at most 3 PRs per session.
 
   **Rules until `v0.2.0` (owner, 2026-12-10, confirmed 2026-12-11).** These replace "when late, cut scope, not
-  time" above for v0.2: **no scope cut and no date change**, `v0.2.0` ships on 13 December with A to E. Order: #53
-  (B) → C → E → D. At most 3 PRs per session. A PR is squash merged into `develop` when CI is green **and** the
-  advisor has checked it in the browser; its FYI is written after the merge (chat + `notes/fyi.md`) and the owner
-  reads it later. #53, C and E are merged by the evening of 12 December; 13 December is D, the owner's real-key
-  test and the release.
+  time" above for v0.2: **no scope cut and no date change**, `v0.2.0` ships on 13 December with A to E. At most 3 PRs
+  per session. A PR is squash merged into `develop` when CI is green **and** the advisor has checked it in the
+  browser; its FYI is written after the merge (chat + `notes/fyi.md`) and the owner reads it later.
+  **Order changed by the owner on 2026-12-11: #53 (B) → C → D → E** (was C → E → D). With no cut and no delay, the
+  riskiest work goes first: D depends on the Gemini free tier and on the owner's real-key test of two summaries,
+  while E depends on nothing outside the app. 11 December: #53, C and D (the 3 PRs of this session); 12 December:
+  E; 13 December: only the `v0.2.0` release, with a full day kept free for problems.
   - **A, demo ready: merged (PR #52).** Seeds with free times for every doctor (tomorrow to day 14, Monday to Friday,
     09:00, 09:30, 14:00, 14:30), patient1 with 2 upcoming, patient2 with 3, doctor1 sees every summary state;
     "Try as a patient / doctor" behind `DEMO_LOGIN` (on in development only), the account fixed in code by role.
@@ -201,6 +203,8 @@
   - **C, Schedule redesign:** a 07:00–17:00 axis with a lunch band (UI-only `ClinicHours`), "View" / "Open and close
     times" modes (`?mode=edit`), cells that create or delete a slot with Turbo Stream and morph, the "Add a time
     slot" form removed, "! Urgent" with a red border, a day view on phones.
+  - **D, a more useful summary:** "In your own words (optional)", a one-line digest plus 2-4 "•" points, BR-053
+    updated; the owner tests two real summaries before merge.
   - **E, hardening (advisor's site review):** about 20 common passwords and all-space passwords refused (demo
     password `previsit-demo-2026`), one alert red `#B42318` (5.59:1) for text, dots and borders everywhere, the
     clinic contact in the footer, exactly "[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài
@@ -209,8 +213,6 @@
     "sign out, then Back" check passes in Chrome and Firefox; an enforced Content-Security-Policy (not report-only)
     with `form-action 'self'`, loosened for development only if the web-console error page breaks; the advisor's
     "Later" list into the PRD.
-  - **D, a more useful summary:** "In your own words (optional)", a one-line digest plus 2-4 "•" points, BR-053
-    updated; the owner tests two real summaries before merge.
 
   **PR 3, the doctor's appointment page: merged on 2026-12-10 (PR #50)** (branch `feat/doctor-appointment-page`,
   owner's plan and answers of 2026-12-10). `/schedule/appointments/:id` in `DoctorAppointmentsController`, loaded
@@ -237,10 +239,10 @@
 1. 11 December: the advisor checks PR #53 in the browser (`bin/dev` on `feat/ux-booking-polish`): the home page's
    main button, `/book` wide and at 375px in EN and VI (no reload, Back works, locked at 3), My appointments at
    375px, the doctor's page. Then squash merge and write its FYI.
-2. 11 December: PR C (Schedule redesign), merged after the advisor's check. 12 December: PR E (hardening), merged
-   the same day.
-3. 13 December: PR D (summary), the owner's real-key test of two summaries (EN, VI), then release `v0.2.0`
-   (`docs/release.md`).
+2. 11 December: PR C (Schedule redesign), then PR D (summary) with the owner's real-key test of two summaries (EN,
+   VI), each merged after the advisor's check.
+3. 12 December: PR E (hardening), merged the same day. 13 December: release `v0.2.0` (`docs/release.md`); the rest
+   of the day is kept free for problems.
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
@@ -253,6 +255,9 @@ Later (not in v0.2):
 - Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
   it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
 - ADR-0006 Sidekiq instead of Solid Queue (ADR-0007, our own class around the LLM library, is written).
+- Check `rate_limit` on the production cache store (Solid Cache). Specs and development use `:memory_store`; the
+  advisor was locked out of the demo sign in for about 9 minutes in development, and the fixed-window spec does not
+  prove the same timing in production.
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 
 ## Milestones

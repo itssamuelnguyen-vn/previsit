@@ -214,6 +214,9 @@ Decided on 2026-12-08, so the work needs no new questions:
 - The AI summary in the doctor's language, not the language of the form (today BR-073)
 - Live updates of the doctor's appointment page when a summary is ready (Turbo Streams broadcast from the job, which
   needs Action Cable with Redis in production); v0.2 has a "Check again" link instead
+- Check that `rate_limit` (sign in, sign up, password reset, demo sign in, summary retry) keeps its fixed window on
+  the production cache store (Solid Cache): specs run on `:memory_store`, and the advisor was locked out of the demo
+  sign in for about 9 minutes in development (2026-12-10)
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)
