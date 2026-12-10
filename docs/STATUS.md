@@ -116,16 +116,24 @@
     number of queries (N+1 spec); `AppointmentPolicy` (patients only); `AvailabilitySlotPolicy::BookableScope`
     for the free slots, separate from `Scope` so the Schedule page still answers 404 to patients. "Book a visit"
     in the header and on the home page. A booking lands on the home page until "My appointments" exists (PR 3).
+    The owner checked it in the browser on 2026-12-10, all correct: BR-013, BR-020 to BR-023, POST with CSRF, the
+    server checks again, a doctor cannot book, an unknown slot is a 404. Fixed after that review: "Còn 3 khung
+    giờ" / "3 times left" and "Không còn giờ trống"; `doctor_profiles.specialty` is a code with
+    `doctor_profiles_specialty_check`, named through `en.yml` / `vi.yml` (booking page and home sample card);
+    a long doctor name wraps on a phone.
   - Left for v0.1: booking PR 3, the owner's browser check, release `v0.1.0` (`docs/release.md`).
-  - Scope cuts proposed on 2026-12-10, **waiting for the owner's choice**: "Booked" on the Schedule page moves to
-    F-06 (v0.2); v0.2 intake form sent once, not editable (would change ADR-0002); v1.0 F-08 trimmed to `noindex`
-    plus title and description, the rest to "Later".
+  - Scope cuts proposed on 2026-12-10, **waiting for the owner's choice**: v0.2 intake form sent once, not
+    editable (would change ADR-0002); v1.0 F-08 trimmed to `noindex` plus title and description, the rest to
+    "Later". (The third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it stays in PR 3.)
 
 ## Next 3 tasks
 
-1. Merge booking PR 2 after the owner's browser check (EN and VI, desktop and phone). Then booking PR 3: "My
-   appointments" (`AppointmentPolicy::Scope`, BR-003), cancel (BR-024, BR-030 to BR-032, under the slot lock),
-   the booking lands there instead of the home page, and "Booked" on the Schedule page (unless cut, see above).
+1. Booking PR 3 (owner's requirements, 2026-12-10):
+   - "My appointments" / "Lịch hẹn của tôi" (`AppointmentPolicy::Scope`, BR-003), with cancel (BR-024, BR-030 to
+     BR-032, under the slot lock).
+   - After a booking the patient lands on "My appointments", not on the home page.
+   - The Schedule page shows "Booked" / "Đã đặt" on a booked slot and hides its delete button (the server still
+     refuses the delete, BR-013). One query for the week's slots and their booked state (no N+1).
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
 3. The owner decides the scope cuts above, so v0.2 (intake form, AI summary) can start; it is already late
