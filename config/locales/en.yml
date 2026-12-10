@@ -175,6 +175,7 @@ en:
       empty_body: Book a 30-minute visit with one of our doctors.
       cancel: Cancel
       confirm_cancel: "Cancel your appointment on %{time}?"
+      cancel_label: "Cancel the appointment on %{time}"
       past:
         one: "Past and cancelled (%{count})"
         other: "Past and cancelled (%{count})"
@@ -204,6 +205,7 @@ en:
       booked: "Your appointment is booked: %{time} with %{doctor}."
     cancel:
       cancelled: "Your appointment on %{time} is cancelled."
+      already_cancelled: This appointment was already cancelled.
       too_late: It is too late to cancel online. Please call the clinic.
   activerecord:
     models:

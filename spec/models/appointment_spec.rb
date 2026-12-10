@@ -209,14 +209,15 @@ RSpec.describe Appointment, type: :model do
       appointment.cancel!
     end
 
-    it "keeps the first cancelled_at when called twice (a double click)" do
+    # A double click, or a second tab: the second call waits for the lock, then sees the first cancel.
+    it "refuses a second cancel and keeps the first cancelled_at", :aggregate_failures do
       appointment = booked_at(14)
       appointment.cancel!
       first = appointment.reload.cancelled_at
 
       travel 1.minute
-      appointment.cancel!
 
+      expect { appointment.cancel! }.to raise_error(Appointment::AlreadyCancelled)
       expect(appointment.reload.cancelled_at).to eq(first)
     end
 

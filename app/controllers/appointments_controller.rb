@@ -43,6 +43,9 @@ class AppointmentsController < ApplicationController
                                    status: :see_other
   rescue Appointment::TooLateToCancel
     redirect_to appointments_path, alert: t(".too_late"), status: :see_other
+  rescue Appointment::AlreadyCancelled
+    # Not a second success message: nothing changed this time.
+    redirect_to appointments_path, alert: t(".already_cancelled"), status: :see_other
   end
 
   private

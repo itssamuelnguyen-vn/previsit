@@ -175,6 +175,7 @@ vi:
       empty_body: Hãy đặt lịch khám 30 phút với một bác sĩ của phòng khám.
       cancel: Huỷ lịch
       confirm_cancel: "Huỷ lịch hẹn lúc %{time}?"
+      cancel_label: "Huỷ lịch hẹn lúc %{time}"
       past:
         one: "Đã qua và đã huỷ (%{count})"
         other: "Đã qua và đã huỷ (%{count})"
@@ -204,6 +205,7 @@ vi:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
     cancel:
       cancelled: "Đã huỷ lịch hẹn lúc %{time}."
+      already_cancelled: Lịch hẹn này đã được huỷ trước đó.
       too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
   activerecord:
     models:

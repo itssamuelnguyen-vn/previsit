@@ -1,12 +1,15 @@
 / One appointment: a date block, the time and doctor, and the specialty (or the day it was cancelled).
+/ The date block and the text share one row that never wraps, so on a phone the date stays on the left of the text,
+/ as on a wide screen; only the button or badge next to it moves to the next line (the list item wraps).
 - slot = appointment.availability_slot
 - profile = slot.doctor.doctor_profile
-div class="grid w-16 shrink-0 justify-items-center rounded-control bg-soft text-soft-ink py-2"
-  small = l(slot.starts_at.to_date, format: :weekday)
-  b = l(slot.starts_at.to_date, format: :day_month)
-div class="grid min-w-0"
-  b class="break-words" = "#{l(slot.starts_at, format: :clock)} · #{doctor_name(profile.display_name)}"
-  - if appointment.cancelled?
-    small class="text-muted" = t("appointments.appointment.cancelled_on", date: l(appointment.cancelled_at.to_date, format: :day_month))
-  - else
-    small class="text-muted" = specialty_name(profile.specialty)
+div class="flex min-w-0 flex-1 basis-64 items-center gap-4"
+  div class="grid w-16 shrink-0 justify-items-center rounded-control bg-soft text-soft-ink py-2"
+    small = l(slot.starts_at.to_date, format: :weekday)
+    b = l(slot.starts_at.to_date, format: :day_month)
+  div class="grid min-w-0"
+    b class="break-words" = "#{l(slot.starts_at, format: :clock)} · #{doctor_name(profile.display_name)}"
+    - if appointment.cancelled?
+      small class="text-muted" = t("appointments.appointment.cancelled_on", date: l(appointment.cancelled_at.to_date, format: :day_month))
+    - else
+      small class="text-muted" = specialty_name(profile.specialty)

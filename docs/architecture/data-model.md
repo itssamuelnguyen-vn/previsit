@@ -255,7 +255,8 @@ With the lock, the second transaction waits, then sees the result of the first o
 In **one** database transaction:
 
 1. Lock the appointment row (`appointment.lock!`, through `with_lock`, which also reloads it).
-2. If it is already `cancelled` (a double click), stop: the first `cancelled_at` stays.
+2. If it is already `cancelled` (a double click, a second tab), raise `Appointment::AlreadyCancelled`: the first
+   `cancelled_at` stays, and the page says it was already cancelled instead of a second success.
 3. Check the visit starts in 2 hours or more (BR-030); otherwise raise `Appointment::TooLateToCancel`.
 4. Set `status = 'cancelled'` and `cancelled_at` to now. The row is never deleted (BR-024).
 

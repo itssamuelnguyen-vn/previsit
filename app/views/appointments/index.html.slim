@@ -22,9 +22,11 @@ div class="flex flex-wrap items-end justify-between gap-3"
         div class="ml-auto"
           - if appointment.cancellable?
             / A form with PATCH (button_to), not a link: cancelling changes data. Turbo asks first.
+            / Every button says "Cancel"; aria-label says which appointment, for a screen reader's list of buttons.
+            - time = l(appointment.availability_slot.starts_at, format: :slot)
             = button_to t(".cancel"), cancel_appointment_path(appointment), method: :patch,
-                class: "btn btn-danger btn-sm",
-                form: { data: { turbo_confirm: t(".confirm_cancel", time: l(appointment.availability_slot.starts_at, format: :slot)) } }
+                class: "btn btn-danger btn-sm", aria: { label: t(".cancel_label", time: time) },
+                form: { data: { turbo_confirm: t(".confirm_cancel", time: time) } }
           - else
             / BR-030: the exact text of the rule. The server refuses a late cancel too.
             p class="text-sm text-muted max-w-56" = t("appointments.cancel.too_late")

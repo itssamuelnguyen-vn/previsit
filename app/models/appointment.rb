@@ -7,6 +7,8 @@ class Appointment < ApplicationRecord
 
   # BR-030: raised by cancel! when the visit starts in less than 2 hours.
   class TooLateToCancel < StandardError; end
+  # Raised by cancel! when the appointment is cancelled already (a double click, or a second tab).
+  class AlreadyCancelled < StandardError; end
 
   belongs_to :availability_slot
   belongs_to :patient, class_name: "User", inverse_of: :appointments
@@ -47,12 +49,12 @@ class Appointment < ApplicationRecord
 
   # BR-024, BR-030, BR-031 (data-model.md, "Cancel an appointment"). Sets status and cancelled_at; the row stays.
   # with_lock = a transaction + `SELECT ... FOR UPDATE` on this row, which also reloads it: a second click waits,
-  # then sees the first one's cancel and keeps its cancelled_at. Only this row is locked: cancelling checks no rule
+  # then sees the first one's cancel, raises AlreadyCancelled and leaves its cancelled_at alone. Only this row is locked: cancelling checks no rule
   # across rows, so it needs neither the slot nor the patient lock. The slot is free again at once (BR-031): the
   # partial unique index counts booked rows only.
   def cancel!
     with_lock do
-      next unless booked? # already cancelled (a double click): keep the first cancelled_at
+      raise AlreadyCancelled if cancelled?
       raise TooLateToCancel unless cancellable?
 
       update!(status: :cancelled, cancelled_at: Time.current)

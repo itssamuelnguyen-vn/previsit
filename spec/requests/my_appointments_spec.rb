@@ -73,6 +73,8 @@ RSpec.describe "My appointments", type: :request do
         expect(form["action"]).to eq(cancel_appointment_path(tomorrow))
         expect(form.at_css('input[name="_method"]')["value"]).to eq("patch")
         expect(form["data-turbo-confirm"]).to eq("Cancel your appointment on Wed 9 Dec, 09:30?")
+        # Every button says "Cancel"; the label says which appointment, like the slot delete button.
+        expect(form.at_css("button, input[type=submit]")["aria-label"]).to eq("Cancel the appointment on Wed 9 Dec, 09:30")
       end
 
       it "folds past and cancelled appointments below, newest first", :aggregate_failures do
@@ -160,6 +162,33 @@ RSpec.describe "My appointments", type: :request do
 
         expect(response).to have_http_status(:not_found)
         expect(someone_elses.reload).to be_booked
+      end
+
+      it "says an appointment was already cancelled, instead of cancelling it again", :aggregate_failures do
+        patch cancel_appointment_path(tomorrow)
+        first = tomorrow.reload.cancelled_at
+        travel 1.minute
+        patch cancel_appointment_path(tomorrow) # a second tab, or a double click
+
+        expect(tomorrow.reload.cancelled_at).to eq(first)
+        follow_redirect!
+        expect(html.at_css("#flash-alert").text).to eq("This appointment was already cancelled.")
+        expect(html.at_css("#flash-notice")).to be_nil
+      end
+
+      it "says it in Vietnamese under /vi" do
+        tomorrow.cancel!
+        patch cancel_appointment_path(tomorrow, locale: :vi)
+        follow_redirect!
+
+        expect(html.at_css("#flash-alert").text).to eq("Lịch hẹn này đã được huỷ trước đó.")
+      end
+
+      it "gives the Cancel button a label with the date and time in Vietnamese" do
+        get appointments_path(locale: :vi)
+
+        expect(html.css("#upcoming-appointments form button, #upcoming-appointments form input[type=submit]").map { it["aria-label"] })
+          .to eq([ "Huỷ lịch hẹn lúc Thứ 4 9/12, 09:30" ])
       end
 
       it "BR-031: puts the slot back on the booking page" do
