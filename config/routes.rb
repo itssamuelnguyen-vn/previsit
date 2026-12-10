@@ -18,6 +18,13 @@ Rails.application.routes.draw do
     end
     resources :passwords, param: :token
     resources :confirmations, only: %i[ show update ], param: :token
+    # The doctor's appointment page (BR-004, BR-005): the patient, the intake form and the AI summary, and Retry
+    # (BR-052). Under /schedule: the doctor's area. Its own controller; the patient's AppointmentsController is apart.
+    scope "schedule", as: "schedule" do
+      resources :appointments, only: %i[ show ], controller: "doctor_appointments" do
+        post :summary_retry, on: :member
+      end
+    end
     # The doctor's Schedule page (BR-010 to BR-013): GET a week, POST one slot, DELETE (soft delete) one slot.
     resources :availability_slots, path: "schedule", only: %i[ index create destroy ]
     # The patient's booking page (BR-020 to BR-023): GET /book chooses doctor, day and time; POST books one slot.

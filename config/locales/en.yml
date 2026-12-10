@@ -163,6 +163,7 @@ en:
     slot:
       free: Free
       booked: Booked
+      appointment_label: "Booked, %{time}: %{state}. Open the appointment."
       past: Past
       delete: "Delete the time slot on %{time}"
       confirm_delete: "Delete the time slot on %{time}?"
@@ -226,6 +227,9 @@ en:
       too_late: It is too late to cancel online. Please call the clinic.
   intake_forms:
     visit: "%{doctor} · %{time}"
+    answers:
+      severity_value: "%{value} / 10"
+      none: "—"
     new:
       title: Before your visit
       demo_notice: This is a demo. Do not enter real health information.
@@ -241,11 +245,51 @@ en:
       title: Your intake form
       emergency: If this is an emergency, call 115 now.
       mentions: "Your form mentions %{signs}."
-      severity_value: "%{value} / 10"
-      none: "—"
       sent_at: "Sent on %{time}."
       read_only: A sent form cannot be changed.
       back: Back to my appointments
+  visit_summaries:
+    errors:
+      rate_limited: The AI service has reached its usage limit for now. Please try again in a few minutes.
+      timeout: The AI service took too long to answer. Please try again.
+      unavailable: The AI service is not available right now. Please try again later.
+      not_configured: The AI summary is not set up on this server. Please contact the administrator.
+      rejected: The AI service refused this request. Trying again may not help; please read the patient's answers.
+      empty_response: The AI service returned no summary. Please try again, or read the patient's answers.
+      unexpected: Something went wrong while writing the summary. Please try again.
+    states:
+      no_form: No form
+      pending: Summary pending
+      ready: Summary ready
+      failed: Summary failed
+      urgent: possible urgent symptoms
+  doctor_appointments:
+    show:
+      title: "Appointment at %{time}"
+      heading: "%{patient} · %{time}"
+      cancelled: Cancelled
+      late: Late
+      urgent: Possible urgent symptoms.
+      mentions: "The form mentions %{signs}."
+      answers_title: Patient's answers
+      sent_at: "Sent on %{time}."
+      form_not_sent_yet: The patient has not sent the form yet.
+      form_none_cancelled: The appointment was cancelled before a form was sent.
+      form_deadline_passed: The patient did not send the form before the deadline.
+      back: Back to the schedule
+    summary:
+      title: AI summary
+      label: AI summary, not a diagnosis. Please confirm with the patient.
+      no_form: The summary is written once the patient sends the form.
+      pending: Preparing the summary. It is usually ready in under a minute.
+      check_again: Check again
+      stuck: The summary is still not ready after 10 minutes. You can try again.
+      retry: Try again
+      retrying: Trying again…
+    summary_retry:
+      started: The summary is being written again.
+      already_running: The summary is already being prepared.
+      rate_limited: You have retried many times. Please wait a few minutes.
   activerecord:
     models:
       appointment:

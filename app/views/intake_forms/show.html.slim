@@ -15,16 +15,7 @@ div.page-column
       span = t(".mentions", signs: @form.red_flags.map { t("red_flags.#{it}") }.to_sentence)
 
   div class="card grid gap-4"
-    dl#intake-answers class="grid gap-3"
-      - { main_symptom: @form.main_symptom,
-          symptom_start: t("symptom_starts.#{@form.symptom_start}"),
-          severity: t(".severity_value", value: @form.severity),
-          current_medicines: @form.current_medicines,
-          allergies: @form.allergies,
-          other_notes: @form.other_notes }.each do |field, value|
-        div
-          dt class="text-sm font-semibold text-muted" = IntakeForm.human_attribute_name(field)
-          dd class="whitespace-pre-line break-words" = value.presence || t(".none")
+    = render "intake_forms/answers", form: @form
     p.hint = t(".sent_at", time: l(@form.created_at, format: :slot))
     p.hint = t(".read_only")
 
