@@ -43,9 +43,14 @@ class SummarizeIntakeFormJob < ApplicationJob
     return logger.info("SummarizeIntakeFormJob: summary #{visit_summary_id} is not pending, skipped") unless summary&.pending?
 
     form = summary.intake_form
-    content = VisitSummaryWriter.new.call(answers: form.answers, locale: form.locale)
-    # 0 rows changed: another run finished first. Its result stays; this one is thrown away (BR-057).
-    logger.info("SummarizeIntakeFormJob: summary #{summary.id} changed meanwhile, result discarded") unless summary.finish!(content)
+    result = VisitSummaryWriter.new.call(answers: form.answers, locale: form.locale)
+    if summary.finish!(result.text)
+      # The token count only: a number, never the summary (BR-061).
+      logger.info("SummarizeIntakeFormJob: summary #{summary.id} ready, #{result.output_tokens || 'unknown'} output tokens")
+    else
+      # 0 rows changed: another run finished first. Its result stays; this one is thrown away (BR-057).
+      logger.info("SummarizeIntakeFormJob: summary #{summary.id} changed meanwhile, result discarded")
+    end
   end
 
   # The code, and the original ruby_llm error (its message is redacted: config/initializers/ruby_llm.rb). Never the

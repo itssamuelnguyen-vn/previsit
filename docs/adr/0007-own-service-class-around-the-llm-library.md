@@ -18,7 +18,7 @@ make this call different from the rest of the app:
 ## Decision
 
 1. **One class, `VisitSummaryWriter`, is the only code that calls the LLM.** Its method is
-   `call(answers:, locale:)` and returns the summary text. It takes no appointment or user, so it cannot send a
+   `call(answers:, locale:)` and returns the summary text with its output token count (for the log). It takes no appointment or user, so it cannot send a
    name or an email: BR-055 holds by the method's shape, not by care.
 2. **It turns the library's errors into two of ours**, each with a short code the doctor's page translates:
    `RetryableError` (rate limit, timeout, outage) and `PermanentError` (no or bad key, unknown model, refused

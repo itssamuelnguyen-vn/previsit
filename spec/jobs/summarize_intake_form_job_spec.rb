@@ -13,13 +13,24 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
 
   def run_job = perform_enqueued_jobs { described_class.perform_later(summary.id) }
   def retryable(code) = VisitSummaryWriter::RetryableError.new(code)
+  def written(text, output_tokens = 42) = VisitSummaryWriter::Result.new(text: text, output_tokens: output_tokens)
 
   it "makes the summary ready, with only the answers and the form's locale sent (BR-055, BR-073)", :aggregate_failures do
-    allow(writer).to receive(:call).and_return("Ho khan về đêm, 4–7 ngày.")
+    allow(writer).to receive(:call).and_return(written("Ho khan về đêm, 4–7 ngày."))
     run_job
 
     expect(writer).to have_received(:call).with(answers: form.answers, locale: "vi")
     expect(summary.reload).to have_attributes(status: "ready", content: "Ho khan về đêm, 4–7 ngày.", error_code: nil)
+  end
+
+  it "logs the output token count at info level: a number, never the summary (BR-061)", :aggregate_failures do
+    allow(writer).to receive(:call).and_return(written("Ho khan về đêm.", 57))
+    logged = []
+    allow(described_class.logger).to receive(:info).and_call_original
+    allow(described_class.logger).to receive(:info).with(a_string_including("ready")) { |message| logged << message }
+    run_job
+
+    expect(logged).to eq([ "SummarizeIntakeFormJob: summary #{summary.id} ready, 57 output tokens" ])
   end
 
   describe "BR-057: idempotent" do
@@ -33,7 +44,7 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
     end
 
     it "calls the LLM once when the same job runs twice" do
-      allow(writer).to receive(:call).and_return("Summary")
+      allow(writer).to receive(:call).and_return(written("Summary"))
       2.times { described_class.perform_now(summary.id) }
 
       expect(writer).to have_received(:call).once
@@ -43,7 +54,7 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
     it "throws away its result when the summary changed during the LLM call" do
       allow(writer).to receive(:call) do
         VisitSummary.where(id: summary.id).update_all(status: "ready", content: "First run", updated_at: Time.current)
-        "Second run"
+        written("Second run")
       end
       run_job
 
@@ -60,7 +71,7 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
   describe "BR-052: retries" do
     it "tries again after a rate limit and ends ready when a retry works", :aggregate_failures do
       calls = 0
-      allow(writer).to receive(:call) { (calls += 1) < 4 ? raise(retryable("rate_limited")) : "Summary" }
+      allow(writer).to receive(:call) { (calls += 1) < 4 ? raise(retryable("rate_limited")) : written("Summary") }
       run_job
 
       expect(calls).to eq(4)

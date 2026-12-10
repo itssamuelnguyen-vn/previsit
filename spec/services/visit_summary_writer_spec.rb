@@ -4,7 +4,10 @@ require "rails_helper"
 # RubyLLM.chat is stubbed. instance_double makes RSpec check that every stubbed method exists in ruby_llm itself.
 RSpec.describe VisitSummaryWriter do
   let(:chat) { instance_double(RubyLLM::Chat) }
-  let(:reply) { instance_double(RubyLLM::Message, content: "  Ho khan về đêm, 4–7 ngày, mức 4/10.  ", content_filtered?: false) }
+  let(:tokens) { instance_double(RubyLLM::Tokens, output: 57) }
+  let(:reply) do
+    instance_double(RubyLLM::Message, content: "  Ho khan về đêm, 4–7 ngày, mức 4/10.  ", content_filtered?: false, tokens: tokens)
+  end
   let(:answers) do
     { "main_symptom" => "Ho khan về đêm", "symptom_start" => "4_7_days", "severity" => 4,
       "current_medicines" => "", "allergies" => "Penicillin", "other_notes" => nil }
@@ -20,8 +23,9 @@ RSpec.describe VisitSummaryWriter do
 
   def write(locale: "vi") = described_class.new.call(answers: answers, locale: locale)
 
-  it "returns the summary text, without spaces around it" do
-    expect(write).to eq("Ho khan về đêm, 4–7 ngày, mức 4/10.")
+  it "returns the summary text, without spaces around it, and the output token count (for the log)", :aggregate_failures do
+    expect(write.text).to eq("Ho khan về đêm, 4–7 ngày, mức 4/10.")
+    expect(write.output_tokens).to eq(57)
   end
 
   it "uses the configured Gemini model, a low temperature, a 1500-token cap and minimal thinking", :aggregate_failures do

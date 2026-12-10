@@ -13,6 +13,9 @@ class VisitSummaryWriter
     end
   end
 
+  # What call returns: the summary text, and the output token count for the job's log (a number, never the text).
+  Result = Data.define(:text, :output_tokens)
+
   # The job tries again later (rate limit, timeout, outage).
   class RetryableError < Error; end
   # Trying again would give the same answer (no key, refused request, empty answer): the summary fails at once.
@@ -64,7 +67,7 @@ class VisitSummaryWriter
     # d) Gemini can answer 200 with no text, for example when its safety filter blocked the answer.
     raise PermanentError, "empty_response" if text.empty? || reply.content_filtered?
 
-    text
+    Result.new(text: text, output_tokens: reply.tokens&.output)
   rescue RubyLLM::RateLimitError # HTTP 429, Gemini free tier: RESOURCE_EXHAUSTED
     raise RetryableError, "rate_limited"
   rescue RubyLLM::ConnectionError => error # ruby_llm 2.2 wraps timeouts here (2.1 raised Faraday's own error)
