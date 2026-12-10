@@ -19,6 +19,8 @@
 - [ ] PRD / business rules / data model / ADR / STATUS.md updated where needed
 - [ ] No secrets and no real personal data
 
-## What you need to understand
-<at most 3 key points of this PR, one line each; then 1 check question. The owner merges only after explaining the
-3 points in their own words (CLAUDE.md)>
+## Tôi làm thay bạn, nhưng bạn cần biết
+<at most 3 points, the ones most likely asked in an interview; skip config, CSS and generated code. Each point:
+what and why (2–3 simple Vietnamese sentences), trade-off (1 sentence), where (`path:line`), interview line (1 short
+English sentence). Security work is always a point and names its specs. No check question. The owner merges only
+after reading this section (CLAUDE.md)>
