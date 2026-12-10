@@ -159,7 +159,7 @@
   Also out of v0.2: the Sidekiq web dashboard (stays unmounted, "Later"), ADR-0006 and ADR-0007 (short, written
   with PR 2 only if time allows).
 
-  **PR 2, AI summary: code done on 2026-12-10, PR open** (branch `feat/ai-summary`; owner's decisions: `ruby_llm
+  **PR 2, AI summary: merged on 2026-12-10 (PR #49)** ( owner's decisions: `ruby_llm
   ~> 2.2`, at most 4 calls with the gem's retries off, `request_timeout` 30, `error_code` with a check constraint,
   the model in a setting). `visit_summaries` (one per form, a check constraint per state); the pending summary in
   the form's transaction and the job enqueued after the commit (`enqueue_after_transaction_commit`, with a
@@ -176,9 +176,17 @@
   the form's language, restating only. Keys live in development credentials, never in Git, even encrypted
   (`docs/release.md`, "Credentials").
 
-  **Notes for PR 3** (the doctor's appointment page): show the summary as plain text, escaped as usual: never
-  `html_safe`, never rendered as Markdown (it comes from an LLM, and the patient's words are in it); translate
-  `error_code`; offer Retry when `VisitSummary#retriable?`, only to the appointment's doctor.
+  **PR 3, the doctor's appointment page: code done on 2026-12-10, PR open** (branch `feat/doctor-appointment-page`,
+  owner's plan and answers of 2026-12-10). `/schedule/appointments/:id` in `DoctorAppointmentsController`, loaded
+  through a separate `AppointmentPolicy::DoctorScope` (another doctor's appointment and any appointment for a
+  patient are a 404; `Scope` untouched, so the patient's pages stay 404 for doctors). The page: patient email,
+  "Cancelled" and "Late" badges, red flags first, the answers (a partial shared with the patient's form page), and
+  the summary: ready as escaped plain text with `lang` and the new BR-056 label (business rules v0.9), failed with
+  a message per error code, pending with "Check again". Try again calls `retry!` only, refuses a cancelled
+  appointment, gives a 404 with no form or summary, is limited to 5 in 10 minutes per doctor; tests now use a
+  memory cache cleared before every example (84 specs fail without the clear). The Schedule page links booked
+  slots, past ones too, and shows US-11 states (words in the phone list, an aria-label and a red dot in the
+  grid), with forms and summaries preloaded. Seeds add five demo appointments in every summary state, with no job.
 
   **PR 1, intake form: merged on 2026-12-10 (PR #48)**, after the owner's browser check and four fixes (red flags matched by whole words with their accents, the length message, `aria-invalid="true"`, "Form deadline passed"). `intake_forms` (answers in
   jsonb with the BR-041 checks, `locale`, `red_flags` codes with a check constraint); `IntakeForm.submit` under the
@@ -190,18 +198,12 @@
 
 ## Next 3 tasks
 
-1. v0.2 PR 2, AI summary: the owner adds the Gemini key to Rails credentials and checks one real summary in
-   development (`bin/dev`, send a form, read `VisitSummary.last` in `bin/rails console`); then merge.
-2. v0.2 PR 3, the doctor's appointment page (13 Dec), with the notes for PR 3 above.
-3. Release `v0.2.0` after the owner's browser check. Still open, small: a spec for the second layer of
-   `internal_path` (same host, another port).
-
-Planned for v0.2 (owner's request, 2026-12-10):
-- **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
-  appointment with who the patient is, their intake form and the AI summary (status, "AI-generated" label,
-  BR-056). Only the doctor of that appointment may open it (policy + `Scope`, another doctor's appointment is a
-  404). Patients have no name column yet (PRD "Later"), so "who" is the email for now; it is shown to the doctor
-  only and never sent to the LLM (BR-055).
+1. The owner checks v0.2 PR 3 in the browser (EN and VI, desktop and phone): as Lan Pham (`doctor1@example.com`),
+   the Schedule page's booked slots and their states, then each demo appointment (ready VI with the red flag, ready
+   EN, pending with Try again, failed, no form); another doctor gets a 404. Then merge.
+2. Release `v0.2.0` (`docs/release.md`): release PR `develop` → `main` with a merge commit, tag, GitHub release.
+3. Still open, small: a spec for the second layer of `internal_path` (same host, another port). Then v1.0: deploy,
+   README, the paused F-08 scope cut.
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link

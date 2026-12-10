@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.8 |
+| **Version** | 0.9 |
 | **Date** | 2026-12-10 |
 | **Related** | [PRD](product/PRD.md) |
 
@@ -73,7 +73,7 @@ Every rule must have at least one automated test.
 | BR-053 | The summary only restates what the patient wrote, in this order: main symptom, when it started, severity, medicines, allergies, notes. It **must not** include a diagnosis, a possible disease, or treatment advice. |
 | BR-054 | **Red flags** are checked by a keyword rule in code, **not by AI**. Red flags: chest pain, trouble breathing, fainting, heavy bleeding. If the form mentions a red flag, the patient immediately sees "If this is an emergency, call 115 now", and the doctor sees a "Possible urgent symptoms" mark. The check runs when the form is sent, on the main symptom and the other notes, in English and Vietnamese (with or without accents). The codes of the red flags that matched are saved on the form, so they show what the patient was warned about. Matching is by whole words: a word typed with accents must match the keyword with its accents ("ngạt" is not "ngất"), a word typed without any accent matches the keyword without accents ("dau nguc"). Known limits, accepted because a false alarm is safer than a missed one: negation is not understood ("Không đau ngực" is flagged), and a word typed without accents that can be a red flag is flagged ("ngat" can be "ngạt" or "ngất"). |
 | BR-055 | Only the form content is sent to the LLM, with the form's language (BR-073), which says nothing about the person. **No** name, email, phone number or date of birth. |
-| BR-056 | Every summary is shown with the label: "AI-generated — please confirm with the patient." |
+| BR-056 | Every summary is shown with the label: "AI summary, not a diagnosis. Please confirm with the patient." / "Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân." |
 | BR-057 | The job is **idempotent**: there is at most one summary per form, and running the job twice does not create two summaries or change a finished one. |
 | BR-058 | *Deferred on 2026-12-10 (ADR-0002 Deferred).* Was: if the form has a newer version when the job starts, the summary becomes `skipped` and the LLM is not called. |
 | BR-059 | *Deferred on 2026-12-10 (ADR-0002 Deferred).* Was: the doctor sees the newest `ready` summary by form version, marked **stale** when the form has a newer version. |
@@ -101,6 +101,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
 | 0.8 | 2026-12-10 | BR-052: at most 4 calls per summary, which errors fail at once, and Retry also for a summary pending more than 10 minutes (a lost job) |
 | 0.7 | 2026-12-10 | Gemini free tier: BR-052 names `RESOURCE_EXHAUSTED` (HTTP 429) as a retryable error; new BR-062, a "demo, no real health information" notice on the intake form |
 | 0.6 | 2026-12-10 | v0.2 scope cut (ADR-0002 Deferred): the form is sent once and cannot be edited. BR-042, BR-043, BR-045, BR-050, BR-051, BR-052, BR-054, BR-057 changed; BR-044, BR-058, BR-059 deferred. New BR-073: the summary is written in the form's language |

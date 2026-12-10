@@ -48,4 +48,53 @@ ActiveRecord::Base.transaction do
   end
 end
 
-puts "Seeds: #{User.doctor.count} doctors (#{DoctorProfile.count} profiles), #{User.patient.count} patients."
+# v0.2: demo appointments for Lan Pham's appointment page, in every summary state, so it can be shown with no API
+# key. Times are counted from today (two and three days ahead, 07:00 to 09:00, inside the 30 days of BR-011). Run
+# twice on one day, nothing is duplicated; run again days later, new days get new demo appointments.
+# Forms and summaries are created directly, not through IntakeForm.submit, so no job is enqueued and the LLM is
+# never called. Pressing "Try again" on one of them does call it, when a key is set. The summary texts copy the
+# format of real Gemini answers (one plain paragraph, the BR-053 order); the patients' answers are fake (BR-060).
+DEMO_APPOINTMENTS = [
+  { days: 2, time: "07:00", patient: "patient2@example.com", summary: :ready, locale: "vi",
+    answers: { main_symptom: "Đau ngực nhẹ khi leo cầu thang, kèm ho khan về đêm", symptom_start: "4_7_days", severity: 5,
+               current_medicines: "Paracetamol", allergies: "Penicillin" },
+    content: "Triệu chứng chính là đau ngực nhẹ khi leo cầu thang, kèm ho khan về đêm. Tình trạng này bắt đầu từ bốn " \
+             "đến bảy ngày trước. Mức độ nghiêm trọng là năm trên mười. Thuốc hiện tại là Paracetamol. Dị ứng với " \
+             "penicillin. Các ghi chú khác là không có." },
+  { days: 2, time: "07:30", patient: "patient1@example.com", summary: :ready, locale: "en",
+    answers: { main_symptom: "Sore throat and a dry cough", symptom_start: "1_3_days", severity: 3,
+               current_medicines: "Honey and warm water", allergies: "" },
+    content: "The main symptom is a sore throat and a dry cough. It started 1–3 days ago. The severity is 3 out of 10. " \
+             "The current medicine is honey and warm water. There are no allergies. There are no other notes." },
+  { days: 2, time: "08:00", patient: "patient1@example.com", summary: :pending, locale: "en",
+    answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4 } },
+  { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, locale: "vi",
+    answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6 } },
+  { days: 3, time: "09:00", patient: "patient1@example.com", summary: nil } # booked, no form yet
+].freeze
+
+ActiveRecord::Base.transaction do
+  lan = User.find_by!(email_address: "doctor1@example.com")
+
+  DEMO_APPOINTMENTS.each do |demo|
+    hour, min = demo[:time].split(":").map(&:to_i)
+    starts_at = (Time.zone.today + demo[:days]).in_time_zone.change(hour: hour, min: min)
+    slot = AvailabilitySlot.active.find_or_create_by!(doctor: lan, starts_at: starts_at)
+    next if slot.booked_appointment # already seeded, or booked by hand in development: leave it as it is
+
+    appointment = Appointment.create!(availability_slot: slot, patient: User.find_by!(email_address: demo[:patient]))
+    next unless demo[:summary]
+
+    form = IntakeForm.create!(appointment: appointment, locale: demo[:locale], **demo[:answers])
+    case demo[:summary]
+    when :ready then VisitSummary.create!(intake_form: form, status: "ready", content: demo[:content])
+    when :failed then VisitSummary.create!(intake_form: form, status: "failed", error_code: "rate_limited")
+    when :pending
+      # Waiting for more than 10 minutes, as if its job was lost: the page offers "Try again" (BR-052).
+      VisitSummary.create!(intake_form: form).update_columns(updated_at: 15.minutes.ago)
+    end
+  end
+end
+
+puts "Seeds: #{User.doctor.count} doctors (#{DoctorProfile.count} profiles), #{User.patient.count} patients, " \
+     "#{VisitSummary.count} AI summaries."

@@ -40,7 +40,7 @@ div class="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start"
               - @week.days.each do |day|
                 td class=class_names("align-top rounded-control", "bg-soft/50" => @week.today?(day))
                   - if (slot = @week.slot_at(day, time))
-                    = render "slot", slot: slot
+                    = render "slot", slot: slot, place: :grid
 
       / Phone: the same slots as a list, one day after another (owner's choice, 2026-12-08).
       div#week-list class="grid gap-4 md:hidden"
@@ -58,6 +58,6 @@ div class="grid gap-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start"
                 - slots.each do |slot|
                   li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3"
                     b = l(slot.starts_at, format: :clock)
-                    = render "slot", slot: slot
+                    = render "slot", slot: slot, place: :list
 
   = render "form"

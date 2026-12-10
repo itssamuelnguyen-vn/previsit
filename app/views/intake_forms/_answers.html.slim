@@ -1,0 +1,12 @@
+/ The answers of a sent form (BR-041), read only. Shared by the patient's form page and the doctor's appointment page.
+dl#intake-answers class="grid gap-3"
+  - { main_symptom: form.main_symptom,
+      symptom_start: t("symptom_starts.#{form.symptom_start}"),
+      severity: t("intake_forms.answers.severity_value", value: form.severity),
+      current_medicines: form.current_medicines,
+      allergies: form.allergies,
+      other_notes: form.other_notes }.each do |field, value|
+    div
+      dt class="text-sm font-semibold text-muted" = IntakeForm.human_attribute_name(field)
+      / The patient's own words: escaped like any text, new lines kept by CSS.
+      dd class="whitespace-pre-line break-words" lang=form.locale = value.presence || t("intake_forms.answers.none")

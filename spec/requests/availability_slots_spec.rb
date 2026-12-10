@@ -108,6 +108,64 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         end
       end
 
+      # v0.2 PR 3: a booked slot opens the doctor's appointment page, past ones too.
+      it "links a booked slot to its appointment page, in the grid and the phone list, past ones too", :aggregate_failures do
+        booked = create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(8, 11)))
+        travel_to at(8, 12) # the visit is over
+        get availability_slots_path
+
+        %w[#week-grid #week-list].each do |view|
+          expect(html.css("#{view} a[href='#{schedule_appointment_path(booked, locale: :en)}']").size).to eq(1)
+        end
+      end
+
+      # US-11: the state of each booked appointment's form and summary.
+      describe "US-11: the summary state of a booked slot" do
+        let(:appointment) { create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, 9))) }
+
+        def link_in(view) = html.at_css("#{view} a[href='#{schedule_appointment_path(appointment, locale: :en)}']")
+
+        it "says it in the phone list, and in the grid link's aria-label", :aggregate_failures do
+          create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: appointment))
+          get availability_slots_path
+
+          expect(link_in("#week-list").text.squish).to include("Summary ready")
+          expect(link_in("#week-grid")["aria-label"]).to include("Summary ready")
+        end
+
+        # 1) A form sent before the AI summary existed has none: not "pending".
+        it "says \"No summary\" for a sent form without a summary", :aggregate_failures do
+          create(:intake_form, appointment: appointment)
+          get availability_slots_path
+
+          expect(link_in("#week-list").text.squish).to include("No summary")
+          expect(link_in("#week-list").text.squish).not_to include("Summary pending")
+        end
+
+        it "says when there is no form yet" do
+          appointment
+          get availability_slots_path
+
+          expect(link_in("#week-list").text.squish).to include("No form")
+        end
+
+        it "marks possible urgent symptoms with a red dot in the grid, and in words for a screen reader", :aggregate_failures do
+          create(:visit_summary, intake_form: create(:intake_form, appointment: appointment, main_symptom: "Chest pain"))
+          get availability_slots_path
+
+          expect(link_in("#week-grid").at_css(".urgent-dot")).to be_present
+          expect(link_in("#week-grid")["aria-label"]).to include("possible urgent symptoms")
+          expect(link_in("#week-list").text.squish).to include("possible urgent symptoms")
+        end
+
+        it "has no red dot without red flags" do
+          create(:visit_summary, intake_form: create(:intake_form, appointment: appointment))
+          get availability_slots_path
+
+          expect(link_in("#week-grid").at_css(".urgent-dot")).to be_nil
+        end
+      end
+
       it "shows \"Free\" again when the appointment was cancelled (BR-031)" do
         cancelled = create(:availability_slot, doctor: doctor, starts_at: at(11, 9, 30))
         create(:appointment, :cancelled, availability_slot: cancelled)
@@ -132,9 +190,12 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
           count
         end
 
-        create(:appointment, availability_slot: free)
+        create(:visit_summary, intake_form: create(:intake_form, appointment: create(:appointment, availability_slot: free)))
         before_more = queries_for_page
-        [ 10, 11, 12 ].each { |hour| create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, hour))) }
+        [ 10, 11, 12 ].each do |hour|
+          booked = create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, hour)))
+          create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: booked)) # c) forms and summaries too
+        end
 
         expect(queries_for_page).to eq(before_more)
       end

@@ -1,0 +1,29 @@
+/ The AI summary in its three states (BR-051). The labels follow the doctor's language; the summary text follows the
+/ form's (BR-073).
+section#ai-summary class="card grid gap-3" aria-labelledby="ai-summary-title"
+  h2#ai-summary-title class="text-lg font-semibold" = t(".title")
+  - if form.nil?
+    p class="text-muted" = t(".no_form")
+  - elsif summary.nil?
+    / A form sent before the AI summary existed (PR #49): none was made, and nothing is backfilled.
+    p class="text-muted" = t(".none")
+  - elsif summary.ready?
+    / BR-056: always with the label.
+    p class="badge badge-info justify-self-start whitespace-normal" = t(".label")
+    / From an LLM, and it quotes the patient: plain escaped text (never html_safe, never Markdown). New lines are
+    / kept by CSS, not by turning text into HTML. lang: a screen reader reads it in the form's language.
+    p#summary-text class="whitespace-pre-line break-words" lang=form.locale = summary.content
+  - elsif summary.failed?
+    p class="text-urgent" = summary_error_message(summary.error_code)
+  - else
+    p class="text-muted" = t(".pending")
+    / The simplest update: the doctor reloads (PRD "Later": live updates with Turbo Streams).
+    = link_to t(".check_again"), schedule_appointment_path(appointment), class: "btn btn-secondary btn-sm justify-self-start"
+    - if summary.retriable?
+      p class="text-muted" = t(".stuck")
+
+  / BR-052: a failed summary, or one pending too long; only the appointment's doctor, never for a cancelled one.
+  - if summary&.retriable? && policy(appointment).retry_summary?
+    = button_to t(".retry"), summary_retry_schedule_appointment_path(appointment), method: :post,
+        class: "btn btn-primary btn-sm", form: { class: "justify-self-start" },
+        data: { turbo_submits_with: t(".retrying") }

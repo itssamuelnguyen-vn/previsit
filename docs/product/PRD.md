@@ -209,6 +209,8 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
 - Reset the demo data on a schedule (deployed demo)
 - Decide whether to show the demo login details on the sign-in page
+- Live updates of the doctor's appointment page when a summary is ready (Turbo Streams broadcast from the job, which
+  needs Action Cable with Redis in production); v0.2 has a "Check again" link instead
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)

@@ -163,6 +163,7 @@ vi:
     slot:
       free: Trống
       booked: Đã đặt
+      appointment_label: "Đã đặt, %{time}: %{state}. Mở lịch hẹn."
       past: Đã qua
       delete: "Xoá khung giờ %{time}"
       confirm_delete: "Xoá khung giờ %{time}?"
@@ -226,6 +227,9 @@ vi:
       too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
   intake_forms:
     visit: "%{doctor} · %{time}"
+    answers:
+      severity_value: "%{value} / 10"
+      none: "—"
     new:
       title: Phiếu khám trước
       demo_notice: Đây là bản demo. Đừng nhập thông tin sức khoẻ thật.
@@ -241,11 +245,55 @@ vi:
       title: Phiếu khám của bạn
       emergency: Nếu đây là trường hợp khẩn cấp, hãy gọi 115 ngay.
       mentions: "Phiếu của bạn có nhắc tới %{signs}."
-      severity_value: "%{value} / 10"
-      none: "—"
       sent_at: "Đã gửi lúc %{time}."
       read_only: Phiếu đã gửi không thể sửa.
       back: Về lịch hẹn của tôi
+  visit_summaries:
+    errors:
+      rate_limited: Dịch vụ AI tạm thời đã dùng hết hạn mức. Vui lòng thử lại sau vài phút.
+      timeout: Dịch vụ AI phản hồi quá lâu. Vui lòng thử lại.
+      unavailable: Dịch vụ AI hiện không truy cập được. Vui lòng thử lại sau.
+      not_configured: Máy chủ chưa được cấu hình tóm tắt AI. Vui lòng liên hệ quản trị viên.
+      rejected: Dịch vụ AI từ chối yêu cầu này. Thử lại có thể không giúp được; vui lòng đọc câu trả lời của bệnh nhân.
+      empty_response: Dịch vụ AI không trả về bản tóm tắt. Vui lòng thử lại, hoặc đọc câu trả lời của bệnh nhân.
+      unexpected: Đã có lỗi khi tạo bản tóm tắt. Vui lòng thử lại.
+    states:
+      no_form: Chưa có phiếu
+      none: Không có bản tóm tắt
+      pending: Đang tóm tắt
+      ready: Đã có tóm tắt
+      failed: Tóm tắt lỗi
+      urgent: có thể có triệu chứng khẩn cấp
+  doctor_appointments:
+    show:
+      title: "Lịch hẹn lúc %{time}"
+      heading: "%{patient} · %{time}"
+      cancelled: Đã huỷ
+      late: Gửi muộn
+      urgent: Có thể có triệu chứng khẩn cấp.
+      mentions: "Phiếu có nhắc tới %{signs}."
+      answers_title: Câu trả lời của bệnh nhân
+      sent_at: "Đã gửi lúc %{time}."
+      form_not_sent_yet: Bệnh nhân chưa gửi phiếu khám.
+      form_none_cancelled: Lịch hẹn đã bị huỷ trước khi bệnh nhân gửi phiếu.
+      form_deadline_passed: Bệnh nhân đã không gửi phiếu trước hạn.
+      back: Về lịch làm việc
+    summary:
+      title: Tóm tắt bằng AI
+      label: Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân.
+      no_form: Bản tóm tắt sẽ được tạo khi bệnh nhân gửi phiếu.
+      none: Không có bản tóm tắt.
+      pending: Đang tạo bản tóm tắt, thường xong trong chưa tới một phút.
+      check_again: Kiểm tra lại
+      stuck: Sau 10 phút bản tóm tắt vẫn chưa xong. Bạn có thể thử lại.
+      retry: Thử lại
+      retrying: Đang thử lại…
+    summary_retry:
+      started: Đang tạo lại bản tóm tắt.
+      already_running: Bản tóm tắt đang được tạo.
+      already_ready: Bản tóm tắt đã có.
+      cancelled: Lịch hẹn đã huỷ, không tạo lại bản tóm tắt.
+      rate_limited: Bạn đã thử lại nhiều lần. Vui lòng đợi vài phút.
   activerecord:
     models:
       appointment:
