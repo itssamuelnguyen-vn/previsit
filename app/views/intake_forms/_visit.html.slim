@@ -1,0 +1,3 @@
+/ The page's subtitle: which visit this form belongs to.
+- slot = @appointment.availability_slot
+p.page-sub = t("intake_forms.visit", doctor: doctor_name(slot.doctor.doctor_profile.display_name), time: l(slot.starts_at, format: :slot))

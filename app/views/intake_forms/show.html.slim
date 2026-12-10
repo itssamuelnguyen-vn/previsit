@@ -1,0 +1,31 @@
+/ The sent form, read only (BR-043: a sent form cannot be changed).
+- content_for :title, t(".title")
+
+div.page-column
+  div
+    h1.page-title = t(".title")
+    = render "visit"
+
+  = render_flash_once
+
+  / BR-054: shown at once after sending, and every time the form is opened again.
+  - if @form.red_flags.any?
+    div#red-flag-alert class="flash flash-alert grid gap-1" role="alert"
+      b = t(".emergency")
+      span = t(".mentions", signs: @form.red_flags.map { t("red_flags.#{it}") }.to_sentence)
+
+  div class="card grid gap-4"
+    dl#intake-answers class="grid gap-3"
+      - { main_symptom: @form.main_symptom,
+          symptom_start: t("symptom_starts.#{@form.symptom_start}"),
+          severity: t(".severity_value", value: @form.severity),
+          current_medicines: @form.current_medicines,
+          allergies: @form.allergies,
+          other_notes: @form.other_notes }.each do |field, value|
+        div
+          dt class="text-sm font-semibold text-muted" = IntakeForm.human_attribute_name(field)
+          dd class="whitespace-pre-line break-words" = value.presence || t(".none")
+    p.hint = t(".sent_at", time: l(@form.created_at, format: :slot))
+    p.hint = t(".read_only")
+
+  = link_to t(".back"), appointments_path, class: "btn btn-secondary justify-self-start"

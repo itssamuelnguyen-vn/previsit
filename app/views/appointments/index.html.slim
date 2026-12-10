@@ -19,7 +19,8 @@ div class="flex flex-wrap items-end justify-between gap-3"
     - @upcoming.each do |appointment|
       li class="card flex flex-wrap items-center gap-4"
         = render "appointment", appointment: appointment
-        div class="ml-auto"
+        div class="ml-auto flex flex-wrap items-center justify-end gap-2"
+          = render "form_state", appointment: appointment
           - if appointment.cancellable?
             / A form with PATCH (button_to), not a link: cancelling changes data. Turbo asks first.
             / Every button says "Cancel"; aria-label says which appointment, for a screen reader's list of buttons.

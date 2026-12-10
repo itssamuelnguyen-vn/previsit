@@ -25,6 +25,8 @@ Rails.application.routes.draw do
     # "My appointments" and cancel (BR-024, BR-030): PATCH, not DELETE, because a cancelled appointment stays.
     resources :appointments, only: %i[ index create ] do
       patch :cancel, on: :member
+      # The patient's intake form (BR-040 to BR-045): one per appointment, sent once, then read only.
+      resource :intake_form, only: %i[ new create show ]
     end
 
     root "home#index"

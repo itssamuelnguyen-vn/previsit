@@ -46,7 +46,13 @@ class IntakeForm < ApplicationRecord
   # Whether the patient can still send the form: the "Fill in the form" button uses it; submit checks it again under
   # the lock.
   def self.open_for?(appointment)
-    appointment.booked? && appointment.intake_form.nil? && before_cutoff?(appointment)
+    appointment.booked? && !sent_for?(appointment) && before_cutoff?(appointment)
+  end
+
+  # Persisted only: `IntakeForm.new(appointment:)` also sets appointment.intake_form to the unsaved form (the automatic
+  # inverse of has_one / belongs_to), and that one is not sent.
+  def self.sent_for?(appointment)
+    appointment.intake_form&.persisted? || false
   end
 
   def self.before_cutoff?(appointment)
@@ -76,7 +82,7 @@ class IntakeForm < ApplicationRecord
   def sendable?
     if appointment.cancelled?
       errors.add(:base, :cancelled)
-    elsif appointment.intake_form.present?
+    elsif self.class.sent_for?(appointment)
       errors.add(:base, :already_sent)
     elsif !self.class.before_cutoff?(appointment)
       errors.add(:base, :too_late)

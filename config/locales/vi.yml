@@ -8,6 +8,17 @@ vi:
     general_practice: Đa khoa
     pediatrics: Nhi khoa
     dermatology: Da liễu
+  symptom_starts:
+    today: Hôm nay
+    1_3_days: 1–3 ngày trước
+    4_7_days: 4–7 ngày trước
+    1_4_weeks: 1–4 tuần trước
+    over_1_month: Hơn 1 tháng trước
+  red_flags:
+    chest_pain: đau ngực
+    trouble_breathing: khó thở
+    fainting: ngất xỉu
+    heavy_bleeding: chảy máu nhiều
   authorization:
     not_authorized: Bạn không có quyền thực hiện việc này.
   layout:
@@ -45,7 +56,7 @@ vi:
           body: Chọn bác sĩ và một khung giờ còn trống.
         form:
           title: Điền phiếu khám
-          body: Kể triệu chứng, bắt đầu từ khi nào và nặng ra sao. Bạn có thể sửa đến 10 phút trước giờ hẹn.
+          body: Kể triệu chứng, bắt đầu từ khi nào và nặng ra sao. Gửi một lần, chậm nhất 10 phút trước giờ hẹn.
         ready:
           title: Bác sĩ đã sẵn sàng
           body: Bác sĩ đọc bản tóm tắt ngắn do AI viết lại từ lời bạn. AI không đưa ra chẩn đoán.
@@ -183,6 +194,12 @@ vi:
       done: Đã qua
     appointment:
       cancelled_on: "Đã huỷ ngày %{date}"
+    form_state:
+      needed: Cần điền phiếu
+      fill_in: Điền phiếu khám
+      sent: Đã gửi phiếu
+      view: Xem phiếu
+      not_sent: Chưa gửi phiếu
     new:
       title: Đặt lịch khám
       rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
@@ -207,6 +224,28 @@ vi:
       cancelled: "Đã huỷ lịch hẹn lúc %{time}."
       already_cancelled: Lịch hẹn này đã được huỷ trước đó.
       too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
+  intake_forms:
+    visit: "%{doctor} · %{time}"
+    new:
+      title: Phiếu khám trước
+      demo_notice: Đây là bản demo. Đừng nhập thông tin sức khoẻ thật.
+      late_notice: Bạn đang gửi phiếu khi chỉ còn chưa tới 1 giờ là đến giờ khám. Phiếu vẫn được nhận và bác sĩ sẽ thấy dấu "gửi muộn".
+      choose: Chọn…
+      max_characters: "Tối đa %{count} ký tự"
+      severity_hint: 1 là rất nhẹ, 10 là nặng nhất bạn có thể hình dung.
+      submit: Gửi phiếu
+      send_once: Bạn chỉ gửi phiếu một lần. Sau khi gửi, phiếu không thể sửa.
+    create:
+      sent: Đã gửi phiếu khám. Bác sĩ sẽ đọc phiếu trước buổi khám.
+    show:
+      title: Phiếu khám của bạn
+      emergency: Nếu đây là trường hợp khẩn cấp, hãy gọi 115 ngay.
+      mentions: "Phiếu của bạn có nhắc tới %{signs}."
+      severity_value: "%{value} / 10"
+      none: "—"
+      sent_at: "Đã gửi lúc %{time}."
+      read_only: Phiếu đã gửi không thể sửa.
+      back: Về lịch hẹn của tôi
   activerecord:
     models:
       appointment:
@@ -222,6 +261,13 @@ vi:
         one: Hồ sơ bác sĩ
         other: Hồ sơ bác sĩ
     attributes:
+      intake_form:
+        main_symptom: Triệu chứng chính
+        symptom_start: Bắt đầu từ khi nào
+        severity: Mức độ (1–10)
+        current_medicines: Thuốc đang dùng
+        allergies: Dị ứng
+        other_notes: Ghi chú khác
       appointment:
         availability_slot: Khung giờ
         patient: Bệnh nhân

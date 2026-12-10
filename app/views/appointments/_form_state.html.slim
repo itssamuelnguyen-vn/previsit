@@ -1,0 +1,11 @@
+/ The intake form's state for one upcoming appointment (mock: "Form needed" / "Form sent"). The form and the slot are
+/ preloaded by the controller, so IntakeForm.open_for? runs no query here.
+- if appointment.intake_form
+  span class="badge badge-ok" = t("appointments.form_state.sent")
+  = link_to t("appointments.form_state.view"), appointment_intake_form_path(appointment), class: "btn btn-secondary btn-sm"
+- elsif IntakeForm.open_for?(appointment)
+  span class="badge badge-warn" = t("appointments.form_state.needed")
+  = link_to t("appointments.form_state.fill_in"), new_appointment_intake_form_path(appointment), class: "btn btn-primary btn-sm"
+- else
+  / BR-043: less than 10 minutes before the visit, the form can no longer be sent.
+  span class="badge bg-sunk text-muted" = t("appointments.form_state.not_sent")
