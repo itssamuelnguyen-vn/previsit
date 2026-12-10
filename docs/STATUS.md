@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-08
+**Last updated:** 2026-12-10
 
 ## Done
 
@@ -98,26 +98,38 @@
       answered wrong: with the host check kept, returning the whole URL fails no spec (mutation test: 0
       failures); only removing both layers fails spec line 98 with `OpenRedirectError`. Lesson: when guessing
       which spec fails, walk the code line by line.
-  - Now: booking, in 3 PRs (owner's plan, 2026-12-08). PR 1, foundation (branch `feat/appointments-foundation`,
-    PR open): `appointments` table (partial unique index `index_appointments_on_slot_when_booked`, ADR-0001;
+  - Done: booking PR 1, foundation (PR #42, merged 2026-12-10): `appointments` table (partial unique index `index_appointments_on_slot_when_booked`, ADR-0001;
     `appointments_status_check`; `appointments_cancelled_at_check`), `Appointment` model with the ADR-0001
     uniqueness validation for a clear message, factory, database specs; BR-013: `soft_delete!` raises
     `AvailabilitySlot::HasBooking` for a booked slot, and the Schedule page shows why. The BR-013 race spec moved
     to PR 2 (owner's choice), so it uses the real booking code.
-  - Left for v0.1: booking PR 2 and PR 3. Release `v0.1.0` after that (`docs/release.md`).
+  - Done: new way of working (PR #43, 2026-12-10, owner's decision). Claude writes all code, business logic and
+    jobs included; at most 3 PRs per session. PR descriptions have no learning section any more: after each merged
+    PR Claude sums up its main points in the chat and in `notes/fyi.md` (local, in `.gitignore`). The notes for
+    every merged PR worth learning from (#5 to #43) were written on 2026-12-10, with a topic index.
+  - Now: booking PR 2, book a slot (branch `feat/book-a-slot`, PR open; owner's choices 2026-12-10: a model
+    method, plain GET links, race specs with real threads). `Appointment.book(slot:, patient:)` locks the slot,
+    then the patient, and refuses BR-013, BR-021, BR-023, BR-022 with one reason; BR-020 by the validation and the
+    index (`RecordNotUnique` rescued outside the transaction). `spec/models/booking_race_spec.rb` runs delete and
+    booking (both orders) and two patients on one slot in two threads with two connections (transactional tests
+    off for that file); mutation-tested. The booking page `/book` (doctor, day, time, confirm) loads in a fixed
+    number of queries (N+1 spec); `AppointmentPolicy` (patients only); `AvailabilitySlotPolicy::BookableScope`
+    for the free slots, separate from `Scope` so the Schedule page still answers 404 to patients. "Book a visit"
+    in the header and on the home page. A booking lands on the home page until "My appointments" exists (PR 3).
+  - Left for v0.1: booking PR 3, the owner's browser check, release `v0.1.0` (`docs/release.md`).
+  - Scope cuts proposed on 2026-12-10, **waiting for the owner's choice**: "Booked" on the Schedule page moves to
+    F-06 (v0.2); v0.2 intake form sent once, not editable (would change ADR-0002); v1.0 F-08 trimmed to `noindex`
+    plus title and description, the rest to "Later".
 
 ## Next 3 tasks
 
-1. Booking PR 2, book a slot: Claude writes all of it (owner's decision, 2026-12-10: Claude writes all code):
-   the booking page from the mock, `AppointmentPolicy`, the booking logic (BR-020 to BR-023: one transaction,
-   `slot.lock!` then `patient.lock!`, rescue `RecordNotUnique` outside it) and the specs. Includes the BR-013
-   race spec (delete and booking at the same time). Then PR 3: my appointments and cancel (BR-024, BR-030 to
-   BR-032), and "Booked" on the Schedule page.
+1. Merge booking PR 2 after the owner's browser check (EN and VI, desktop and phone). Then booking PR 3: "My
+   appointments" (`AppointmentPolicy::Scope`, BR-003), cancel (BR-024, BR-030 to BR-032, under the slot lock),
+   the booking lands there instead of the home page, and "Booked" on the Schedule page (unless cut, see above).
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
-3. A small spec for the second layer of `internal_path`: a stored URL on the same host but another port (for
-   example `http://www.example.com:8080/en/schedule`) must redirect to the path on the current port. Today no
-   spec covers "keep only the path" (the mutation test above passed). Can go into the booking PR or its own.
+3. The owner decides the scope cuts above, so v0.2 (intake form, AI summary) can start; it is already late
+   (target 2026-12-13). Also open: a spec for the second layer of `internal_path` (same host, another port).
 
 Later (not blocking v0.1):
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
