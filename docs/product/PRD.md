@@ -207,8 +207,11 @@ Decided on 2026-12-08, so the work needs no new questions:
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
-- Reset the demo data on a schedule (deployed demo)
-- Decide whether to show the demo login details on the sign-in page
+- Reset the demo data every night on the deployed demo: visitors share `patient1` (one-click demo sign in) and will reach
+  the limit of 3 upcoming appointments (BR-022)
+- One date format across the app (today a few pages spell dates differently)
+- A separate free-text field for the patient's own story, apart from "other notes"
+- The AI summary in the doctor's language, not the language of the form (today BR-073)
 - Live updates of the doctor's appointment page when a summary is ready (Turbo Streams broadcast from the job, which
   needs Action Cable with Redis in production); v0.2 has a "Check again" link instead
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to

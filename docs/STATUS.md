@@ -176,7 +176,13 @@
   the form's language, restating only. Keys live in development credentials, never in Git, even encrypted
   (`docs/release.md`, "Credentials").
 
-  **PR 3, the doctor's appointment page: code done on 2026-12-10, PR open** (branch `feat/doctor-appointment-page`,
+  **UI/UX polish before v0.2.0 (owner's and advisor's walkthrough, 2026-12-10)**, in three PRs: A, the demo is
+  ready (free times for every doctor, patient1 with room to book, one-click demo sign in behind `DEMO_LOGIN`); B,
+  UX (patients land on My appointments, the doctor's page puts the date first and the summary before the answers,
+  visible states and "Urgent" on the Schedule grid, the form deadline and a quieter Cancel); C, a more useful
+  summary (a free-text "in your own words" field, a one-line digest plus 2-4 points). PR A is open.
+
+  **PR 3, the doctor's appointment page: merged on 2026-12-10 (PR #50)** (branch `feat/doctor-appointment-page`,
   owner's plan and answers of 2026-12-10). `/schedule/appointments/:id` in `DoctorAppointmentsController`, loaded
   through a separate `AppointmentPolicy::DoctorScope` (another doctor's appointment and any appointment for a
   patient are a 404; `Scope` untouched, so the patient's pages stay 404 for doctors). The page: patient email,

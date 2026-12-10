@@ -69,6 +69,9 @@ API keys never go to Git, **not even encrypted**: the repository will be public.
   `bin/rails runner 'puts Rails.application.credentials.dig(:gemini, :api_key).present?'`. Restart `bin/dev`
   (the web server and Sidekiq read credentials at boot).
 - **Test and CI.** No key: no spec calls the LLM (`CLAUDE.md`).
+- **Demo sign in (`DEMO_LOGIN`).** The "Try as a patient / doctor" buttons sign in the seeded `patient1` and
+  `doctor1` with one click, no password. On by default in development; off in test and production unless
+  `DEMO_LOGIN=1`. Off, the route does not exist (404). Turn it on only for a public demo with fake data (BR-060).
 - **Production.** Decided with the deploy (v1.0), for example an environment variable set on the host.
 - `config/credentials.yml.enc` stays as generated (it holds `secret_key_base`); do not add API keys to it.
 
