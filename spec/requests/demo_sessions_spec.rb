@@ -89,12 +89,35 @@ RSpec.describe "Demo sign in", type: :request do
       expect(response).to redirect_to(availability_slots_url)
     end
 
-    it "only knows the two demo roles: anything else is a 404, never another account", :aggregate_failures do
-      post "/en/demo_login/admin"
+    it "only knows the two demo roles: anything else is a 404 and signs nobody in", :aggregate_failures do
+      expect { post "/en/demo_login/admin" }.not_to change(Session, :count)
       expect(response).to have_http_status(:not_found)
+    end
 
-      post "/en/demo_login/patient", params: { email_address: "someone@example.com" }
-      expect(response).to redirect_to(root_url) # the param is ignored: still patient1
+    # Advisor's review: the account comes from the fixed role only, never from the request. Whatever email or id is
+    # sent, the session belongs to the seeded demo account; the other account gets no session.
+    context "when the request names another account" do
+      let!(:other_patient) { create(:user, email_address: "someone@example.com") }
+      let!(:other_doctor) { create(:user, :doctor, email_address: "other.doctor@example.com") }
+
+      def foreign_params(user)
+        { email_address: user.email_address, user_id: user.id, id: user.id,
+          user: { id: user.id, email_address: user.email_address }, session: { user_id: user.id } }
+      end
+
+      it "still signs in the demo patient, never the other patient", :aggregate_failures do
+        post demo_login_path(role: "patient"), params: foreign_params(other_patient)
+
+        expect(Session.last.user).to eq(patient)
+        expect(other_patient.sessions).to be_empty
+      end
+
+      it "still signs in the demo doctor, never the other doctor", :aggregate_failures do
+        post demo_login_path(role: "doctor"), params: foreign_params(other_doctor)
+
+        expect(Session.last.user).to eq(doctor)
+        expect(other_doctor.sessions).to be_empty
+      end
     end
 
     it "routes /demo_login while on" do
