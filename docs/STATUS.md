@@ -130,10 +130,17 @@
     so another patient's appointment is a 404. A booking lands on "My appointments"; "My appointments" in the
     header. The Schedule page shows "Booked" / "Đã đặt" with no delete button (preloaded `booked_appointment`,
     no N+1). `data-model.md` has "Cancel an appointment".
-  - Left for v0.1: the owner's browser check of PR 3, then release `v0.1.0` (`docs/release.md`).
-  - Scope cuts proposed on 2026-12-10, **waiting for the owner's choice**: v0.2 intake form sent once, not
-    editable (would change ADR-0002); v1.0 F-08 trimmed to `noindex` plus title and description, the rest to
-    "Later". (The third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it stays in PR 3.)
+    The owner checked it in the browser on 2026-12-10, all correct: the list, cancel, BR-030 (page and server),
+    BR-031, "Past and cancelled", "Booked" on the Schedule page, IDOR → 404, doctors kept out of /appointments.
+    Fixed after that review: the Cancel button's aria-label has the date and time; a second cancel raises
+    `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
+    success (spec); on a phone the date block stays left of the text.
+  - Left for v0.1: merge PR 3, then release `v0.1.0` (`docs/release.md`).
+  - Scope cuts proposed on 2026-12-10, **paused by the owner, to discuss later**: (1) v0.2 intake form sent once,
+    not editable (versions, `skipped` and "stale" to "Later"; ADR-0002 would become Deferred); (2) v1.0 F-08
+    trimmed: keep `noindex`, title and description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags
+    with `public/icon.png` (a LinkedIn link keeps its preview card); cut canonical, `hreflang` and the designed
+    `og:image`. (A third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it is in PR 3.)
 
 ## Next 3 tasks
 
@@ -141,8 +148,16 @@
    the BR-030 text, "Booked" on the Schedule page. Fix what comes up, then merge.
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
-3. The owner decides the scope cuts above, so v0.2 (intake form, AI summary) can start; it is already late
-   (target 2026-12-13). Also open: a spec for the second layer of `internal_path` (same host, another port).
+3. Discuss the paused scope cuts, then start v0.2 (intake form, AI summary, the doctor's appointment page
+   below); it is already late (target 2026-12-13). Also open: a spec for the second layer of `internal_path`
+   (same host, another port).
+
+Planned for v0.2 (owner's request, 2026-12-10):
+- **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
+  appointment with who the patient is, their intake form and the AI summary (status, "AI-generated" label,
+  BR-056). Only the doctor of that appointment may open it (policy + `Scope`, another doctor's appointment is a
+  404). Patients have no name column yet (PRD "Later"), so "who" is the email for now; it is shown to the doctor
+  only and never sent to the LLM (BR-055).
 
 Later (not blocking v0.1):
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
