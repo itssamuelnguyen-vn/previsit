@@ -16,22 +16,23 @@ section class="grid gap-3 min-w-0" aria-labelledby="booking-days-title"
       - else
         span#booking-week-next class="btn btn-secondary btn-sm opacity-40" aria-disabled="true" aria-label=t("appointments.new.next_week") ›
 
-  / On a phone the strip scrolls sideways.
-  nav#booking-days class="flex gap-2 overflow-x-auto snap-x pb-1" aria-labelledby="booking-days-title"
+  / On a phone the strip scrolls sideways. A list to choose from, not site navigation: the section names it.
+  ul#booking-days class="flex gap-2 overflow-x-auto snap-x pb-1 list-none p-0"
     - page.week.days.each do |day|
-      - if page.open_day?(day)
-        - chosen = day == page.day
-        = link_to book_path(doctor: page.doctor.id, week: page.week, day: day.iso8601),
-            class: class_names(link_class, "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
-            aria: { current: ("true" if chosen) } do
-          span = l(day, format: :weekday)
-          '
-          b = l(day, format: :day_month)
-      - else
-        span class=class_names(link_class, "border-line bg-sunk text-muted opacity-50") aria-disabled="true"
-          span = l(day, format: :weekday)
-          '
-          b = l(day, format: :day_month)
+      li class="shrink-0"
+        - if page.open_day?(day)
+          - chosen = day == page.day
+          = link_to book_path(doctor: page.doctor.id, week: page.week, day: day.iso8601),
+              class: class_names(link_class, "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+              aria: { current: ("true" if chosen) } do
+            span = l(day, format: :weekday)
+            '
+            b = l(day, format: :day_month)
+        - else
+          span class=class_names(link_class, "border-line bg-sunk text-muted opacity-50") aria-disabled="true"
+            span = l(day, format: :weekday)
+            '
+            b = l(day, format: :day_month)
 
   - if page.slots.any?
     div#booking-times class="grid gap-4" aria-label=t("appointments.new.step_time")

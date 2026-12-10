@@ -138,6 +138,16 @@ RSpec.describe "Appointments (booking page)", type: :request do
         expect(html.at_css("#booking-confirm button[type=submit], #booking-confirm input[type=submit]")["disabled"]).not_to be_nil # a boolean attribute: present, even when empty
       end
 
+      # Advisor's review: the doctors and the days are lists to choose from, not site navigation. The section around
+      # each one already names it; a <nav> with the same name was a second, duplicate landmark.
+      it "shows the doctors and the days as lists, not as navigation landmarks", :aggregate_failures do
+        get book_path
+
+        expect(html.css("turbo-frame#booking nav")).to be_empty
+        expect(html.css("ul#booking-doctors > li").size).to eq(2)
+        expect(html.css("ul#booking-days > li").size).to eq(7)
+      end
+
       it "loads its choices in a Turbo Frame that updates the URL" do
         get book_path
 
