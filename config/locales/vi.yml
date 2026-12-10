@@ -204,22 +204,30 @@ vi:
       closed: Hết hạn gửi phiếu
     new:
       title: Đặt lịch khám
-      rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
+      subtitle: Mỗi lần khám 30 phút. Giờ theo TP. Hồ Chí Minh.
+      remaining:
+        one: "Bạn có thể đặt thêm %{count} lịch hẹn."
+        other: "Bạn có thể đặt thêm %{count} lịch hẹn."
+      limit: "Bạn đã có %{max} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch trong Lịch hẹn của tôi để đặt giờ khác."
       step_doctor: 1. Bác sĩ
-      step_day: 2. Ngày
-      step_time: 3. Giờ
-      free_times:
-        one: "Còn %{count} khung giờ"
-        other: "Còn %{count} khung giờ"
-      no_free_times: Không còn giờ trống
+      step_day: 2. Ngày và giờ
+      step_time: Giờ khám
+      next: "Gần nhất: %{day} · %{time}"
+      none_in_30_days: Chưa có giờ trống trong 30 ngày tới
+      previous_week: Tuần trước
+      next_week: Tuần sau
+      morning: Buổi sáng
+      afternoon: Buổi chiều
       none_free_title: Hiện chưa có giờ trống nào.
       none_free_body: Bạn vui lòng quay lại sau.
-      doctor_none_free_title: "%{doctor} chưa có giờ trống trong 30 ngày tới."
-      doctor_none_free_body: Bạn hãy chọn bác sĩ khác hoặc quay lại sau.
+      doctor_none_week: "%{doctor} không có giờ trống trong tuần này."
+      doctor_none_week_hint: Bạn hãy xem tuần sau, hoặc chọn bác sĩ khác.
+      your_appointment: 3. Lịch hẹn của bạn
       chosen_time: "%{day} · %{from}–%{to}"
       chosen_doctor: "%{doctor} · %{specialty}"
       choose_time: Hãy chọn một giờ để đặt lịch.
-      submit: Đặt giờ này
+      submit: Xác nhận đặt lịch
+      form_reminder: Sau khi đặt, bạn nhớ điền phiếu khám trước giờ hẹn.
     create:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
     cancel:

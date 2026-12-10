@@ -13,8 +13,10 @@ class AppointmentsController < ApplicationController
   def new
     authorize Appointment
     bookable = policy_scope(AvailabilitySlot, policy_scope_class: AvailabilitySlotPolicy::BookableScope)
-    @page = BookingPage.new(bookable: bookable,
-                            doctor_id: params[:doctor], day: params[:day], slot_id: params[:slot])
+    # BR-022: how many more the patient may book. Appointment.book checks it again under the patient lock.
+    remaining = [ Appointment::MAX_UPCOMING - Current.user.appointments.upcoming.count, 0 ].max
+    @page = BookingPage.new(bookable: bookable, remaining: remaining, doctor_id: params[:doctor], week: params[:week],
+                            day: params[:day], slot_id: params[:slot])
   end
 
   def create
