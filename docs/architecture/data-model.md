@@ -300,11 +300,24 @@ If 0 rows change, someone else already changed the status: **stop** and do nothi
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
 3. Send only the form answers to the LLM (BR-055), and ask for the summary in the form's `locale` (BR-073).
 4. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
-5. Error: retry up to 3 times with backoff. After that, change the status to `failed` and save `error_code` (conditional) (BR-052).
+5. Retryable error (rate limit, timeout, outage): retry up to 3 times, waiting longer each time (`retry_on ...,
+   attempts: 4, wait: :polynomially_longer`): at most 4 LLM calls, because ruby_llm's own retries are off. After
+   that, change the status to `failed` and save `error_code` (conditional) (BR-052).
+6. Permanent error (no key or a bad one, a refused request, an empty or filtered answer): `failed` at once, with
+   its code.
+7. Any other error: `failed` with `unexpected`, reported with `Rails.error.report`, so a summary never stays
+   `pending` because of a bug. Sidekiq's own retries are off (`sidekiq_options retry: false`): only Active Job
+   retries.
+
+Code: `SummarizeIntakeFormJob`, `VisitSummaryWriter` (the only class that calls the LLM, ADR-0007). Every
+conditional update sets `updated_at` by hand, because `update_all` skips Rails' timestamps.
 
 ### Retry (doctor)
 
-`failed` → `pending` (conditional) and clear `error_code` in the same update. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not enqueue. No new row (BR-052).
+`failed` → `pending`, or `pending` → `pending` when `updated_at` is more than 10 minutes ago (a lost job: the
+queue was down when it was enqueued, or a worker was killed), in one conditional update that clears `error_code`
+and sets `updated_at`. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not
+enqueue. No new row (BR-052). Code: `VisitSummary#retry!`.
 
 Allowed only for a `failed` summary, and only by the **doctor of the appointment**. The Pundit policy enforces both.
 
@@ -316,6 +329,7 @@ stateDiagram-v2
     pending --> ready: LLM success
     pending --> failed: 3 retries failed
     failed --> pending: doctor presses Retry
+    pending --> pending: doctor presses Retry after 10 minutes (lost job)
 ```
 
 ## Open questions

@@ -20,6 +20,72 @@ RSpec.describe VisitSummary, type: :model do
       .to raise_error(ActiveRecord::CheckViolation, /visit_summaries_error_code_check/)
   end
 
+  # ADR-0002, point 7: every status change is a conditional update. update_all skips Rails' timestamps, so
+  # updated_at is set by hand (the stale-pending rule below reads it).
+  describe "status changes" do
+    before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
+
+    it "finish! makes a pending summary ready, once", :aggregate_failures do
+      travel 1.minute
+      expect(summary.finish!("Summary")).to be(true)
+      expect(summary.reload).to have_attributes(status: "ready", content: "Summary", updated_at: Time.current)
+      expect(summary.finish!("Another")).to be(false)
+      expect(summary.reload.content).to eq("Summary")
+    end
+
+    it "fail! makes a pending summary failed with a code, once", :aggregate_failures do
+      travel 1.minute
+      expect(summary.fail!("timeout")).to be(true)
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "timeout", updated_at: Time.current)
+      expect(summary.fail!("rejected")).to be(false)
+    end
+  end
+
+  # BR-052: the doctor's Retry (the button comes with the doctor's page). Also for a summary stuck pending: its job
+  # may never have run (Redis down when it was enqueued, a killed worker).
+  describe "#retry!" do
+    include ActiveJob::TestHelper
+
+    before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
+
+    it "sets a failed summary back to pending, clears its code and enqueues the job again", :aggregate_failures do
+      failed = create(:visit_summary, :failed)
+      travel 1.minute
+
+      expect(failed.retry!).to be(true)
+      expect(failed.reload).to have_attributes(status: "pending", error_code: nil, updated_at: Time.current)
+      expect(SummarizeIntakeFormJob).to have_been_enqueued.with(failed.id)
+    end
+
+    it "enqueues again a summary pending for more than 10 minutes, and restarts its clock", :aggregate_failures do
+      stuck = create(:visit_summary)
+      travel 11.minutes
+
+      expect(stuck.retry!).to be(true)
+      expect(stuck.reload.updated_at).to eq(Time.current)
+      expect(SummarizeIntakeFormJob).to have_been_enqueued.with(stuck.id)
+    end
+
+    it "leaves alone a summary pending for 10 minutes or less: its job may still be running", :aggregate_failures do
+      fresh = create(:visit_summary)
+      travel 10.minutes
+
+      expect(fresh.retry!).to be(false)
+      expect(SummarizeIntakeFormJob).not_to have_been_enqueued
+    end
+
+    it "leaves alone a ready summary" do
+      expect(create(:visit_summary, :ready).retry!).to be(false)
+    end
+
+    it "enqueues once when Retry is pressed twice" do
+      failed = create(:visit_summary, :failed)
+      2.times { VisitSummary.find(failed.id).retry! }
+
+      expect(SummarizeIntakeFormJob).to have_been_enqueued.once
+    end
+  end
+
   # One violation per example: after an error PostgreSQL refuses every later statement in the same transaction.
   describe "each state has exactly its own data" do
     it "rejects a ready summary without content (visit_summaries_content_check)" do
