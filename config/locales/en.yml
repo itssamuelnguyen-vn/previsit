@@ -157,8 +157,12 @@ en:
       created: Time slot added.
     destroy:
       deleted: Time slot deleted.
+      booked: This time slot is booked, so it cannot be deleted.
   activerecord:
     models:
+      appointment:
+        one: Appointment
+        other: Appointments
       availability_slot:
         one: Time slot
         other: Time slots
@@ -169,6 +173,10 @@ en:
         one: Doctor profile
         other: Doctor profiles
     attributes:
+      appointment:
+        availability_slot: Time slot
+        patient: Patient
+        status: Status
       user:
         email_address: Email
         password: Password
@@ -184,6 +192,10 @@ en:
         starts_at: Start time
     errors:
       models:
+        appointment:
+          attributes:
+            availability_slot_id:
+              already_booked: This time slot was just booked by someone else. Please choose another time.
         availability_slot:
           attributes:
             doctor:

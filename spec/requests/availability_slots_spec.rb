@@ -257,6 +257,17 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
       expect(html.at_css("#flash-notice").text).to include("Time slot deleted.")
     end
 
+    it "BR-013: refuses to delete a booked slot and says why", :aggregate_failures do
+      create(:appointment, availability_slot: slot)
+      sign_in_as(doctor)
+      delete availability_slot_path(slot)
+
+      expect(slot.reload).not_to be_deleted
+      expect(response).to redirect_to(availability_slots_path(week: "2026-12-14"))
+      follow_redirect!
+      expect(html.at_css("#flash-alert").text).to include("This time slot is booked, so it cannot be deleted.")
+    end
+
     it "BR-013: gives 404 for another doctor's slot and leaves it alone", :aggregate_failures do
       sign_in_as(other_doctor.tap { it.update!(password: "password123") })
       delete availability_slot_path(slot)
