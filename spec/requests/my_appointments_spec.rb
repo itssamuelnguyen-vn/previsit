@@ -77,6 +77,25 @@ RSpec.describe "My appointments", type: :request do
         expect(form.at_css("button, input[type=submit]")["aria-label"]).to eq("Cancel the appointment on Wed 9 Dec, 09:30")
       end
 
+      # The form's state next to each upcoming appointment (mock: "Form needed" / "Form sent").
+      it "shows the form's state: to fill in, sent, or deadline passed", :aggregate_failures do
+        create(:intake_form, appointment: tomorrow)
+        later = appointment_at(at(10, 14))
+        travel_to at(8, 10, 55) # 5 minutes before "soon": too late to send its form (BR-043)
+        get appointments_path
+
+        items = html.css("#upcoming-appointments > li")
+        soon_item = items.find { it.text.include?("11:00") }
+        tomorrow_item = items.find { it.text.include?("09:30") }
+        later_item = items.find { it.text.include?("14:00") }
+        expect(soon_item.text).to include("Form deadline passed")
+        expect(soon_item.at_css(".badge")["class"]).not_to include("urgent") # neutral, not red
+        expect(tomorrow_item.text).to include("Form sent")
+        expect(tomorrow_item.at_css("a[href='#{appointment_intake_form_path(tomorrow)}']").text).to eq("View form")
+        expect(later_item.text).to include("Form needed")
+        expect(later_item.at_css("a[href='#{new_appointment_intake_form_path(later)}']").text).to eq("Fill in the form")
+      end
+
       it "folds past and cancelled appointments below, newest first", :aggregate_failures do
         get appointments_path
 
@@ -114,7 +133,8 @@ RSpec.describe "My appointments", type: :request do
 
         before_more = queries_for_page
         other_doctor = create(:doctor_profile, specialty: "pediatrics").user
-        create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: other_doctor, starts_at: at(12, 9)))
+        with_form = create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: other_doctor, starts_at: at(12, 9)))
+        create(:intake_form, appointment: with_form)
         appointment_at(at(13, 9), :cancelled)
 
         expect(queries_for_page).to eq(before_more)

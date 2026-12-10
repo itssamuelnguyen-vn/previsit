@@ -85,6 +85,9 @@ file, never committed: `notes/` is in `.gitignore`). PR descriptions do not hold
 - Prefer request specs over controller specs. Write policy specs for every Pundit policy.
 - Enforce important rules in the database too (unique indexes, foreign keys, NOT NULL).
 - Jobs must be idempotent (BR-057). Do not send names, emails or phone numbers to the LLM (BR-055).
+- Specs and CI never call the real LLM API, so CI runs with no API key. Job and request specs stub our own LLM
+  service class; the service's own spec stubs the library call, never the network. A free-tier 429
+  (`RESOURCE_EXHAUSTED`) is an ordinary retryable error (BR-052), with a spec.
 - Store times in UTC. Show them in `Asia/Ho_Chi_Minh` (BR-014).
 - Branches, commit messages (`type(scope): subject`, `Milestone:` footer), PRs and merges follow `CONVENTION.md`.
 - Never commit secrets. `config/master.key` stays out of Git.

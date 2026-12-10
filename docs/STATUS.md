@@ -144,26 +144,38 @@
 
   | Day | PR | Content | Rules |
   |---|---|---|---|
-  | 11 Dec | v0.2 PR 1, intake form | `intake_forms` table and model, the form page from "My appointments" (fields of BR-041), "late" mark (BR-042), locked 10 minutes before the visit and when cancelled (BR-043, BR-045), red flags by a keyword rule with the 115 message (BR-054) | BR-040 to BR-045, BR-054 |
-  | 12 Dec | v0.2 PR 2, AI summary | `visit_summaries` table, one summary per form by a unique index (BR-057), created `pending` in the form's transaction and the job enqueued after commit (BR-050), our own LLM service class around `ruby_llm` + Gemini, only the form content sent (BR-055), restate-only prompt (BR-053), 3 retries then `failed` (BR-052) | BR-050 to BR-057 |
+  | 11 Dec | v0.2 PR 1, intake form | `intake_forms` table and model (with `locale`, BR-073), the form page from "My appointments" (fields of BR-041), sent once, "late" mark (BR-042), the 10-minute cutoff and no sending when cancelled (BR-043, BR-045), red flags by a keyword rule with the 115 message (BR-054), the "demo, no real health information" notice (BR-062) | BR-040 to BR-045, BR-054, BR-062, BR-073 |
+  | 12 Dec | v0.2 PR 2, AI summary | `visit_summaries` table, one summary per form by a unique index (BR-057), created `pending` in the form's transaction and the job enqueued after commit (BR-050), our own LLM service class around `ruby_llm` + Gemini **free tier**, only the form content and its locale sent (BR-055, BR-073), restate-only prompt (BR-053), 3 retries then `failed`, a 429 `RESOURCE_EXHAUSTED` on the same path (BR-052); specs stub the service class, CI needs no key | BR-050 to BR-057, BR-073 |
   | 13 Dec | v0.2 PR 3, the doctor's appointment page | From a "Booked" slot on the Schedule page: the patient (email for now), the form, the summary with its status and the "AI-generated" label (BR-056), "Retry" on a failed summary (BR-052), the urgent mark (BR-054); only the doctor of the appointment (BR-004, BR-005; another doctor's is a 404); summary status on the Schedule page (US-11) | BR-004, BR-005, BR-051, BR-052, BR-056 |
 
-  **Scope cut in this plan (needs the owner's yes, because it changes ADR-0002):** the form is sent **once** and
-  cannot be edited. One form, one summary. Versions (BR-044), `skipped` (BR-058) and "stale" (BR-059) go to the
-  PRD "Later" list and ADR-0002 becomes "Deferred". Without this cut, the three days do not fit editing, versioned
-  summaries and their races; something else would have to go instead (for example "Retry" or the urgent mark).
+  **Scope cut, approved by the owner on 2026-12-10:** the form is sent **once** and cannot be edited. One form, one
+  summary. Versions (BR-044), `skipped` (BR-058) and "stale" (BR-059) are in the PRD "Later" list; ADR-0002 is
+  "Deferred", with what still applies and how to bring it back. Business rules v0.6.
+
+  **Summary language, decided by the owner on 2026-12-10 (BR-073):** the language the patient used to send the
+  form. `intake_forms.locale` (`en`/`vi`, NOT NULL, `intake_forms_locale_check`) comes from the request's locale;
+  the job puts it in the prompt. The "AI-generated" label, the status and "Retry" follow the doctor's UI language;
+  only the summary text follows the form.
   Also out of v0.2: the Sidekiq web dashboard (stays unmounted, "Later"), ADR-0006 and ADR-0007 (short, written
   with PR 2 only if time allows).
 
-  **Needed before PR 2:** (1) a Gemini API key from the owner, stored in Rails credentials, never in Git;
-  (2) the PRD open question "language of the AI summary" answered (proposal: the language the patient wrote in,
-  since the summary only restates their words).
+  **Needed before PR 2:** a Gemini API key from the owner, stored in Rails credentials (`bin/rails
+  credentials:edit`), never in Git.
+
+  **PR 1, intake form: code done on 2026-12-10, PR open** (branch `feat/intake-form`). `intake_forms` (answers in
+  jsonb with the BR-041 checks, `locale`, `red_flags` codes with a check constraint); `IntakeForm.submit` under the
+  appointment lock (the same lock as `cancel!`, so no form for an appointment cancelled a moment ago), sent once,
+  10-minute cutoff, a second send stopped by the unique index; red flags by English and Vietnamese keywords,
+  compared without accents; the form page with the BR-062 demo notice, the late notice and the 115 alert; "Form
+  needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
+  current medicines and allergies at 500 characters (they go to the LLM).
 
 ## Next 3 tasks
 
-1. The owner says yes or no to the v0.2 scope cut above (form sent once, ADR-0002 Deferred), answers the
-   summary-language question, and creates the Gemini API key.
-2. v0.2 PR 1, intake form (11 Dec), as in the plan above.
+1. The owner checks v0.2 PR 1 in the browser (EN and VI, desktop and phone): the form, the red-flag alert, the
+   demo and late notices, "My appointments"; then merge. Then the owner adds the Gemini API key to Rails
+   credentials (needed for PR 2).
+2. v0.2 PR 2, AI summary with Sidekiq (12 Dec), as in the plan above.
 3. v0.2 PR 2, AI summary with Sidekiq (12 Dec); then PR 3, the doctor's appointment page (13 Dec), and release
    `v0.2.0`. Still open, small: a spec for the second layer of `internal_path` (same host, another port).
 

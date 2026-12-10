@@ -4,7 +4,7 @@ class AppointmentsController < ApplicationController
   # "My appointments": upcoming first (soonest first), then past and cancelled ones, folded (newest first).
   def index
     authorize Appointment
-    appointments = policy_scope(Appointment).includes(availability_slot: { doctor: :doctor_profile })
+    appointments = policy_scope(Appointment).includes(:intake_form, availability_slot: { doctor: :doctor_profile })
                                             .sort_by { |appointment| appointment.availability_slot.starts_at }
     @upcoming, past = appointments.partition(&:upcoming?)
     @past = past.reverse
