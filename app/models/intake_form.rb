@@ -7,16 +7,16 @@ class IntakeForm < ApplicationRecord
   CUTOFF = 10.minutes        # BR-043: the form can be sent until 10 minutes before the visit
   LOCALES = %w[en vi].freeze # BR-073, intake_forms_locale_check
 
-  # BR-054: a keyword rule in code, not AI. Each code (stored in red_flags, intake_forms_red_flags_check) has words in
-  # English and Vietnamese, written without accents: the text is compared without its accents too (`plain`), because
-  # patients often type Vietnamese without them ("kho tho").
+  # BR-054: a keyword rule in code, not AI. Each code (stored in red_flags, intake_forms_red_flags_check) has phrases in
+  # English and in Vietnamese **with accents**; the plain form ("kho tho") is made from them when a patient types
+  # without accents. Matching is by whole words (see same_word?), so "ngạt" (blocked nose) is not "ngất" (fainting).
   RED_FLAGS = {
-    "chest_pain" => [ "chest pain", "pain in my chest", "chest tightness", "dau nguc", "tuc nguc" ],
+    "chest_pain" => [ "chest pain", "pain in my chest", "chest tightness", "đau ngực", "tức ngực" ],
     "trouble_breathing" => [ "trouble breathing", "shortness of breath", "short of breath", "can't breathe",
-                             "cannot breathe", "kho tho", "ngop tho", "hut hoi" ],
-    "fainting" => [ "faint", "fainted", "fainting", "passed out", "ngat", "xiu" ],
-    "heavy_bleeding" => [ "heavy bleeding", "bleeding heavily", "a lot of blood", "chay mau nhieu", "mat mau nhieu",
-                          "xuat huyet" ]
+                             "cannot breathe", "khó thở", "ngộp thở", "hụt hơi" ],
+    "fainting" => [ "faint", "fainted", "fainting", "passed out", "ngất", "xỉu" ],
+    "heavy_bleeding" => [ "heavy bleeding", "bleeding heavily", "a lot of blood", "chảy máu nhiều", "mất máu nhiều",
+                          "xuất huyết" ]
   }.freeze
 
   belongs_to :appointment
@@ -90,13 +90,33 @@ class IntakeForm < ApplicationRecord
     errors.empty?
   end
 
+  # Known limits (business-rules.md, BR-054): negation is not understood ("Không đau ngực" is flagged: a false alarm is
+  # safer than a missed one), and a word typed without accents can be several words ("ngat" is "ngạt" or "ngất"), so
+  # it is flagged too.
   def find_red_flags
-    text = plain([ main_symptom, other_notes ].compact.join(" "))
-    self.red_flags = RED_FLAGS.select { |_code, words| words.any? { |word| text.match?(/\b#{Regexp.escape(word)}\b/) } }.keys
+    words = words_of([ main_symptom, other_notes ].compact.join(" "))
+    self.red_flags = RED_FLAGS.select { |_code, phrases| phrases.any? { |phrase| contains_phrase?(words, words_of(phrase)) } }.keys
   end
 
-  # "Khó thở" -> "kho tho": lower case, accents removed (đ has no accent to remove, so it is swapped by hand).
-  def plain(text)
-    text.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").tr("đĐ", "dD").downcase
+  # The phrase's words, one after another, somewhere in the text.
+  def contains_phrase?(words, phrase)
+    words.each_cons(phrase.size).any? { |window| window.zip(phrase).all? { |word, keyword| same_word?(word, keyword) } }
+  end
+
+  # A word typed with any accent (or đ) must equal the keyword with its accents; a word typed with no accent at all
+  # must equal the keyword's plain form. "ngạt" vs "ngất": different. "ngat" vs "ngất": the same.
+  def same_word?(word, keyword)
+    plain(word) == word ? word == plain(keyword) : word == keyword
+  end
+
+  # Lower-case words, letters and digits only. NFC first: some keyboards send an accent as a separate mark (NFD).
+  # A curly apostrophe (phones) becomes a straight one, so "can’t" is "can't".
+  def words_of(text)
+    text.unicode_normalize(:nfc).downcase.tr("’", "'").scan(/[\p{L}\p{M}\p{N}']+/)
+  end
+
+  # "khó" -> "kho", "đau" -> "dau": accents removed (đ has no accent to remove, so it is swapped by hand).
+  def plain(word)
+    word.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").tr("đ", "d").unicode_normalize(:nfc)
   end
 end

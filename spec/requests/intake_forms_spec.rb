@@ -130,6 +130,9 @@ RSpec.describe "Intake forms", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(html.at_css("#intake_form_main_symptom_error").text).to eq("Please describe your main symptom.")
         expect(html.at_css("#intake_form_severity_error").text).to eq("Please choose how bad it is, from 1 to 10.")
+        # The group of radio buttons says it is invalid, with the value "true" (not an empty attribute).
+        expect(html.at_css("fieldset")["aria-invalid"]).to eq("true")
+        expect(html.at_css("fieldset")["aria-describedby"]).to eq("intake_form_severity_error")
       end
 
       it "BR-043: refuses a second form and shows the first one", :aggregate_failures do

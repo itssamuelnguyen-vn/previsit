@@ -38,7 +38,8 @@ div.page-column
 
     / A group of radio buttons: the legend names it, and a screen reader reads it with each choice.
     - severity_aria = field_error_attributes(@form, :severity, hint_id: "severity_hint")[:aria] || {}
-    fieldset aria-invalid=severity_aria[:invalid] aria-describedby=severity_aria[:describedby]
+    / Slim writes `true` as an empty attribute (aria-invalid=""), so the value is the text "true".
+    fieldset aria-invalid=("true" if severity_aria[:invalid]) aria-describedby=severity_aria[:describedby]
       legend.label
         = IntakeForm.human_attribute_name(:severity)
         span< aria-hidden="true" *

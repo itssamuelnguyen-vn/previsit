@@ -199,7 +199,7 @@ en:
       fill_in: Fill in the form
       sent: Form sent
       view: View form
-      not_sent: Form not sent
+      closed: Form deadline passed
     new:
       title: Book a visit
       rules: "30 minutes · starts at least 1 hour from now · up to %{max} upcoming appointments · times in Ho Chi Minh City"
@@ -295,17 +295,17 @@ en:
               already_sent: This form was already sent. A sent form cannot be changed.
             main_symptom:
               blank: Please describe your main symptom.
-              too_long: "Please keep it under %{count} characters."
+              too_long: "Up to %{count} characters."
             symptom_start:
               inclusion: Please choose when it started.
             severity:
               inclusion: Please choose how bad it is, from 1 to 10.
             current_medicines:
-              too_long: "Please keep it under %{count} characters."
+              too_long: "Up to %{count} characters."
             allergies:
-              too_long: "Please keep it under %{count} characters."
+              too_long: "Up to %{count} characters."
             other_notes:
-              too_long: "Please keep it under %{count} characters."
+              too_long: "Up to %{count} characters."
         appointment:
           attributes:
             base:

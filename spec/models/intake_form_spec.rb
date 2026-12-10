@@ -14,6 +14,17 @@ RSpec.describe IntakeForm, type: :model do
       expect(build(:intake_form, main_symptom: "a" * 500)).to be_valid
     end
 
+    it "states the limit plainly when a text is too long", :aggregate_failures do
+      form = build(:intake_form, main_symptom: "a" * 501, other_notes: "a" * 1001)
+      form.validate
+
+      expect(form.errors.messages_for(:main_symptom)).to eq([ "Up to 500 characters." ])
+      I18n.with_locale(:vi) do
+        form.validate
+        expect(form.errors.messages_for(:other_notes)).to eq([ "Tối đa 1000 ký tự." ])
+      end
+    end
+
     it "accepts only the fixed list for \"when it started\"" do
       expect(build(:intake_form, symptom_start: "last_year")).not_to be_valid
     end
@@ -64,26 +75,56 @@ RSpec.describe IntakeForm, type: :model do
     end
   end
 
-  # A keyword rule in code, not AI. Patients often type Vietnamese without its accents, so both must match.
+  # A keyword rule in code, not AI. Whole words only, never part of a word. A word typed with accents is compared with
+  # the accented keyword; a word typed with no accent at all with the keyword's plain form (patients often type
+  # Vietnamese without accents). So "ngạt" (blocked nose) is not "ngất" (fainting), but "ngat" could be either.
   describe "BR-054: red flags" do
-    def flags_for(**answers) = create(:intake_form, **answers).red_flags
+    def flags_for(text, locale: "vi") = create(:intake_form, main_symptom: text, locale: locale).red_flags
 
-    it "finds them in English", :aggregate_failures do
-      expect(flags_for(main_symptom: "Mild chest pain when climbing stairs")).to eq([ "chest_pain" ])
-      expect(flags_for(main_symptom: "Shortness of breath at night")).to eq([ "trouble_breathing" ])
+    it "does not mistake a word with other accents for a red flag", :aggregate_failures do
+      expect(flags_for("Ngạt mũi, sổ mũi")).to eq([])
+      expect(flags_for("đau một xíu")).to eq([])
     end
 
-    it "finds them in Vietnamese, with or without accents", :aggregate_failures do
-      expect(flags_for(main_symptom: "Tôi bị khó thở và đau ngực")).to contain_exactly("chest_pain", "trouble_breathing")
-      expect(flags_for(main_symptom: "hom qua bi ngat xiu")).to eq([ "fainting" ])
+    it "finds Vietnamese red flags typed with accents", :aggregate_failures do
+      expect(flags_for("Đau ngực")).to eq([ "chest_pain" ])
+      expect(flags_for("bị ngất hôm qua")).to eq([ "fainting" ])
+    end
+
+    it "finds Vietnamese red flags typed without accents, đ written as d", :aggregate_failures do
+      expect(flags_for("dau nguc")).to eq([ "chest_pain" ])
+      expect(flags_for("kho tho")).to eq([ "trouble_breathing" ])
+    end
+
+    it "accepts accents typed as separate marks (Unicode NFD)" do
+      expect(flags_for("Đau ngực".unicode_normalize(:nfd))).to eq([ "chest_pain" ])
+    end
+
+    it "needs the words of a phrase next to each other" do
+      expect(flags_for("đau lưng, ngực hơi tức")).to eq([])
+    end
+
+    it "flags \"Không đau ngực\" too: negation is not understood, and a false alarm is safer than a missed one" do
+      expect(flags_for("Không đau ngực")).to eq([ "chest_pain" ])
     end
 
     it "looks in the other notes too" do
-      expect(flags_for(other_notes: "Chảy máu nhiều sau khi nhổ răng")).to eq([ "heavy_bleeding" ])
+      expect(create(:intake_form, other_notes: "Chảy máu nhiều sau khi nhổ răng").red_flags).to eq([ "heavy_bleeding" ])
     end
 
-    it "finds nothing in an ordinary form" do
-      expect(flags_for(main_symptom: "Dry cough and a runny nose")).to eq([])
+    describe "in an English form" do
+      it "finds whole English words and phrases", :aggregate_failures do
+        expect(flags_for("Mild chest pain when climbing stairs", locale: "en")).to eq([ "chest_pain" ])
+        expect(flags_for("Shortness of breath at night", locale: "en")).to eq([ "trouble_breathing" ])
+        expect(flags_for("I fainted at work", locale: "en")).to eq([ "fainting" ])
+        expect(flags_for("I can’t breathe when I lie down", locale: "en")).to eq([ "trouble_breathing" ])
+      end
+
+      it "does not match part of a longer word", :aggregate_failures do
+        expect(flags_for("The rash is faintly red", locale: "en")).to eq([])
+        expect(flags_for("Chest x-ray was fine, no pain", locale: "en")).to eq([])
+        expect(flags_for("Dry cough and a runny nose", locale: "en")).to eq([])
+      end
     end
   end
 

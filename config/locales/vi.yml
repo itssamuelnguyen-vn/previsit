@@ -199,7 +199,7 @@ vi:
       fill_in: Điền phiếu khám
       sent: Đã gửi phiếu
       view: Xem phiếu
-      not_sent: Chưa gửi phiếu
+      closed: Hết hạn gửi phiếu
     new:
       title: Đặt lịch khám
       rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
@@ -295,17 +295,17 @@ vi:
               already_sent: Phiếu này đã được gửi. Phiếu đã gửi không thể sửa.
             main_symptom:
               blank: Vui lòng mô tả triệu chứng chính.
-              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+              too_long: "Tối đa %{count} ký tự."
             symptom_start:
               inclusion: Vui lòng chọn thời điểm bắt đầu.
             severity:
               inclusion: Vui lòng chọn mức độ từ 1 đến 10.
             current_medicines:
-              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+              too_long: "Tối đa %{count} ký tự."
             allergies:
-              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+              too_long: "Tối đa %{count} ký tự."
             other_notes:
-              too_long: "Vui lòng viết ngắn hơn %{count} ký tự."
+              too_long: "Tối đa %{count} ký tự."
         appointment:
           attributes:
             base:

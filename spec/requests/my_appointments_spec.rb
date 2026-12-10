@@ -78,7 +78,7 @@ RSpec.describe "My appointments", type: :request do
       end
 
       # The form's state next to each upcoming appointment (mock: "Form needed" / "Form sent").
-      it "shows the form's state: to fill in, sent, or too late", :aggregate_failures do
+      it "shows the form's state: to fill in, sent, or deadline passed", :aggregate_failures do
         create(:intake_form, appointment: tomorrow)
         later = appointment_at(at(10, 14))
         travel_to at(8, 10, 55) # 5 minutes before "soon": too late to send its form (BR-043)
@@ -88,7 +88,8 @@ RSpec.describe "My appointments", type: :request do
         soon_item = items.find { it.text.include?("11:00") }
         tomorrow_item = items.find { it.text.include?("09:30") }
         later_item = items.find { it.text.include?("14:00") }
-        expect(soon_item.text).to include("Form not sent")
+        expect(soon_item.text).to include("Form deadline passed")
+        expect(soon_item.at_css(".badge")["class"]).not_to include("urgent") # neutral, not red
         expect(tomorrow_item.text).to include("Form sent")
         expect(tomorrow_item.at_css("a[href='#{appointment_intake_form_path(tomorrow)}']").text).to eq("View form")
         expect(later_item.text).to include("Form needed")
