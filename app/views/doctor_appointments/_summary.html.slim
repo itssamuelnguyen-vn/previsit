@@ -2,8 +2,11 @@
 / form's (BR-073).
 section#ai-summary class="card grid gap-3" aria-labelledby="ai-summary-title"
   h2#ai-summary-title class="text-lg font-semibold" = t(".title")
-  - if summary.nil?
+  - if form.nil?
     p class="text-muted" = t(".no_form")
+  - elsif summary.nil?
+    / A form sent before the AI summary existed (PR #49): none was made, and nothing is backfilled.
+    p class="text-muted" = t(".none")
   - elsif summary.ready?
     / BR-056: always with the label.
     p class="badge badge-info justify-self-start whitespace-normal" = t(".label")

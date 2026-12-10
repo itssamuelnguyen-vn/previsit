@@ -10,7 +10,8 @@ module VisitSummariesHelper
     form = appointment.intake_form
     return :no_form if form.nil?
 
-    form.visit_summary&.status&.to_sym || :pending
+    # No summary: a form sent before the AI summary existed (PR #49); nothing is backfilled.
+    form.visit_summary&.status&.to_sym || :none
   end
 
   def urgent?(appointment)

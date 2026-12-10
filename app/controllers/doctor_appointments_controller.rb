@@ -15,16 +15,29 @@ class DoctorAppointmentsController < ApplicationController
   end
 
   def summary_retry
-    authorize @appointment, :retry_summary? # a cancelled appointment is refused here, even posted directly
+    authorize @appointment, :show_to_doctor?
+    # A cancelled appointment (a page left open, or a direct POST): no new summary. Said calmly, on its own page,
+    # rather than "not allowed" on the home page. retry_summary? refuses it too, as a second layer.
+    if @appointment.cancelled?
+      return redirect_to schedule_appointment_path(@appointment), notice: t(".cancelled"), status: :see_other
+    end
+
+    authorize @appointment, :retry_summary?
     # No form or no summary yet: nothing to retry, a 404 rather than a 500.
     summary = @appointment.intake_form&.visit_summary or raise ActiveRecord::RecordNotFound
 
-    # false: not failed and not stuck (a second click, or already ready). Said calmly, not as an error.
-    notice = summary.retry! ? t(".started") : t(".already_running")
-    redirect_to schedule_appointment_path(@appointment), notice: notice, status: :see_other
+    redirect_to schedule_appointment_path(@appointment), notice: retry_notice(summary), status: :see_other
   end
 
   private
+
+  # retry! is false when the summary is not failed and not stuck: say what is true now (a second click, or Try again
+  # pressed in an old tab after the summary became ready). Calm, not an error.
+  def retry_notice(summary)
+    return t(".started") if summary.retry!
+
+    summary.reload.ready? ? t(".already_ready") : t(".already_running")
+  end
 
   # Through DoctorScope: another doctor's appointment, or any appointment for a patient, is a 404 (BR-004, BR-005).
   def set_appointment

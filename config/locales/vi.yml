@@ -259,6 +259,7 @@ vi:
       unexpected: Đã có lỗi khi tạo bản tóm tắt. Vui lòng thử lại.
     states:
       no_form: Chưa có phiếu
+      none: Không có bản tóm tắt
       pending: Đang tóm tắt
       ready: Đã có tóm tắt
       failed: Tóm tắt lỗi
@@ -281,6 +282,7 @@ vi:
       title: Tóm tắt bằng AI
       label: Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân.
       no_form: Bản tóm tắt sẽ được tạo khi bệnh nhân gửi phiếu.
+      none: Không có bản tóm tắt.
       pending: Đang tạo bản tóm tắt, thường xong trong chưa tới một phút.
       check_again: Kiểm tra lại
       stuck: Sau 10 phút bản tóm tắt vẫn chưa xong. Bạn có thể thử lại.
@@ -289,6 +291,8 @@ vi:
     summary_retry:
       started: Đang tạo lại bản tóm tắt.
       already_running: Bản tóm tắt đang được tạo.
+      already_ready: Bản tóm tắt đã có.
+      cancelled: Lịch hẹn đã huỷ, không tạo lại bản tóm tắt.
       rate_limited: Bạn đã thử lại nhiều lần. Vui lòng đợi vài phút.
   activerecord:
     models:

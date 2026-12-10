@@ -259,6 +259,7 @@ en:
       unexpected: Something went wrong while writing the summary. Please try again.
     states:
       no_form: No form
+      none: No summary
       pending: Summary pending
       ready: Summary ready
       failed: Summary failed
@@ -281,6 +282,7 @@ en:
       title: AI summary
       label: AI summary, not a diagnosis. Please confirm with the patient.
       no_form: The summary is written once the patient sends the form.
+      none: No summary.
       pending: Preparing the summary. It is usually ready in under a minute.
       check_again: Check again
       stuck: The summary is still not ready after 10 minutes. You can try again.
@@ -289,6 +291,8 @@ en:
     summary_retry:
       started: The summary is being written again.
       already_running: The summary is already being prepared.
+      already_ready: The summary is already there.
+      cancelled: This appointment is cancelled, so its summary is not written again.
       rate_limited: You have retried many times. Please wait a few minutes.
   activerecord:
     models:

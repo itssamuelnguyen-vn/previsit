@@ -133,6 +133,15 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
           expect(link_in("#week-grid")["aria-label"]).to include("Summary ready")
         end
 
+        # 1) A form sent before the AI summary existed has none: not "pending".
+        it "says \"No summary\" for a sent form without a summary", :aggregate_failures do
+          create(:intake_form, appointment: appointment)
+          get availability_slots_path
+
+          expect(link_in("#week-list").text.squish).to include("No summary")
+          expect(link_in("#week-list").text.squish).not_to include("Summary pending")
+        end
+
         it "says when there is no form yet" do
           appointment
           get availability_slots_path

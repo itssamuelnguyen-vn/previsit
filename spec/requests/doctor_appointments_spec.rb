@@ -137,6 +137,23 @@ RSpec.describe "Doctor appointments", type: :request do
           end
         end
 
+        # 1) Forms sent before the AI summary existed (PR #49) have none; nothing is backfilled.
+        it "says \"No summary\" for a sent form without one, not that it is coming", :aggregate_failures do
+          form_for(appointment)
+          get schedule_appointment_path(appointment)
+
+          expect(html.at_css("#ai-summary").text).to include("No summary")
+          expect(html.at_css("#ai-summary").text).not_to include("once the patient sends the form")
+          expect(html.at_css("#ai-summary form")).to be_nil
+        end
+
+        it "says it in Vietnamese under /vi" do
+          form_for(appointment)
+          get schedule_appointment_path(appointment, locale: :vi)
+
+          expect(html.at_css("#ai-summary").text).to include("Không có bản tóm tắt")
+        end
+
         it "says a pending summary is being prepared, with a Check again link and no Retry", :aggregate_failures do
           summary_for(appointment)
           get schedule_appointment_path(appointment)
@@ -237,14 +254,30 @@ RSpec.describe "Doctor appointments", type: :request do
         expect(SummarizeIntakeFormJob).to have_been_enqueued.once
       end
 
-      it "leaves a ready summary alone" do
+      # 2) Two tabs: Try again pressed in an old tab after the summary became ready. The notice says what is true now.
+      it "leaves a ready summary alone and says it is already there (EN, VI)", :aggregate_failures do
         summary_for(appointment, :ready)
-        retry_summary
 
+        retry_summary
+        follow_redirect!
+        expect(html.at_css("#flash-notice").text).to eq("The summary is already there.")
+
+        post summary_retry_schedule_appointment_path(appointment, locale: :vi)
+        follow_redirect!
+        expect(html.at_css("#flash-notice").text).to eq("Bản tóm tắt đã có.")
         expect(SummarizeIntakeFormJob).not_to have_been_enqueued
       end
 
-      it "a) refuses a cancelled appointment, even posted directly", :aggregate_failures do
+      it "says a pending summary is still being prepared" do
+        summary_for(appointment)
+        retry_summary
+        follow_redirect!
+
+        expect(html.at_css("#flash-notice").text).to eq("The summary is already being prepared.")
+      end
+
+      # 3) Back to the appointment page with one calm notice, not "not allowed" on the home page.
+      it "a) refuses a cancelled appointment, even posted directly, back on its page with one calm notice", :aggregate_failures do
         summary = summary_for(appointment, :failed)
         appointment.update_columns(status: "cancelled", cancelled_at: Time.current)
 
@@ -252,7 +285,18 @@ RSpec.describe "Doctor appointments", type: :request do
 
         expect(summary.reload).to be_failed
         expect(SummarizeIntakeFormJob).not_to have_been_enqueued
-        expect(response).to redirect_to(root_path)
+        expect(response).to redirect_to(schedule_appointment_path(appointment))
+        follow_redirect!
+        expect(html.css(".flash").map { it.text.squish }).to eq([ "This appointment is cancelled, so its summary is not written again." ])
+      end
+
+      it "says it in Vietnamese under /vi" do
+        summary_for(appointment, :failed)
+        appointment.update_columns(status: "cancelled", cancelled_at: Time.current)
+        post summary_retry_schedule_appointment_path(appointment, locale: :vi)
+        follow_redirect!
+
+        expect(html.at_css("#flash-notice").text).to eq("Lịch hẹn đã huỷ, không tạo lại bản tóm tắt.")
       end
 
       it "b) gives 404, not a 500, when there is no form or no summary yet", :aggregate_failures do
