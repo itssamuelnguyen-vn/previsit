@@ -58,4 +58,35 @@ RSpec.describe "db/seeds.rb" do
       expect { load_seeds }.not_to have_enqueued_job(SummarizeIntakeFormJob)
     end
   end
+
+  # PR A (owner's plan, 2026-12-10): after db:seed:replant the demo must have free times and a patient who can book.
+  describe "free times and demo patients" do
+    def upcoming(email) = User.find_by!(email_address: email).appointments.upcoming.count
+
+    it "gives every doctor free times from tomorrow to the 14th day, Monday to Friday, 4 a day", :aggregate_failures do
+      load_seeds
+      days = (1..14).map { Time.zone.today + it }.reject { it.saturday? || it.sunday? }
+
+      User.doctor.each do |doctor|
+        free = AvailabilitySlot.bookable.where(doctor: doctor)
+        expect(free.map { it.starts_at.to_date }.uniq.sort).to eq(days)
+        expect(free.map { it.starts_at.strftime("%H:%M") }.uniq.sort).to eq(%w[09:00 09:30 14:00 14:30])
+      end
+    end
+
+    it "leaves patient1, the demo login, with fewer than 3 upcoming appointments, so they can still book (BR-022)",
+       :aggregate_failures do
+      load_seeds
+
+      expect(upcoming("patient1@example.com")).to eq(2)
+      patient1 = User.find_by!(email_address: "patient1@example.com")
+      expect(Appointment.book(slot: AvailabilitySlot.bookable.first, patient: patient1)).to be_persisted
+    end
+
+    it "gives patient2, background data, the business maximum of 3 upcoming appointments" do
+      load_seeds
+
+      expect(upcoming("patient2@example.com")).to eq(3)
+    end
+  end
 end

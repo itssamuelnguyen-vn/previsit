@@ -48,8 +48,26 @@ ActiveRecord::Base.transaction do
   end
 end
 
+# Free times for every doctor, so a visitor can book right after db:seed:replant: from tomorrow to the 14th day,
+# Monday to Friday, at 09:00, 09:30, 14:00 and 14:30 (inside the 30 days of BR-011). Counted from today; existing
+# slots are kept.
+FREE_TIMES = %w[09:00 09:30 14:00 14:30].freeze
+
+ActiveRecord::Base.transaction do
+  User.doctor.find_each do |doctor|
+    (1..14).map { Time.zone.today + it }.reject { it.saturday? || it.sunday? }.each do |day|
+      FREE_TIMES.each do |time|
+        hour, min = time.split(":").map(&:to_i)
+        AvailabilitySlot.active.find_or_create_by!(doctor: doctor, starts_at: day.in_time_zone.change(hour: hour, min: min))
+      end
+    end
+  end
+end
+
 # v0.2: demo appointments for Lan Pham's appointment page, in every summary state, so it can be shown with no API
-# key. Times are counted from today (two and three days ahead, 07:00 to 09:00, inside the 30 days of BR-011). Run
+# key. Times are counted from today (two and three days ahead, 07:00 to 08:30, apart from the free times). patient1,
+# the demo login, gets 2 upcoming appointments so a visitor can still book a third (BR-022); patient2, background
+# data only, gets the maximum of 3. Run
 # twice on one day, nothing is duplicated; run again days later, new days get new demo appointments.
 # Forms and summaries are created directly, not through IntakeForm.submit, so no job is enqueued and the LLM is
 # never called. Pressing "Try again" on one of them does call it, when a key is set. The summary texts copy the
@@ -66,11 +84,11 @@ DEMO_APPOINTMENTS = [
                current_medicines: "Honey and warm water", allergies: "" },
     content: "The main symptom is a sore throat and a dry cough. It started 1–3 days ago. The severity is 3 out of 10. " \
              "The current medicine is honey and warm water. There are no allergies. There are no other notes." },
-  { days: 2, time: "08:00", patient: "patient1@example.com", summary: :pending, locale: "en",
+  { days: 2, time: "08:00", patient: "patient2@example.com", summary: :pending, locale: "en",
     answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4 } },
   { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, locale: "vi",
     answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6 } },
-  { days: 3, time: "09:00", patient: "patient1@example.com", summary: nil } # booked, no form yet
+  { days: 3, time: "07:30", patient: "patient1@example.com", summary: nil } # booked, no form yet
 ].freeze
 
 ActiveRecord::Base.transaction do
