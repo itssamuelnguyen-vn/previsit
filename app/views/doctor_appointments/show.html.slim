@@ -4,11 +4,16 @@
 - slot = @appointment.availability_slot
 - content_for :title, t(".title", time: l(slot.starts_at, format: :clock))
 
+- week_path = availability_slots_path(week: ScheduleWeek.new(slot.starts_at.to_date))
+/ First, so the doctor can go back to the week without scrolling (owner's plan, PR B).
+= link_to t(".back"), week_path, class: "text-sm font-semibold justify-self-start"
+
 div
-  / The patient's email: users have no name yet (PRD "Later"). Shown to the doctor only, never sent to the LLM (BR-055).
-  h1 class="page-title break-words" = t(".heading", patient: @appointment.patient.email_address, time: l(slot.starts_at, format: :clock))
+  / The visit is the heading; the patient is the line under it. Their email: users have no name yet (PRD "Later").
+  / Shown to the doctor only, never sent to the LLM (BR-055).
+  h1.page-title = t(".heading", day: l(slot.starts_at.to_date, format: :weekday_day_month), time: l(slot.starts_at, format: :clock))
   p class="page-sub flex flex-wrap items-center gap-2"
-    span = l(slot.starts_at.to_date, format: :weekday_day_month)
+    span class="break-words" = @appointment.patient.email_address
     - if @appointment.cancelled?
       span class="badge bg-sunk text-muted" = t(".cancelled")
     / BR-042: computed from the time the form was sent, never stored.
@@ -23,7 +28,10 @@ div
     b = t(".urgent")
     span = t(".mentions", signs: @form.red_flags.map { t("red_flags.#{it}") }.to_sentence)
 
+/ The AI summary first, then the patient's own answers (owner's plan, PR B): on a wide screen left to right, on a
+/ phone top to bottom.
 div class="grid gap-5 md:grid-cols-2 md:items-start"
+  = render "summary", appointment: @appointment, summary: @summary, form: @form
   section#intake-form class="card grid gap-3" aria-labelledby="intake-form-title"
     h2#intake-form-title class="text-lg font-semibold" = t(".answers_title")
     - if @form
@@ -37,6 +45,4 @@ div class="grid gap-5 md:grid-cols-2 md:items-start"
       / BR-043: less than 10 minutes before the visit, the form can no longer be sent.
       p class="text-muted" = t(".form_deadline_passed")
 
-  = render "summary", appointment: @appointment, summary: @summary, form: @form
 
-= link_to t(".back"), availability_slots_path(week: ScheduleWeek.new(slot.starts_at.to_date)), class: "btn btn-secondary justify-self-start"

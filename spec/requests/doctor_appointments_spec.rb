@@ -53,12 +53,29 @@ RSpec.describe "Doctor appointments", type: :request do
     context "when the appointment's doctor opens it" do
       before { sign_in_as(lan) }
 
-      it "shows the patient and the visit", :aggregate_failures do
+      # PR B (owner's plan): the visit's date and time is the heading; the patient is the line under it.
+      it "titles the page with the visit's date and time, the patient on the line below", :aggregate_failures do
         get schedule_appointment_path(appointment)
 
         expect(response).to have_http_status(:ok)
-        expect(html.at_css("h1").text).to include("an.nguyen@example.com", "09:30")
-        expect(html.at_css(".page-sub").text).to include("Wednesday 9 December")
+        expect(html.at_css("h1").text.squish).to eq("Wednesday 9 December · 09:30")
+        expect(html.at_css(".page-sub").text).to include("an.nguyen@example.com")
+      end
+
+      it "starts with a link back to the schedule week of the visit" do
+        get schedule_appointment_path(appointment)
+
+        first_link = html.at_css("main a")
+        expect([ first_link.text.squish, first_link["href"] ])
+          .to eq([ "‹ Back to the schedule", availability_slots_path(week: "2026-12-07", locale: :en) ])
+      end
+
+      it "shows the AI summary before the patient's answers" do
+        summary_for(appointment, :ready)
+        get schedule_appointment_path(appointment)
+
+        ids = html.css("section#ai-summary, section#intake-form").map { it["id"] }
+        expect(ids).to eq(%w[ai-summary intake-form])
       end
 
       it "BR-054: puts the red flags first, as an alert, in the doctor's language", :aggregate_failures do

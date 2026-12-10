@@ -267,7 +267,7 @@ en:
   doctor_appointments:
     show:
       title: "Appointment at %{time}"
-      heading: "%{patient} · %{time}"
+      heading: "%{day} · %{time}"
       cancelled: Cancelled
       late: Late
       urgent: Possible urgent symptoms.
@@ -277,7 +277,7 @@ en:
       form_not_sent_yet: The patient has not sent the form yet.
       form_none_cancelled: The appointment was cancelled before a form was sent.
       form_deadline_passed: The patient did not send the form before the deadline.
-      back: Back to the schedule
+      back: "‹ Back to the schedule"
     summary:
       title: AI summary
       label: AI summary, not a diagnosis. Please confirm with the patient.

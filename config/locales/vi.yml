@@ -267,7 +267,7 @@ vi:
   doctor_appointments:
     show:
       title: "Lịch hẹn lúc %{time}"
-      heading: "%{patient} · %{time}"
+      heading: "%{day} · %{time}"
       cancelled: Đã huỷ
       late: Gửi muộn
       urgent: Có thể có triệu chứng khẩn cấp.
@@ -277,7 +277,7 @@ vi:
       form_not_sent_yet: Bệnh nhân chưa gửi phiếu khám.
       form_none_cancelled: Lịch hẹn đã bị huỷ trước khi bệnh nhân gửi phiếu.
       form_deadline_passed: Bệnh nhân đã không gửi phiếu trước hạn.
-      back: Về lịch làm việc
+      back: "‹ Về lịch làm việc"
     summary:
       title: Tóm tắt bằng AI
       label: Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân.
