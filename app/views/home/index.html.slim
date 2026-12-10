@@ -12,6 +12,7 @@ div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-cen
       div class="flex flex-wrap gap-3"
         = link_to t(".sign_up"), new_registration_path, class: "btn btn-primary"
         = link_to t(".sign_in"), new_session_path, class: "btn btn-secondary"
+      = render "shared/demo_login"
 
   / A sample appointment card: the paper card a patient gets at a clinic (docs/design)
   div class="rounded-card bg-soft text-soft-ink p-5 grid gap-2" aria-label=t(".example_label")

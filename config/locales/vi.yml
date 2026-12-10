@@ -294,6 +294,14 @@ vi:
       already_ready: Bản tóm tắt đã có.
       cancelled: Lịch hẹn đã huỷ, không tạo lại bản tóm tắt.
       rate_limited: Bạn đã thử lại nhiều lần. Vui lòng đợi vài phút.
+  demo_login:
+    title: Dùng thử bản demo
+    intro: Đăng nhập bằng tài khoản demo với dữ liệu giả, không cần mật khẩu.
+    as_patient: Vào vai bệnh nhân
+    as_doctor: Vào vai bác sĩ
+  demo_sessions:
+    create:
+      not_seeded: Tài khoản demo chưa được tạo.
   activerecord:
     models:
       appointment:
