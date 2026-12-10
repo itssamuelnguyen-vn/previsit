@@ -162,14 +162,20 @@
   **Needed before PR 2:** a Gemini API key from the owner, stored in Rails credentials (`bin/rails
   credentials:edit`), never in Git.
 
-  **PR 1 started** on branch `feat/intake-form` (2026-12-10): the docs commit with both decisions is pushed, no PR
-  yet (the session had used its PRs). The code continues there next session.
+  **PR 1, intake form: code done on 2026-12-10, PR open** (branch `feat/intake-form`). `intake_forms` (answers in
+  jsonb with the BR-041 checks, `locale`, `red_flags` codes with a check constraint); `IntakeForm.submit` under the
+  appointment lock (the same lock as `cancel!`, so no form for an appointment cancelled a moment ago), sent once,
+  10-minute cutoff, a second send stopped by the unique index; red flags by English and Vietnamese keywords,
+  compared without accents; the form page with the BR-062 demo notice, the late notice and the 115 alert; "Form
+  needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
+  current medicines and allergies at 500 characters (they go to the LLM).
 
 ## Next 3 tasks
 
-1. v0.2 PR 1, intake form (11 Dec), on branch `feat/intake-form` (docs done): `intake_forms` with `locale`,
-   the form page from "My appointments", send once, "late", the 10-minute cutoff, red flags.
-2. The owner creates the Gemini API key and stores it in Rails credentials (needed for PR 2).
+1. The owner checks v0.2 PR 1 in the browser (EN and VI, desktop and phone): the form, the red-flag alert, the
+   demo and late notices, "My appointments"; then merge. Then the owner adds the Gemini API key to Rails
+   credentials (needed for PR 2).
+2. v0.2 PR 2, AI summary with Sidekiq (12 Dec), as in the plan above.
 3. v0.2 PR 2, AI summary with Sidekiq (12 Dec); then PR 3, the doctor's appointment page (13 Dec), and release
    `v0.2.0`. Still open, small: a spec for the second layer of `internal_path` (same host, another port).
 
