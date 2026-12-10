@@ -108,11 +108,11 @@
 
 ## Next 3 tasks
 
-1. Booking PR 2, book a slot: Claude writes the booking page from the mock, the controller and the specs first
-   (failing); the owner writes `AppointmentPolicy` and the booking logic (BR-020 to BR-023: one transaction,
-   `slot.lock!` then `patient.lock!`, rescue `RecordNotUnique` outside it). Includes the BR-013 race spec
-   (delete and booking at the same time). Then PR 3: my appointments and cancel (BR-024, BR-030 to BR-032,
-   the owner writes the cancel rules), and "Booked" on the Schedule page.
+1. Booking PR 2, book a slot: Claude writes all of it (owner's decision, 2026-12-10: Claude writes all code):
+   the booking page from the mock, `AppointmentPolicy`, the booking logic (BR-020 to BR-023: one transaction,
+   `slot.lock!` then `patient.lock!`, rescue `RecordNotUnique` outside it) and the specs. Includes the BR-013
+   race spec (delete and booking at the same time). Then PR 3: my appointments and cancel (BR-024, BR-030 to
+   BR-032), and "Booked" on the Schedule page.
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
 3. A small spec for the second layer of `internal_path`: a stored URL on the same host but another port (for
