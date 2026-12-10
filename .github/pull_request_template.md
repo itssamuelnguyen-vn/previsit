@@ -18,7 +18,3 @@
 - [ ] Every new UI text is in both `config/locales/en.yml` and `vi.yml`
 - [ ] PRD / business rules / data model / ADR / STATUS.md updated where needed
 - [ ] No secrets and no real personal data
-
-## What you need to understand
-<at most 3 key points of this PR, one line each; then 1 check question. The owner merges only after explaining the
-3 points in their own words (CLAUDE.md)>

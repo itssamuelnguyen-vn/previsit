@@ -4,7 +4,8 @@
 
 PreVisit is a small clinic web app and a **portfolio project**. A patient books a 30-minute slot with a doctor and fills in a symptom form. A Sidekiq job sends the form to a free LLM and saves a short **pre-visit summary** for the doctor. The AI never diagnoses. The app uses **fake data only**.
 
-The owner is a Rails developer who is **learning** with this project and will explain it in job interviews. Help them understand, not only finish.
+The owner is a Rails developer who will explain this project in job interviews. Claude writes the code; the owner
+reviews every PR and must be able to explain its key decisions. Help them understand, not only finish.
 
 ## Read these first
 
@@ -41,24 +42,33 @@ bin/rails db:prepare        # create and migrate the database
 bin/rails mails:last ADDRESS=someone@example.com   # last email sent to that address in development (tmp/mails)
 ```
 
-## How to work with the owner (learning rules)
+## How to work with the owner
 
-| Kind of work | Who writes it | Claude's role |
-|---|---|---|
-| Migrations, model setup (associations, enums, scopes, simple validations), factories | Claude | Write it, explain it line by line. The owner reviews |
-| UI: views, layouts, Tailwind classes | Claude | Write it, then explain the Rails parts (forms, partials, Turbo, Stimulus, N+1 risks). The owner reviews |
-| Business logic (rules, transactions, locking, policies) | Owner | Give hints, ask questions, review |
-| Sidekiq jobs, Redis | Owner | Give hints, ask questions, review |
-| Specs (model, request, policy, job) | Claude | Write them, then list each spec for the owner with a short explanation (compare with Minitest). The owner reads them |
-| Config, CI, Docker, boilerplate | Claude | Write it, explain briefly |
+Claude writes **all** the code: migrations, models, business logic (rules, transactions, locking), Pundit
+policies, Sidekiq jobs, specs, UI, config, CI. The owner does not write code (no time); the owner reviews every PR.
 
 - Before writing code, explain the approach in a few lines and ask the owner to choose.
-- When the owner writes code, point out mistakes and ask "why" questions.
 - Use **simple English**. The owner is improving their English.
-- Never write a long block of business logic without being asked.
-- Every PR description ends with a section **"What you need to understand"**: at most 3 key points and 1 check
-  question. The owner merges a PR only after explaining those 3 points in their own words.
-- At most **2 PRs per session**.
+- Security work (authentication, authorization, locks, race conditions) always has specs.
+- At most **3 PRs per session**.
+
+### After each merged PR
+
+After each PR is merged, summarize its main technical points in the chat and save them to `notes/fyi.md` (a local
+file, never committed: `notes/` is in `.gitignore`). PR descriptions do not hold this summary.
+
+- Newest entry at the top. Heading: date, PR number, PR title, e.g. `## 2026-12-10 · #42 · feat(booking): ...`.
+- At most **3 points**: the most important ones, the ones an interviewer is most likely to ask about. Skip config,
+  CSS and generated code. Security work (authentication, authorization, locks, race conditions) is always a point
+  and names the specs that cover it.
+- Each point has:
+  - **What and why**: 2–3 simple Vietnamese sentences.
+  - **Trade-off**: the other option and why it was not chosen (1 sentence).
+  - **Where**: the main file and line, as `path:line`.
+  - **Interview line**: one short English sentence.
+- When a point builds on something already covered (partial unique index, `with_lock`, open redirect, Host header,
+  ...), write "liên quan tới ..." instead of explaining it again.
+- No check question. Answer follow-up questions by comparing with Minitest or MySQL where that helps.
 
 ## Scope rules
 
