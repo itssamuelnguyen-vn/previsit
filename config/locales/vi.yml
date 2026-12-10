@@ -194,6 +194,11 @@ vi:
       models:
         appointment:
           attributes:
+            base:
+              slot_unavailable: "Khung giờ này không còn trống. Bạn hãy chọn giờ khác."
+              too_soon: "Bạn chỉ có thể đặt khung giờ bắt đầu sau ít nhất 1 tiếng nữa. Bạn hãy chọn giờ muộn hơn."
+              same_time: "Bạn đã có một lịch hẹn vào giờ này. Bạn hãy chọn giờ khác."
+              too_many: "Bạn đã có %{count} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch hẹn để đặt giờ khác."
             availability_slot_id:
               already_booked: Khung giờ này vừa có người khác đặt. Bạn hãy chọn giờ khác.
         availability_slot:

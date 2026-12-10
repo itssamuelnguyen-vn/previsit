@@ -194,6 +194,11 @@ en:
       models:
         appointment:
           attributes:
+            base:
+              slot_unavailable: "This time is no longer available. Please choose another time."
+              too_soon: "You can book a time only if it starts in 1 hour or more. Please choose a later time."
+              same_time: "You already have an appointment at this time. Please choose another time."
+              too_many: "You already have %{count} upcoming appointments, the most you can have. Cancel one to book another time."
             availability_slot_id:
               already_booked: This time slot was just booked by someone else. Please choose another time.
         availability_slot:

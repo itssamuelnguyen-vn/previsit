@@ -221,10 +221,13 @@ BR-022: at most 3 upcoming active appointments. BR-023: no two active appointmen
 
 In **one** database transaction:
 
-1. Lock the slot row (`slot.lock!`).
+1. Lock the slot row (`slot.lock!`), then the patient row (`patient.lock!`).
 2. Check the slot is active (`deleted_at IS NULL`, BR-013) and starts in 1 hour or more (BR-021).
-3. Lock the patient row (`patient.lock!`). Check BR-022 and BR-023.
+3. Check BR-023, then BR-022.
 4. Insert the appointment with `status = 'booked'`.
+
+Code: `Appointment.book(slot:, patient:)`. A refused booking returns an unsaved appointment with one error that says
+why. Race specs with real threads: `spec/models/booking_race_spec.rb`.
 
 Rescue `ActiveRecord::RecordNotUnique` **outside** the transaction: another patient booked the slot first (BR-020, ADR-0001).
 
