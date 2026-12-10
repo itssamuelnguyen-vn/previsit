@@ -169,8 +169,12 @@
   (BR-061); `SummarizeIntakeFormJob`: idempotent, conditional updates with `updated_at` set by hand, `retry_on`
   4 attempts `:polynomially_longer`, `rescue_from StandardError` first (handler order), Sidekiq retries off;
   `VisitSummary#retry!` for a failed summary or one pending more than 10 minutes (BR-052, business rules v0.8).
-  **Needs the owner:** the Gemini API key in Rails credentials (`gemini: api_key:`), then a manual check that
-  `gemini-3.5-flash-lite` (the default, `VISIT_SUMMARY_MODEL` to change it) answers on the free tier.
+  The owner's real-key test (2026-12-10) found and fixed three problems in this PR: SQL logs inlined values
+  (Query Log Tags off in development), `with_thinking(false)` raised `ArgumentError` for this model (now effort
+  `:minimal`, a 1500-token cap, and unexpected errors logged), and the summary's `content` was not filtered (now
+  `/\Acontent\z/`, with a spec listing every health column). Both test summaries (EN, VI) came back `ready`, in
+  the form's language, restating only. Keys live in development credentials, never in Git, even encrypted
+  (`docs/release.md`, "Credentials").
 
   **Notes for PR 3** (the doctor's appointment page): show the summary as plain text, escaped as usual: never
   `html_safe`, never rendered as Markdown (it comes from an LLM, and the patient's words are in it); translate
