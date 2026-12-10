@@ -24,17 +24,32 @@ RSpec.describe VisitSummaryWriter do
     expect(write).to eq("Ho khan về đêm, 4–7 ngày, mức 4/10.")
   end
 
-  it "uses the configured Gemini model, a low temperature, a capped output and no thinking", :aggregate_failures do
+  it "uses the configured Gemini model, a low temperature, a 1500-token cap and minimal thinking", :aggregate_failures do
     write
 
     expect(RubyLLM).to have_received(:chat).with(model: Rails.configuration.x.visit_summary_model, provider: :gemini)
     expect(chat).to have_received(:with_temperature).with(0.2)
-    expect(chat).to have_received(:with_max_output_tokens).with(described_class::MAX_OUTPUT_TOKENS)
-    expect(chat).to have_received(:with_thinking).with(false) # thinking tokens would eat the output limit
+    expect(chat).to have_received(:with_max_output_tokens).with(1500)
+    expect(chat).to have_received(:with_thinking).with(effort: :minimal)
   end
 
-  it "the configured model exists in ruby_llm's model list (checked offline, no key needed)" do
-    expect(RubyLLM.models.find(Rails.configuration.x.visit_summary_model).provider).to eq("gemini")
+  # Offline checks against ruby_llm's real model registry: no key, no network. The doubles above only prove that a
+  # method exists; these prove the settings fit the configured model. with_thinking(false) passed the doubles and
+  # raised ArgumentError with the real model, because it has no way to turn thinking off.
+  describe "the settings fit the configured model in ruby_llm's registry" do
+    let(:model) { RubyLLM.models.find(Rails.configuration.x.visit_summary_model) }
+
+    it "is a Gemini model" do
+      expect(model.provider).to eq("gemini")
+    end
+
+    it "lists the thinking effort we ask for (ruby_llm passes it to Gemini without checking)" do
+      expect(model.reasoning_option_values(:effort)).to include(described_class::THINKING_EFFORT.to_s)
+    end
+
+    it "can write the output cap we ask for" do
+      expect(model.max_output_tokens).to be >= described_class::MAX_OUTPUT_TOKENS
+    end
   end
 
   describe "BR-053, BR-073: the instructions" do

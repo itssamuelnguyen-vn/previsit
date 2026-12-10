@@ -111,6 +111,19 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
       expect(Rails.error).to have_received(:report).with(an_instance_of(NoMethodError), hash_including(handled: true))
     end
 
+    # Rails.error.report alone left the error invisible in development (nothing subscribes there): the owner's
+    # real-key test failed with "unexpected" and no trace in any log.
+    it "logs an unexpected error's class and message at error level, never the answers or a backtrace", :aggregate_failures do
+      allow(writer).to receive(:call).and_raise(ArgumentError, "cannot disable thinking")
+      logged = []
+      allow(described_class.logger).to receive(:error) { |message| logged << message }
+      run_job
+
+      expect(logged.join).to include("summary #{summary.id} failed: unexpected (ArgumentError: cannot disable thinking)")
+      expect(logged.join).not_to include("Ho khan")
+      expect(logged.join).not_to include(".rb:")
+    end
+
     it "logs the error code and the original error, never the patient's answers (BR-061)", :aggregate_failures do
       allow(writer).to receive(:call).and_raise(VisitSummaryWriter::PermanentError.new("rejected"))
       logged = []

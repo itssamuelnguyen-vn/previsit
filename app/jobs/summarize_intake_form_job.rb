@@ -18,6 +18,9 @@ class SummarizeIntakeFormJob < ApplicationJob
   rescue_from StandardError do |error|
     # A bug, not the LLM: report it (Rails.error reaches any error tracker), and never leave the summary pending.
     Rails.error.report(error, handled: true, context: { visit_summary_id: arguments.first })
+    # Also the log: nothing subscribes to Rails.error in development, so without this line the error is invisible.
+    # Class and message only: no backtrace, never the answers (BR-061).
+    logger.error("SummarizeIntakeFormJob: summary #{arguments.first} failed: unexpected (#{error.class}: #{error.message})")
     fail_summary("unexpected")
   end
 

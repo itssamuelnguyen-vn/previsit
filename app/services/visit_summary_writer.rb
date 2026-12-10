@@ -18,8 +18,13 @@ class VisitSummaryWriter
   # Trying again would give the same answer (no key, refused request, empty answer): the summary fails at once.
   class PermanentError < Error; end
 
-  TEMPERATURE = 0.2       # low: restate, do not invent
-  MAX_OUTPUT_TOKENS = 600 # a short summary; also a cap on cost and on a runaway answer
+  TEMPERATURE = 0.2        # low: restate, do not invent
+  MAX_OUTPUT_TOKENS = 1500 # thinking tokens count against it too: room for both, and still a cap on a runaway answer
+  # Gemini 3.5 Flash-Lite already thinks at "minimal" by default (Google's docs). It is set on purpose, so a new
+  # default can never raise the cost or eat the output cap. Thinking cannot be turned off for this model: its
+  # registry entry has no "none" effort, and with_thinking(false) raised ArgumentError at ask (the owner's real-key
+  # test, 2026-12-10). ruby_llm passes the effort to Gemini without checking it; a spec checks the registry lists it.
+  THINKING_EFFORT = :minimal
 
   LANGUAGES = { "en" => "English", "vi" => "Vietnamese" }.freeze
 
@@ -52,7 +57,7 @@ class VisitSummaryWriter
                    .with_instructions("#{INSTRUCTIONS}Write the summary in #{LANGUAGES.fetch(locale.to_s)}.")
                    .with_temperature(TEMPERATURE)
                    .with_max_output_tokens(MAX_OUTPUT_TOKENS)
-                   .with_thinking(false) # thinking tokens count against the output cap and can leave no text
+                   .with_thinking(effort: THINKING_EFFORT)
                    .ask(form_text(answers))
 
     text = reply.content.to_s.strip
