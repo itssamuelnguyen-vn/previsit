@@ -107,7 +107,7 @@
     jobs included; at most 3 PRs per session. PR descriptions have no learning section any more: after each merged
     PR Claude sums up its main points in the chat and in `notes/fyi.md` (local, in `.gitignore`). The notes for
     every merged PR worth learning from (#5 to #43) were written on 2026-12-10, with a topic index.
-  - Now: booking PR 2, book a slot (branch `feat/book-a-slot`, PR open; owner's choices 2026-12-10: a model
+  - Done: booking PR 2, book a slot (PR #44, merged 2026-12-10; owner's choices: a model
     method, plain GET links, race specs with real threads). `Appointment.book(slot:, patient:)` locks the slot,
     then the patient, and refuses BR-013, BR-021, BR-023, BR-022 with one reason; BR-020 by the validation and the
     index (`RecordNotUnique` rescued outside the transaction). `spec/models/booking_race_spec.rb` runs delete and
@@ -121,19 +121,24 @@
     giờ" / "3 times left" and "Không còn giờ trống"; `doctor_profiles.specialty` is a code with
     `doctor_profiles_specialty_check`, named through `en.yml` / `vi.yml` (booking page and home sample card);
     a long doctor name wraps on a phone.
-  - Left for v0.1: booking PR 3, the owner's browser check, release `v0.1.0` (`docs/release.md`).
+  - Now: booking PR 3, "My appointments" and cancel (branch `feat/my-appointments`, PR open; owner's choices
+    2026-12-10: lock only the appointment row to cancel; past and cancelled appointments folded below).
+    `Appointment#cancel!` under `with_lock` (a double click keeps the first `cancelled_at`), refuses BR-030 with
+    `Appointment::TooLateToCancel`; the row stays (BR-024) and the slot is free again (BR-031). `/appointments`:
+    upcoming first with Cancel or the BR-030 text, then a closed "Past and cancelled" list; no N+1 (spec).
+    `AppointmentPolicy` `index?`, `cancel?` (own only) and `Scope` (a patient's own; none for doctors until F-06),
+    so another patient's appointment is a 404. A booking lands on "My appointments"; "My appointments" in the
+    header. The Schedule page shows "Booked" / "Đã đặt" with no delete button (preloaded `booked_appointment`,
+    no N+1). `data-model.md` has "Cancel an appointment".
+  - Left for v0.1: the owner's browser check of PR 3, then release `v0.1.0` (`docs/release.md`).
   - Scope cuts proposed on 2026-12-10, **waiting for the owner's choice**: v0.2 intake form sent once, not
     editable (would change ADR-0002); v1.0 F-08 trimmed to `noindex` plus title and description, the rest to
     "Later". (The third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it stays in PR 3.)
 
 ## Next 3 tasks
 
-1. Booking PR 3 (owner's requirements, 2026-12-10):
-   - "My appointments" / "Lịch hẹn của tôi" (`AppointmentPolicy::Scope`, BR-003), with cancel (BR-024, BR-030 to
-     BR-032, under the slot lock).
-   - After a booking the patient lands on "My appointments", not on the home page.
-   - The Schedule page shows "Booked" / "Đã đặt" on a booked slot and hides its delete button (the server still
-     refuses the delete, BR-013). One query for the week's slots and their booked state (no N+1).
+1. The owner checks booking PR 3 in the browser (EN and VI, desktop and phone): "My appointments", cancel and
+   the BR-030 text, "Booked" on the Schedule page. Fix what comes up, then merge.
 2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
    (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
 3. The owner decides the scope cuts above, so v0.2 (intake form, AI summary) can start; it is already late
@@ -162,8 +167,9 @@ Later (not blocking v0.1):
 - The local PostgreSQL inside WSL is disabled on purpose. The project uses PostgreSQL from Docker Compose, so anyone can run it with one command.
 - The code lives in the WSL file system (`~/projects/previsit`), not on a Windows drive, for speed.
 - 2026-12-07: the history of `develop` was rewritten twice (commit messages, then author names). Another clone must run
-  `git fetch origin && git switch develop && git reset --hard origin/develop`, not `git pull`. Backups:
-  `backup/develop-before-rewrite`, `backup/develop-before-author-rewrite` (delete once checked).
+  `git fetch origin && git switch develop && git reset --hard origin/develop`, not `git pull`. The two backup
+  branches were deleted on 2026-12-10 at the owner's request (tips: `2e5dab9` before-rewrite, `65177f9`
+  before-author-rewrite). The 25 merged local branches were deleted the same day, each checked against its PR.
 - CI fix: the first `test` job run failed at `bin/rails db:test:prepare` because `db/schema.rb` did not exist yet (there are no migrations). The fix commits the empty initial `db/schema.rb`. Keep `db/schema.rb` in Git; CI loads it.
 - Branch protection: the `protect-develop` ruleset protects the default branch (`develop`). It blocks deletion and force pushes, requires a pull request and a linear history, and requires the `test`, `lint`, `scan_js` and `scan_ruby` checks to pass. All work goes through a branch and a PR. To rewrite history on `develop`, the ruleset must be turned off for a moment and then turned on again.
 - `scan_ruby` can fail on a PR that changes no code: `bundler-audit` checks `Gemfile.lock` against advisories published **after** the last run. On 2026-12-07 this blocked every PR until PR #16.
