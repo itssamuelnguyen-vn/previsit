@@ -35,58 +35,61 @@ div class="grid gap-2"
     span = t(".empty_body")
     = link_to t(".mode_edit"), availability_slots_path(week: @week, mode: "edit"), class: "btn btn-primary btn-sm"
 - else
-  / Wide screen: the week grid. Rows: the clinic's hours, the lunch band, then any other time with a slot.
-  table#week-grid class="hidden md:table w-full table-fixed border-separate border-spacing-1 text-[13px]"
-    caption.sr-only = t(".grid_label", from: l(@week.first_day, format: :day_month))
-    thead
-      tr
-        th class="w-14" scope="col"
-          span.sr-only = t(".time")
+  / schedule-focus: puts the keyboard focus back on the cell that was opened or closed (Turbo disables the button
+  / while it is sent, and the browser then drops the focus). The grid and the phone list are both inside.
+  div#schedule-cells class="contents" data-controller="schedule-focus" data-action="turbo:submit-start->schedule-focus#remember turbo:before-stream-render@document->schedule-focus#wrapRender"
+    / Wide screen: the week grid. Rows: the clinic's hours, the lunch band, then any other time with a slot.
+    table#week-grid class="hidden md:table w-full table-fixed border-separate border-spacing-1 text-[13px]"
+      caption.sr-only = t(".grid_label", from: l(@week.first_day, format: :day_month))
+      thead
+        tr
+          th class="w-14" scope="col"
+            span.sr-only = t(".time")
+          - @week.days.each do |day|
+            / Today: tinted, and aria-current="date" so a screen reader says "current date".
+            th class=class_names("font-semibold text-center py-1 rounded-control", "bg-soft text-soft-ink" => @week.today?(day)) scope="col" aria-current=("date" if @week.today?(day))
+              = l(day, format: :weekday)
+              small class="block font-normal text-muted" = l(day, format: :day_month)
+      tbody
+        - @week.rows.each do |time|
+          - if time == :lunch
+            tr data-row-lunch=""
+              th scope="row"
+                span.sr-only = lunch
+              td class="rounded-control bg-sunk py-1 text-center text-xs text-muted" colspan="7" aria-hidden="true" = lunch
+          - else
+            tr data-row-time=time
+              th class="text-right pr-1 font-normal text-muted align-top pt-3 whitespace-nowrap" scope="row" = time
+              - @week.days.each do |day|
+                td class=class_names("align-top rounded-control", "bg-soft/50" => @week.today?(day))
+                  = render "cell", day: day, time: time, slot: @week.slot_at(day, time), place: :grid, edit: @edit
+
+    / Phone: a strip of the 7 days, then the chosen day (?day=; owner's choice, 2026-12-11: today in the current week,
+    / else Monday). "View" lists the day's slots; edit mode lists every time of the day with "Open" or "Close".
+    div#week-list class="grid gap-4 md:hidden"
+      ul#schedule-days class="grid grid-cols-7 gap-1 list-none p-0" aria-label=t(".days_label")
         - @week.days.each do |day|
-          / Today: tinted, and aria-current="date" so a screen reader says "current date".
-          th class=class_names("font-semibold text-center py-1 rounded-control", "bg-soft text-soft-ink" => @week.today?(day)) scope="col" aria-current=("date" if @week.today?(day))
-            = l(day, format: :weekday)
-            small class="block font-normal text-muted" = l(day, format: :day_month)
-    tbody
-      - @week.rows.each do |time|
-        - if time == :lunch
-          tr data-row-lunch=""
-            th scope="row"
-              span.sr-only = lunch
-            td class="rounded-control bg-sunk py-1 text-center text-xs text-muted" colspan="7" aria-hidden="true" = lunch
+          - chosen = day == @day
+          li class="min-w-0"
+            = link_to availability_slots_path(week: @week, mode: mode, day: day.iso8601),
+                class: class_names("grid justify-items-center rounded-control border px-0.5 py-2 text-xs no-underline",
+                                   "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+                aria: { current: ("true" if chosen) } do
+              span = l(day, format: :weekday)
+              b = l(day, format: :day_month)
+
+      section aria-labelledby="schedule-day-title"
+        h2#schedule-day-title class=class_names("font-semibold", "px-2 py-1 rounded-control bg-soft text-soft-ink" => @week.today?(@day)) aria-current=("date" if @week.today?(@day))
+          = l(@day, format: :weekday_day_month)
+        - rows = @edit ? @week.rows : @week.rows.select { |time| time != :lunch && @week.slot_at(@day, time) }
+        - if rows.empty?
+          p class="mt-2 text-sm text-muted" = t(".no_slots_day")
         - else
-          tr data-row-time=time
-            th class="text-right pr-1 font-normal text-muted align-top pt-3 whitespace-nowrap" scope="row" = time
-            - @week.days.each do |day|
-              td class=class_names("align-top rounded-control", "bg-soft/50" => @week.today?(day))
-                = render "cell", day: day, time: time, slot: @week.slot_at(day, time), place: :grid, edit: @edit
-
-  / Phone: a strip of the 7 days, then the chosen day (?day=; owner's choice, 2026-12-11: today in the current week,
-  / else Monday). "View" lists the day's slots; edit mode lists every time of the day with "Open" or "Close".
-  div#week-list class="grid gap-4 md:hidden"
-    ul#schedule-days class="grid grid-cols-7 gap-1 list-none p-0" aria-label=t(".days_label")
-      - @week.days.each do |day|
-        - chosen = day == @day
-        li class="min-w-0"
-          = link_to availability_slots_path(week: @week, mode: mode, day: day.iso8601),
-              class: class_names("grid justify-items-center rounded-control border px-0.5 py-2 text-xs no-underline",
-                                 "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
-              aria: { current: ("true" if chosen) } do
-            span = l(day, format: :weekday)
-            b = l(day, format: :day_month)
-
-    section aria-labelledby="schedule-day-title"
-      h2#schedule-day-title class=class_names("font-semibold", "px-2 py-1 rounded-control bg-soft text-soft-ink" => @week.today?(@day)) aria-current=("date" if @week.today?(@day))
-        = l(@day, format: :weekday_day_month)
-      - rows = @edit ? @week.rows : @week.rows.select { |time| time != :lunch && @week.slot_at(@day, time) }
-      - if rows.empty?
-        p class="mt-2 text-sm text-muted" = t(".no_slots_day")
-      - else
-        ul class="mt-2 grid gap-2 list-none p-0"
-          - rows.each do |time|
-            - if time == :lunch
-              li class="rounded-control bg-sunk py-1 text-center text-xs text-muted" = lunch
-            - else
-              li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3"
-                b = time
-                = render "cell", day: @day, time: time, slot: @week.slot_at(@day, time), place: :list, edit: @edit
+          ul class="mt-2 grid gap-2 list-none p-0"
+            - rows.each do |time|
+              - if time == :lunch
+                li class="rounded-control bg-sunk py-1 text-center text-xs text-muted" = lunch
+              - else
+                li class="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3"
+                  b = time
+                  = render "cell", day: @day, time: time, slot: @week.slot_at(@day, time), place: :list, edit: @edit

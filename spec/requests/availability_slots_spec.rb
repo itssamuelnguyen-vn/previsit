@@ -232,6 +232,19 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
         end
       end
 
+      # Advisor's check of #54: Turbo disables the sent button, so the browser drops the focus; the Stimulus controller
+      # puts it back after the stream. Its behaviour needs a browser (manual check in the PR); this pins the wiring.
+      it "puts the grid and the phone list under the focus controller, listening to Turbo's events", :aggregate_failures do
+        get availability_slots_path(mode: "edit")
+
+        wrapper = html.at_css("[data-controller='schedule-focus']")
+        expect(wrapper.at_css("#week-grid")).to be_present
+        expect(wrapper.at_css("#week-list")).to be_present
+        expect(wrapper["data-action"].split).to contain_exactly(
+          "turbo:submit-start->schedule-focus#remember", "turbo:before-stream-render@document->schedule-focus#wrapRender"
+        )
+      end
+
       it "has a role=\"status\" line in the page, empty at first", :aggregate_failures do
         get availability_slots_path(mode: "edit")
 
