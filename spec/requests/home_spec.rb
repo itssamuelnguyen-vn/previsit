@@ -41,5 +41,15 @@ RSpec.describe "Home", type: :request do
       get root_path(locale: :vi)
       expect(response.body).to include("Đa khoa · 30 phút")
     end
+
+    it "dates the sample tomorrow in Ho Chi Minh City, so it is never in the past", :aggregate_failures do
+      travel_to(Time.utc(2026, 12, 11, 17, 30)) do # already 00:30 on 12 December in Asia/Ho_Chi_Minh
+        get root_path
+        expect(response.body).to include("Tomorrow, Sunday 13 December")
+
+        get root_path(locale: :vi)
+        expect(response.body).to include("Ngày mai, Chủ nhật, 13/12")
+      end
+    end
   end
 end
