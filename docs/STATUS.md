@@ -194,15 +194,21 @@
   - **A, demo ready: merged (PR #52).** Seeds with free times for every doctor (tomorrow to day 14, Monday to Friday,
     09:00, 09:30, 14:00, 14:30), patient1 with 2 upcoming, patient2 with 3, doctor1 sees every summary state;
     "Try as a patient / doctor" behind `DEMO_LOGIN` (on in development only), the account fixed in code by role.
-  - **B, UX + booking page redesign: open (PR #53), CI green, waiting for the advisor's browser check.** Patients land
+  - **B, UX + booking page redesign: merged on 2026-12-11 (PR #53)**, after two browser checks by the advisor (the
+    second after four fixes: grey disabled buttons, the 7 days fit at every desktop width, a link to My appointments
+    in the limit message, the home page's sample card dated tomorrow). Patients land
     on My appointments; the doctor's page has the date as heading, a back link first, the summary before the
     answers; "Deadline: HH:MM" and a secondary Cancel on its own row; `/book` in three blocks (doctors with "Next:",
     a 7-day strip, morning / afternoon times, "Your appointment", "You can book N more", locked at 3) in a Turbo
     Frame; "Try as a patient" is the home page's main button while the demo is on; a spec that the rate limit's
     window is fixed (the advisor's "9 minutes" was a later retry, per the development log).
-  - **C, Schedule redesign:** a 07:00–17:00 axis with a lunch band (UI-only `ClinicHours`), "View" / "Open and close
-    times" modes (`?mode=edit`), cells that create or delete a slot with Turbo Stream and morph, the "Add a time
-    slot" form removed, "! Urgent" with a red border, a day view on phones.
+  - **C, Schedule redesign: open (PR #54), waiting for CI and the advisor's browser check.** A 07:00–16:30 axis with
+    a lunch band (UI-only `ClinicHours`) and extra rows for other times with a slot; "View" / "Open and close times"
+    (`?mode=edit`); one click opens or closes a time, morphed from a Turbo Stream, with a `role="status"` line on
+    success and refusal; one id per cell and per button in every state (keyboard focus kept);
+    `data-turbo-submits-with`; no confirm dialog; the "Add a time slot" form removed; the patient's email up to "@",
+    "! Urgent" with a red border; a 7-day strip and one day on phones (today, else Monday). Owner's choices and the
+    advisor's three rules of 2026-12-11 (`docs/design/README.md`, "Doctor schedule (v0.2, PR C)").
   - **D, a more useful summary:** "In your own words (optional)", a one-line digest plus 2-4 "•" points, BR-053
     updated; the owner tests two real summaries before merge.
   - **E, hardening (advisor's site review):** about 20 common passwords and all-space passwords refused (demo
@@ -212,7 +218,12 @@
     sentence; `no-store` and Turbo `no-cache` on every signed-in page, no cache-clearing JavaScript if the manual
     "sign out, then Back" check passes in Chrome and Firefox; an enforced Content-Security-Policy (not report-only)
     with `form-action 'self'`, loosened for development only if the web-console error page breaks; the advisor's
-    "Later" list into the PRD.
+    "Later" list into the PRD. **Added 2026-12-11 (advisor's finding, owner's option A):** booking needs 1 hour
+    (BR-021) but cancelling online needs 2 (BR-030), so a time 1–2 hours away can never be cancelled online, and the
+    patient is not told. On `/book`, "Your appointment" says so before Confirm when the chosen time is less than 2
+    hours away ("This visit is less than 2 hours away, so it cannot be cancelled online.", EN and VI, from
+    `Appointment::CANCEL_NOTICE`), with a spec; BR-030 in `docs/business-rules.md` says it too. Its own commit in
+    PR E, no new PR.
 
   **PR 3, the doctor's appointment page: merged on 2026-12-10 (PR #50)** (branch `feat/doctor-appointment-page`,
   owner's plan and answers of 2026-12-10). `/schedule/appointments/:id` in `DoctorAppointmentsController`, loaded
@@ -236,13 +247,11 @@
 
 ## Next 3 tasks
 
-1. 11 December: the advisor checks PR #53 in the browser (`bin/dev` on `feat/ux-booking-polish`): the home page's
-   main button, `/book` wide and at 375px in EN and VI (no reload, Back works, locked at 3), My appointments at
-   375px, the doctor's page. Then squash merge and write its FYI.
-2. 11 December: PR C (Schedule redesign), then PR D (summary) with the owner's real-key test of two summaries (EN,
-   VI), each merged after the advisor's check.
-3. 12 December: PR E (hardening), merged the same day. 13 December: release `v0.2.0` (`docs/release.md`); the rest
-   of the day is kept free for problems.
+1. 11 December: the advisor checks PR #54 (Schedule) in the browser, with the PR's "Manual checks pending" (Tab +
+   Enter on 3 cells in a row, the status line, 375px, booked cells not clickable). Then squash merge and its FYI.
+2. 11 December: PR D (summary), the owner's real-key test of two summaries (EN, VI), merged after the advisor's check.
+3. 12 December: PR E (hardening, with the BR-021 / BR-030 notice), merged the same day. 13 December: release
+   `v0.2.0` (`docs/release.md`); the rest of the day is kept free for problems.
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
