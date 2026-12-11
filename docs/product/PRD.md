@@ -198,12 +198,11 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Delete accounts that are not confirmed after a number of days
 - A separate "send the confirmation link again" page (today: sign in with the correct password)
 - Patient name shown to the doctor (a `users` column; never sent to the LLM, BR-055)
-- Create many slots at once (v0.1 creates one slot at a time)
-- Clinic working hours: limit the times a slot can be created, and a fixed time grid on the Schedule page (v0.1 allows
-  any :00 or :30 start, and the grid shows only the times that have a slot that week). Needs a new business rule
-- Schedule page: a confirm dialog in the app's design for deleting a slot (v0.1 uses the browser's `confirm()` through
-  `data-turbo-confirm`)
-- Schedule page: the chosen day spelled out next to the date picker (for example "Thứ 4, 9/12")
+- Clinic working hours as a server rule: limit the times a slot can be opened, per doctor and per weekday (v0.2 has a
+  fixed 07:00–17:00 axis with a lunch band on the Schedule page, UI only; a slot can still start at any :00 or :30).
+  Needs a new business rule
+- Schedule page: fixed weekly hours that open themselves, "copy last week", and opening a whole morning or day in one
+  click (needs an endpoint that opens many slots in one request)
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
