@@ -111,7 +111,6 @@ en:
       submit: Save new password
     update:
       success: Your password is changed. Please sign in.
-      mismatch: Passwords don't match. Please enter both again.
   registrations_mailer:
     confirmation:
       subject: Confirm your PreVisit account
@@ -417,5 +416,7 @@ en:
               blank: Please enter a password.
               too_short: Your password needs at least %{count} characters.
               password_too_long: Your password is too long. Please use a shorter one.
+              only_spaces: Your password cannot be only spaces.
+              too_common: This password is too common and easy to guess. Please choose another one.
             password_confirmation:
               confirmation: Passwords don't match. Please enter both again.

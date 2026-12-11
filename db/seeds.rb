@@ -13,7 +13,7 @@ DEMO_PASSWORD =
   if Rails.env.production?
     ENV["DEMO_PASSWORD"].presence || raise("DEMO_PASSWORD must be set to seed demo data in production")
   else
-    "password"
+    "previsit-demo-2026" # development only; "password" is now refused (BR-006). The demo sign-in button needs none.
   end
 
 doctors = [

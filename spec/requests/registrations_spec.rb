@@ -4,7 +4,7 @@ RSpec.describe "Registrations", type: :request do
   describe "POST /registration" do
     # TEST FIXTURE ONLY — not a real secret
     let(:valid_user_params) do
-      { email_address: "new.patient@example.com", password: "password123", password_confirmation: "password123" }
+      { email_address: "new.patient@example.com", password: "fixture-pass-123", password_confirmation: "fixture-pass-123" }
     end
 
     def sign_up(params = valid_user_params)
@@ -93,6 +93,19 @@ RSpec.describe "Registrations", type: :request do
           expect([ new_email, response.status ]).to eq([ 422, 422 ])
           expect(response.body).to include("Your password needs at least 8 characters.")
           expect(response.body).not_to include("has already been taken")
+        end
+      end
+
+      context "when the password is a common one" do
+        it "shows the form again with the reason, for a new email and for an existing email", :aggregate_failures do
+          common = { password: "Password123", password_confirmation: "Password123" }
+
+          expect { sign_up(valid_user_params.merge(common)) }.not_to have_enqueued_mail
+          new_email = response.status
+          expect { sign_up(valid_user_params.merge(common).merge(email_address: "taken@example.com")) }.not_to have_enqueued_mail
+
+          expect([ new_email, response.status ]).to eq([ 422, 422 ])
+          expect(response.body).to include("This password is too common and easy to guess. Please choose another one.")
         end
       end
 

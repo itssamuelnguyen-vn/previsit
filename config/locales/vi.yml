@@ -111,7 +111,6 @@ vi:
       submit: Lưu mật khẩu mới
     update:
       success: Đã đổi mật khẩu. Bạn hãy đăng nhập lại.
-      mismatch: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.
   registrations_mailer:
     confirmation:
       subject: Xác nhận tài khoản PreVisit
@@ -417,5 +416,7 @@ vi:
               blank: Vui lòng nhập mật khẩu.
               too_short: Mật khẩu cần ít nhất %{count} ký tự.
               password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
+              only_spaces: Mật khẩu không thể chỉ có khoảng trắng.
+              too_common: Mật khẩu này quá phổ biến, rất dễ bị đoán. Bạn hãy chọn mật khẩu khác.
             password_confirmation:
               confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

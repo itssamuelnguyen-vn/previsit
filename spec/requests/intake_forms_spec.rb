@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Intake forms", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -14,7 +14,7 @@ RSpec.describe "Intake forms", type: :request do
   # Tuesday 8 Dec 2026, 10:00 in Vietnam.
   before { travel_to at(8, 10) }
 
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
   let(:lan) { create(:doctor_profile, display_name: "Lan Pham (demo)", specialty: "general_practice").user }
   let(:appointment) do
     create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: lan, starts_at: at(9, 9, 30)))
@@ -104,14 +104,14 @@ RSpec.describe "Intake forms", type: :request do
     end
 
     it "BR-003: gives 404 to another patient" do
-      sign_in_as(create(:user, password: "password123"))
+      sign_in_as(create(:user, password: "fixture-pass-123"))
       get new_appointment_intake_form_path(appointment)
 
       expect(response).to have_http_status(:not_found)
     end
 
     it "gives 404 to a doctor, even the appointment's own (doctors read it on their page, v0.2 PR 3)" do
-      lan.update!(password: "password123")
+      lan.update!(password: "fixture-pass-123")
       sign_in_as(lan)
       get new_appointment_intake_form_path(appointment)
 
@@ -180,7 +180,7 @@ RSpec.describe "Intake forms", type: :request do
     end
 
     it "BR-003: gives 404 to another patient and saves nothing", :aggregate_failures do
-      sign_in_as(create(:user, password: "password123"))
+      sign_in_as(create(:user, password: "fixture-pass-123"))
 
       expect { send_form }.not_to change(IntakeForm, :count)
       expect(response).to have_http_status(:not_found)

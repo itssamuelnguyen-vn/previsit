@@ -25,7 +25,8 @@ class PasswordsController < ApplicationController
       @user.confirm! unless @user.confirmed?
       redirect_to new_session_path, notice: t(".success")
     else
-      redirect_to edit_password_path(params[:token]), alert: t(".mismatch")
+      # The model's own message (too short, too common, only spaces, or not the same twice), in the page's language.
+      redirect_to edit_password_path(params[:token]), alert: @user.errors.first.message
     end
   end
 

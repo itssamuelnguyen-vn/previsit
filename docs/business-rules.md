@@ -20,7 +20,7 @@ Every rule must have at least one automated test.
 | BR-003 | A patient can see and change only their **own** appointments and intake forms. |
 | BR-004 | A doctor can see only appointments booked **with them**, and the intake forms and summaries of those appointments. |
 | BR-005 | Patients **cannot** see the AI summary. The summary is for doctors only. |
-| BR-006 | Sign up needs a valid email address and a password of **at least 8 characters**. An email belongs to one account only (letter case does not matter); the database enforces this, and it is **never shown on screen** (BR-007). |
+| BR-006 | Sign up needs a valid email address and a password of **at least 8 characters**, not **only spaces**, and not one of about 20 **common passwords** (`User::COMMON_PASSWORDS`, letter case ignored). A password reset follows the same rules and says which one failed. An email belongs to one account only (letter case does not matter); the database enforces this, and it is **never shown on screen** (BR-007). |
 | BR-007 | Sign up shows the **same result** for a new and an existing email: same status, page and message ("check your email"). A new email gets a confirmation link, valid **24 hours** and usable once. An existing email gets a notice with links to sign in and to reset the password. At most **5 sign-up attempts per hour** for one email address. |
 | BR-008 | An unconfirmed account cannot sign in. With the correct password, the confirmation email is sent again and the "check your email" page is shown; otherwise the usual sign-in error is shown. A successful password reset also confirms the email. |
 
@@ -102,7 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.11 | 2026-12-11 | PR E, hardening: new BR-063, the session cookie on the first page for the CSP nonce |
+| 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; new BR-063, the session cookie on the first page for the CSP nonce |
 | 0.10 | 2026-12-11 | PR D (owner's choice B): BR-053 a digest line made by code plus 1 to 4 AI "•" points from the patient's own words, no LLM call without a story; BR-041 "in your own words"; BR-055 only the story is sent; BR-056 the label is on the AI points only |
 | 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
 | 0.8 | 2026-12-10 | BR-052: at most 4 calls per summary, which errors fail at once, and Retry also for a summary pending more than 10 minutes (a lost job) |

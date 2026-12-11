@@ -6,7 +6,7 @@ require "rails_helper"
 RSpec.describe "Availability slots (Schedule page)", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -17,9 +17,9 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
   # Tuesday 8 Dec 2026, 10:00 in Vietnam. The current week is Mon 7 – Sun 13 Dec.
   before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
 
-  let(:doctor) { create(:user, :doctor, password: "password123") }
+  let(:doctor) { create(:user, :doctor, password: "fixture-pass-123") }
   let(:other_doctor) { create(:user, :doctor) }
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
 
   def at(day, hour, min = 0) = Time.zone.local(2026, 12, day, hour, min)
 
@@ -581,7 +581,7 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
     end
 
     it "BR-013: gives 404 for another doctor's slot and leaves it alone", :aggregate_failures do
-      sign_in_as(other_doctor.tap { it.update!(password: "password123") })
+      sign_in_as(other_doctor.tap { it.update!(password: "fixture-pass-123") })
       delete availability_slot_path(slot), headers: turbo_stream_headers
 
       expect(response).to have_http_status(:not_found)

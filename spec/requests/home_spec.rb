@@ -3,12 +3,12 @@ require "rails_helper"
 RSpec.describe "Home", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   describe "the note for a signed-in user" do
     it "tells a doctor about the work schedule, not about booking", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       get root_path(locale: :vi)
 
       expect(response.body).to include("Bạn đã đăng nhập. Hãy thêm các khung giờ bạn có thể khám vào lịch làm việc.")
@@ -17,7 +17,7 @@ RSpec.describe "Home", type: :request do
     end
 
     it "invites a patient to book, with a button to the booking page", :aggregate_failures do
-      sign_in_as(create(:user, password: "password123"))
+      sign_in_as(create(:user, password: "fixture-pass-123"))
       get root_path
 
       expect(response.body).to include("You&#39;re signed in. Choose a doctor and a free time to book a visit.")

@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Appointments (booking page)", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -21,7 +21,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     create(:doctor_profile, display_name: name, specialty: specialty).user
   end
 
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
   let(:lan) { doctor_named("Lan Pham (demo)", "general_practice") }
   let(:minh) { doctor_named("Minh Tran (demo)", "pediatrics") }
   let!(:hoa) { doctor_named("Hoa Vo (demo)", "dermatology") } # no slots
@@ -45,7 +45,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     end
 
     it "does not let a doctor in", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       get book_path
 
       expect(response).to redirect_to(root_path)
@@ -266,7 +266,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     end
 
     it "does not let a doctor book", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
 
       expect { book(lan_nine) }.not_to change(Appointment, :count)
       expect(response).to redirect_to(root_path)

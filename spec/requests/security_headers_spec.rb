@@ -68,7 +68,7 @@ RSpec.describe "Security headers", type: :request do
     before { create(:intake_form, appointment: appointment) }
 
     def sign_in_as(user)
-      post session_path, params: { email_address: user.email_address, password: "password" }
+      post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
     end
 
     def turbo_no_cache? = page.at_css('meta[name="turbo-cache-control"][content="no-cache"]').present?
