@@ -79,10 +79,13 @@ description follows `.github/pull_request_template.md`:
 - A tag marks a released milestone, not merely written code. Names, steps and the `main` branch: `docs/release.md`.
 - Name: `v<major>.<minor>.<patch>`, e.g. `v0.1.0`. Tags `v*` cannot be deleted or moved (ruleset
   `protect-release-tags`).
-- Create a release only when the milestone's PRs have no "Manual checks pending" left, and the owner has checked
-  the app in the browser in English and Vietnamese.
-- Always use annotated tags through `gh release create ... --generate-notes` (or `git tag -a`), with notes that state
-  the milestone and the date it was checked.
+- Create a release only when the milestone's PRs have no "Manual checks pending" left (a check the owner moves to
+  the PRD "Later" list becomes a known limitation in the release notes), and the owner, **or the advisor on the
+  owner's behalf**, has checked the app in the browser in English and Vietnamese. The release notes say **who
+  checked it and on which date**. (Owner's decision, 2026-12-11.)
+- Always use **annotated** tags: create the tag with `git tag -a`, push it, then publish the release on it with
+  `gh release create <tag> --verify-tag`. `gh release create` alone makes a lightweight tag (that is how `v0.1.0`
+  was made). The notes state the milestone, who checked it and the date.
 
 ---
 

@@ -237,6 +237,9 @@ Decided on 2026-12-08, so the work needs no new questions:
   (BR-030) when the "booking" Turbo Frame shows the chosen time. The Confirm button already points to it with
   `aria-describedby` (read when the button gets focus); what is missing is a live region (`role="status"`) so it is
   read as soon as the frame changes (advisor's check of PR #56, 2026-12-11)
+- Schedule page in Firefox and with a real screen reader (NVDA, VoiceOver): one-click open and close, keyboard focus,
+  the `role="status"` line. Checked only in Chromium on PR #54 (keyboard driven over the DevTools protocol, and by
+  the advisor). Moved here by the owner on 2026-12-11 as a **known limitation of v0.2.0**
 - Check "sign out, then Back" in Firefox: the page with health data must not come back (checked in Chromium only on
   PR #56; `no-store` and Turbo `no-cache` are sent, cache-clearing JavaScript only if Firefox fails)
 - From the advisor's release check of v0.2 (2026-12-11), none of them blocks the release:

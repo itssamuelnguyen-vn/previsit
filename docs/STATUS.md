@@ -269,20 +269,19 @@
 
 ## Next 3 tasks
 
-**v0.2 is complete on `develop`: #53, #54, #55 and #56 are merged** (with #48 to #52 before them). The advisor's full
-check of `develop` against business rules v0.11 (2026-12-11): **no release blocker**. Manual checks of #50 (the
-doctor's appointment page) and #51 (the favicon): **checked and passed by the advisor on 2026-12-11.**
-**Release polish PR (`fix/release-polish`, 2026-12-11), in progress:** CSP hashes for the error pages' inline styles
-(Turbo shows an error page inside the current document, under its CSP), AI points always in the third person (BR-053,
-"• Tôi …" seen on Try again), BR-060 matches the footer, the advisor's seven small findings in the PRD "Later" list.
-Business rules v0.12.
+**v0.2 is complete on `develop`: #53 to #57 are merged** (with #48 to #52 before them). The advisor's full check of
+`develop` against business rules v0.12 and of #57 (2026-12-11): **passed**. Manual checks of #50 (the doctor's
+appointment page) and #51 (the favicon): checked and passed by the advisor on 2026-12-11. #54's Firefox and real
+screen reader check: moved to the PRD "Later" list by the owner, a known limitation of v0.2.0. **Release polish
+(#57), merged on 2026-12-11:** CSP hashes for the error pages' inline styles, AI points in the third person (BR-053),
+BR-060 matches the footer, the advisor's findings in "Later"; business rules v0.12. **Release rule changed by the
+owner (2026-12-11):** the owner or the advisor on the owner's behalf checks the app in EN and VI before a release,
+and the notes say who and when; tags are annotated (`git tag -a`, then `gh release create --verify-tag`).
 
-1. Release polish PR: the owner's real-key test (Try again on the seeded failed summary: points start with "Bệnh
-   nhân"; replant first to see the new seeded text), the advisor's quick check, squash merge, FYI.
-2. Release `v0.2.0` following `docs/release.md`. Before tagging (CONVENTION 1.4): **the owner decides** on PR #54's
-   last open check, Firefox and a real screen reader on the Schedule page: check it, or move it to the PRD "Later"
-   list (as done for #56's Firefox check).
-3. After v0.2.0: plan v1.0 (deploy, PRD F-08; the paused F-08 scope cut below). 13 December stays spare.
+1. Release `v0.2.0` (`docs/release.md`): release PR `develop` → `main` with a merge commit, annotated tag, notes
+   with who checked it, after the owner's "ok" on the notes and the command.
+2. After the release: STATUS "Done: v0.2.0" in the next PR to `develop`.
+3. v1.0, **due 2026-12-20**: plan it (deploy, PRD F-08, README, demo accounts; the paused F-08 scope cut below).
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
