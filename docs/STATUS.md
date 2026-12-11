@@ -269,14 +269,20 @@
 
 ## Next 3 tasks
 
-**v0.2 is complete on `develop`: #53, #54, #55 and #56 are merged** (with #48 to #52 before them).
+**v0.2 is complete on `develop`: #53, #54, #55 and #56 are merged** (with #48 to #52 before them). The advisor's full
+check of `develop` against business rules v0.11 (2026-12-11): **no release blocker**. Manual checks of #50 (the
+doctor's appointment page) and #51 (the favicon): **checked and passed by the advisor on 2026-12-11.**
+**Release polish PR (`fix/release-polish`, 2026-12-11), in progress:** CSP hashes for the error pages' inline styles
+(Turbo shows an error page inside the current document, under its CSP), AI points always in the third person (BR-053,
+"• Tôi …" seen on Try again), BR-060 matches the footer, the advisor's seven small findings in the PRD "Later" list.
+Business rules v0.12.
 
-1. 12 December: the advisor's full check on `develop` (EN and VI, phone and wide screen), then release `v0.2.0`
-   following `docs/release.md`. Before tagging: CONVENTION 1.4 allows a release only with no "Manual checks pending"
-   left, and PR #54 still lists Firefox and a real screen reader on the Schedule page. Check them tomorrow, or the
-   owner moves them to the PRD "Later" list (as done for #56's Firefox check).
-2. 13 December: spare day for problems found in the release check.
-3. After v0.2.0: plan v1.0 (deploy, PRD F-08; the paused F-08 scope cut below).
+1. Release polish PR: the owner's real-key test (Try again on the seeded failed summary: points start with "Bệnh
+   nhân"; replant first to see the new seeded text), the advisor's quick check, squash merge, FYI.
+2. Release `v0.2.0` following `docs/release.md`. Before tagging (CONVENTION 1.4): **the owner decides** on PR #54's
+   last open check, Firefox and a real screen reader on the Schedule page: check it, or move it to the PRD "Later"
+   list (as done for #56's Firefox check).
+3. After v0.2.0: plan v1.0 (deploy, PRD F-08; the paused F-08 scope cut below). 13 December stays spare.
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link

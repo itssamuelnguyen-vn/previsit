@@ -3,11 +3,20 @@
 # Content-Security-Policy, enforced (not report-only). Everything the app loads comes from its own origin: the
 # Tailwind build, the self-hosted Be Vietnam Pro fonts, the importmap's JavaScript and the icons. Nothing comes from
 # another site, so every source is 'self'. See https://guides.rubyonrails.org/security.html#content-security-policy-header
+#
+# The static error pages (public/404.html, 500.html, ...) keep their CSS in one inline <style>, so they work with no
+# asset pipeline. Opened directly they get no CSP header (ShowExceptions is outside the CSP middleware). But when a
+# Turbo visit or form gets an error response, Turbo's ErrorRenderer puts the error page into the current document,
+# which keeps the CSP of the first page: a <style> with no nonce would be blocked and the page shown unstyled. Each
+# <style> is allowed by the SHA-256 of its exact text, read from the files at boot, so an edited page stays allowed.
+error_page_style_hashes = Rails.public_path.glob("*.html").flat_map { |page| page.read.scan(%r{<style>(.*?)</style>}m) }
+  .flatten.uniq.map { |css| "sha256-#{Digest::SHA256.base64digest(css)}" }.freeze
+
 Rails.application.configure do
   config.content_security_policy do |policy|
     policy.default_src :self
     policy.script_src :self
-    policy.style_src :self
+    policy.style_src :self, *error_page_style_hashes
     policy.font_src :self
     policy.img_src :self
     policy.connect_src :self
