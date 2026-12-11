@@ -209,7 +209,7 @@ Decided on 2026-12-08, so the work needs no new questions:
   click (needs an endpoint that opens many slots in one request)
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
-- Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire)
+- Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire: `cookies.signed.permanent[:session_id]` in `app/controllers/concerns/authentication.rb`; advisor's site review, 2026-12-10)
 - Reset the demo data every night on the deployed demo: visitors share `patient1` (one-click demo sign in) and will reach
   the limit of 3 upcoming appointments (BR-022)
 - One date format across the app (today a few pages spell dates differently)
@@ -222,6 +222,17 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Check that `rate_limit` (sign in, sign up, password reset, demo sign in, summary retry) keeps its fixed window on
   the production cache store (Solid Cache): specs run on `:memory_store`, and the advisor was locked out of the demo
   sign in for about 9 minutes in development (2026-12-10)
+- Privacy (advisor's site review, 2026-12-10; needed before any real data, under Vietnam's 2025 Law on Personal Data
+  Protection): a privacy page, and the patient's consent before the intake form is sent (health data is sensitive
+  personal data). The page must name the cookies: the sign-in cookie, and the Rails session cookie every visitor gets
+  on the first page to keep the Content-Security-Policy nonce (BR-063: essential, no personal data, no tracking)
+- Account page: change the password, delete the account (BR-024 keeps appointments for history, so deleting needs a
+  rule first)
+- An email that reminds the patient to fill in the form before the deadline (BR-043)
+- Intake form: a fixed line "In an emergency, call 115" on every form, not only when a red flag is found (BR-054)
+- Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
+  and the footer links
+- Automated accessibility checks in CI (`axe-core-rspec` on the main pages)
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)

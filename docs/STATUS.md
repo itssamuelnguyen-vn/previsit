@@ -221,7 +221,16 @@
     writes 1 to 4 "•" points, never more than the patient said, with the AI label; no story: `ready` with `""`, no
     LLM call. Business rules v0.10 (BR-041, BR-053 to BR-056). Seeds in the new format; a red-flag spec for a long
     story typed without accents.
-  - **E, hardening (advisor's site review):** about 20 common passwords and all-space passwords refused (demo
+  - **E, hardening (advisor's site review): PR open on 2026-12-11 (branch `feat/hardening`), waiting for the
+    advisor's browser check.** Done as planned below, plus: the CSP nonce is made once per session and kept in the
+    session (owner's choice, 2026-12-11): the Rails default, the session id, was empty on a first visit with no cookie
+    (`'nonce-'`, the importmap blocked), so every visitor now gets the session cookie on the first page (new BR-063,
+    an essential cookie); a failed password reset now says why (it always said "don't match"); BR-030's sentence
+    gives the phone, "Please call the clinic: 028 0000 0000."; business rules v0.11. Manual checks for the advisor:
+    a private window on `/vi` with no CSP error in the console and the progress bar on 2–3 Turbo visits; a form, sign
+    out, Back in Chrome and Firefox; the new red next to the jade. Development keeps the old demo password until
+    `bin/rails db:seed:replant` (ask first: it deletes the development data).
+    The plan: about 20 common passwords and all-space passwords refused (demo
     password `previsit-demo-2026`), one alert red `#B42318` (5.59:1) for text, dots and borders everywhere, the
     clinic contact in the footer, exactly "[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài
     Gòn, TP. Hồ Chí Minh" (no "Quận": districts were abolished on 1 July 2025), and as a `tel:` link in BR-030's
@@ -257,8 +266,8 @@
 
 ## Next 3 tasks
 
-1. 11 December, a new session: PR E (hardening, with the BR-021 / BR-030 notice), with the advisor's answers of
-   2026-12-10 (`docs/STATUS.md` above). Present the plan first, then code, the advisor's check, squash merge, FYI.
+1. PR E: the advisor's browser check (restart `bin/dev` first: the CSP is an initializer), fixes if needed, squash
+   merge, FYI (chat + `notes/fyi.md`).
 2. 12 December: free for problems found in E or in a full walk through the app (EN and VI, phone and wide screen);
    Firefox and a real screen reader on the Schedule page (not checked yet, PR #54).
 3. 13 December: release `v0.2.0` (`docs/release.md`).
