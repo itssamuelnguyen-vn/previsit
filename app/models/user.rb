@@ -15,8 +15,19 @@ class User < ApplicationRecord
   # anyone that an email has an account. The unique index on email_address keeps one account
   # per email (emails are lowercased first, so letter case does not matter).
   validates :email_address, presence: true, format: { with: URI::MailTo::EMAIL_REGEXP, allow_blank: true }
+  # BR-006. Passwords at least 8 characters long that people pick most often, compared without letter case. Shorter
+  # ones are already refused by the length rule. A short list on purpose: it stops the obvious guesses, not every
+  # weak password.
+  COMMON_PASSWORDS = %w[
+    12345678 123456789 1234567890 12341234 87654321 11111111 00000000 88888888 66666666
+    password password1 password123 qwertyuiop qwerty123 1q2w3e4r 1qaz2wsx abcd1234 abc12345
+    iloveyou admin123 welcome1 matkhau123 anhyeuem
+  ].to_set.freeze
+
   # has_secure_password already requires a password on create and caps it at 72 bytes.
   validates :password, length: { minimum: 8 }, allow_nil: true
+  # Only when the length is fine, so a short password gets one message, not two.
+  validate :password_not_blank_or_common, if: -> { password.to_s.length >= 8 }
 
   # BR-007, ADR-0005: signed, not stored, valid 24 hours. Confirming changes confirmed_at,
   # so a token works only once.
@@ -30,5 +41,17 @@ class User < ApplicationRecord
 
   def confirm!
     update!(confirmed_at: Time.current)
+  end
+
+  private
+
+  # All spaces passes has_secure_password (it only refuses an empty string) and the length rule. [[:space:]] also
+  # matches Unicode spaces, which String#strip leaves.
+  def password_not_blank_or_common
+    if password.match?(/\A[[:space:]]+\z/)
+      errors.add(:password, :only_spaces)
+    elsif COMMON_PASSWORDS.include?(password.downcase)
+      errors.add(:password, :too_common)
+    end
   end
 end

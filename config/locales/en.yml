@@ -8,6 +8,17 @@ en:
     general_practice: General practice
     pediatrics: Pediatrics
     dermatology: Dermatology
+  symptom_starts:
+    today: Today
+    1_3_days: 1–3 days ago
+    4_7_days: 4–7 days ago
+    1_4_weeks: 1–4 weeks ago
+    over_1_month: More than a month ago
+  red_flags:
+    chest_pain: chest pain
+    trouble_breathing: trouble breathing
+    fainting: fainting
+    heavy_bleeding: heavy bleeding
   authorization:
     not_authorized: You don't have permission to do that.
   layout:
@@ -22,6 +33,7 @@ en:
     book: Book a visit
     my_appointments: My appointments
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
+    clinic_contact_html: "[DEMO] PreVisit Clinic · %{phone} · %{address}"
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
@@ -35,7 +47,7 @@ en:
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
-      example_date: Thursday 10 December 2026
+      example_date: "Tomorrow, %{day}"
       example_doctor: Lan Pham (demo)
       example_specialty: "%{specialty} · 30 minutes"
       example_status: Form sent
@@ -45,7 +57,7 @@ en:
           body: Pick a doctor and a free 30-minute time.
         form:
           title: Fill in the form
-          body: Your symptoms, when they started and how bad they are. You can edit it until 10 minutes before your visit.
+          body: Your symptoms, when they started and how bad they are. Send it once, up to 10 minutes before your visit.
         ready:
           title: Your doctor is ready
           body: A short AI summary of your own words, never a diagnosis.
@@ -100,7 +112,6 @@ en:
       submit: Save new password
     update:
       success: Your password is changed. Please sign in.
-      mismatch: Passwords don't match. Please enter both again.
   registrations_mailer:
     confirmation:
       subject: Confirm your PreVisit account
@@ -135,6 +146,7 @@ en:
     formats:
       clock: "%H:%M"
       slot: "%a %-d %b, %H:%M"
+      time_day: "%H:%M, %a %-d %b"
   availability_slots:
     index:
       title: Schedule
@@ -143,29 +155,34 @@ en:
       previous: "‹ Previous week"
       next: "Next week ›"
       this_week: This week
+      modes_label: Mode
+      mode_view: View
+      mode_edit: Open and close times
+      edit_hint: Choose an empty time to open it, or a free time to close it. A booked time cannot be closed.
       grid_label: "Your time slots, week of %{from}"
       time: Time
+      lunch: "Lunch break %{from}–%{to}"
+      days_label: Days of the week
       empty_title: No time slots in this week
-      empty_body: Add a time slot so patients can book you.
-      add_slot: Add a time slot
-      no_slots_today: No time slots today.
-    slot:
+      empty_body: Open some times so patients can book you.
+      no_slots_day: No time slots on this day.
+    cell:
       free: Free
-      booked: Booked
       past: Past
-      delete: "Delete the time slot on %{time}"
-      confirm_delete: "Delete the time slot on %{time}?"
-    form:
-      title: Add a time slot
-      day: Day
-      start_time: Start time
-      hint: "30 minutes, starting on the hour or half hour, up to %{days} days ahead."
-      submit: Add time slot
+      not_open: Not open
+      open: Open
+      close: Close
+      open_label: "Open %{time}"
+      close_label: "Close %{time}"
+      sending: "…"
+      urgent: "! Urgent"
+      appointment_label: "Booked, %{time}, %{patient}: %{state}. Open the appointment."
+      booked_label: "Booked, %{time}, %{patient}: %{state}. A booked time cannot be closed."
     create:
-      created: Time slot added.
+      created: "Opened %{time}."
     destroy:
-      deleted: Time slot deleted.
-      booked: This time slot is booked, so it cannot be deleted.
+      deleted: "Closed %{time}."
+      booked: "%{time} is booked, so it cannot be closed."
   appointments:
     index:
       title: My appointments
@@ -183,30 +200,132 @@ en:
       done: Past
     appointment:
       cancelled_on: "Cancelled on %{date}"
+    form_state:
+      needed: Form needed
+      deadline: "Deadline: %{time}"
+      fill_in: Fill in the form
+      sent: Form sent
+      view: View form
+      closed: Form deadline passed
     new:
       title: Book a visit
-      rules: "30 minutes · starts at least 1 hour from now · up to %{max} upcoming appointments · times in Ho Chi Minh City"
+      subtitle: 30-minute visits. Times in Ho Chi Minh City.
+      remaining:
+        one: "You can book %{count} more appointment."
+        other: "You can book %{count} more appointments."
+      limit_html: "You already have %{max} upcoming appointments, the most you can have. Cancel one in %{link} to book another time."
       step_doctor: 1. Doctor
-      step_day: 2. Day
-      step_time: 3. Time
-      free_times:
-        one: "%{count} time left"
-        other: "%{count} times left"
-      no_free_times: No free times
+      step_day: 2. Day and time
+      step_time: Times
+      next: "Next: %{day} · %{time}"
+      none_in_30_days: No free times in the next 30 days
+      previous_week: Previous week
+      next_week: Next week
+      morning: Morning
+      afternoon: Afternoon
       none_free_title: There are no free times right now.
       none_free_body: Please check again later.
-      doctor_none_free_title: "%{doctor} has no free times in the next 30 days."
-      doctor_none_free_body: Choose another doctor or check again later.
+      doctor_none_week: "%{doctor} has no free times in this week."
+      doctor_none_week_hint: Try the next week, or another doctor.
+      your_appointment: 3. Your appointment
       chosen_time: "%{day} · %{from}–%{to}"
       chosen_doctor: "%{doctor} · %{specialty}"
       choose_time: Choose a time to book it.
-      submit: Book this time
+      submit: Confirm booking
+      form_reminder: After booking, please fill in the form before the visit.
+      cannot_cancel_online: This visit is less than %{hours} hours away, so it cannot be cancelled online.
     create:
       booked: "Your appointment is booked: %{time} with %{doctor}."
     cancel:
       cancelled: "Your appointment on %{time} is cancelled."
       already_cancelled: This appointment was already cancelled.
-      too_late: It is too late to cancel online. Please call the clinic.
+      too_late_html: "It is too late to cancel online. Please call the clinic: %{phone}."
+  intake_forms:
+    digest:
+      symptom_start: "started: %{value}"
+      severity: "severity: %{value}/10"
+      current_medicines: "medicines: %{value}"
+      allergies: "allergies: %{value}"
+      not_given: not given
+    visit: "%{doctor} · %{time}"
+    answers:
+      severity_value: "%{value} / 10"
+      none: "—"
+    new:
+      story_label: In your own words (optional)
+      story_hint: "What happened, what makes it better or worse, anything you want the doctor to know. Up to %{count} characters."
+      title: Before your visit
+      demo_notice: This is a demo. Do not enter real health information.
+      late_notice: You are sending this less than 1 hour before the visit. It is still accepted, and the doctor sees a "late" mark.
+      choose: Choose…
+      max_characters: "Up to %{count} characters"
+      severity_hint: 1 is very mild, 10 is the worst you can imagine.
+      submit: Send form
+      send_once: You send the form once. It cannot be changed after that.
+    create:
+      sent: Your form is sent. The doctor will read it before the visit.
+    show:
+      title: Your intake form
+      emergency: If this is an emergency, call 115 now.
+      mentions: "Your form mentions %{signs}."
+      sent_at: "Sent on %{time}."
+      read_only: A sent form cannot be changed.
+      back: Back to my appointments
+  visit_summaries:
+    errors:
+      rate_limited: The AI service has reached its usage limit for now. Please try again in a few minutes.
+      timeout: The AI service took too long to answer. Please try again.
+      unavailable: The AI service is not available right now. Please try again later.
+      not_configured: The AI summary is not set up on this server. Please contact the administrator.
+      rejected: The AI service refused this request. Trying again may not help; please read the patient's answers.
+      empty_response: The AI service returned no summary. Please try again, or read the patient's answers.
+      unexpected: Something went wrong while writing the summary. Please try again.
+    states:
+      no_form: No form
+      none: No summary
+      pending: Summary pending
+      ready: Summary ready
+      failed: Summary failed
+      urgent: possible urgent symptoms
+  doctor_appointments:
+    show:
+      story_label: "Patient's own words"
+      title: "Appointment at %{time}"
+      heading: "%{day} · %{time}"
+      cancelled: Cancelled
+      late: Late
+      urgent: Possible urgent symptoms.
+      mentions: "The form mentions %{signs}."
+      answers_title: Patient's answers
+      sent_at: "Sent on %{time}."
+      form_not_sent_yet: The patient has not sent the form yet.
+      form_none_cancelled: The appointment was cancelled before a form was sent.
+      form_deadline_passed: The patient did not send the form before the deadline.
+      back: "‹ Back to the schedule"
+    summary:
+      title: Pre-visit summary
+      label: AI summary, not a diagnosis. Please confirm with the patient.
+      no_form: The summary is written once the patient sends the form.
+      none: No summary.
+      pending: Preparing the points from the patient's own words. It usually takes under a minute.
+      check_again: Check again
+      stuck: The summary is still not ready after 10 minutes. You can try again.
+      retry: Try again
+      retrying: Trying again…
+    summary_retry:
+      started: The summary is being written again.
+      already_running: The summary is already being prepared.
+      already_ready: The summary is already there.
+      cancelled: This appointment is cancelled, so its summary is not written again.
+      rate_limited: You have retried many times. Please wait a few minutes.
+  demo_login:
+    title: Try the demo
+    intro: Sign in as a demo account with fake data, no password needed.
+    as_patient: Try as a patient
+    as_doctor: Try as a doctor
+  demo_sessions:
+    create:
+      not_seeded: The demo accounts are not set up yet.
   activerecord:
     models:
       appointment:
@@ -222,6 +341,13 @@ en:
         one: Doctor profile
         other: Doctor profiles
     attributes:
+      intake_form:
+        main_symptom: Main symptom
+        symptom_start: When did it start
+        severity: How bad is it (1–10)
+        current_medicines: Current medicines
+        allergies: Allergies
+        other_notes: In your own words
       appointment:
         availability_slot: Time slot
         patient: Patient
@@ -241,6 +367,25 @@ en:
         starts_at: Start time
     errors:
       models:
+        intake_form:
+          attributes:
+            base:
+              too_late: "It is too late to send the form: the visit starts in less than 10 minutes."
+              cancelled: This appointment is cancelled, so its form can no longer be sent.
+              already_sent: This form was already sent. A sent form cannot be changed.
+            main_symptom:
+              blank: Please describe your main symptom.
+              too_long: "Up to %{count} characters."
+            symptom_start:
+              inclusion: Please choose when it started.
+            severity:
+              inclusion: Please choose how bad it is, from 1 to 10.
+            current_medicines:
+              too_long: "Up to %{count} characters."
+            allergies:
+              too_long: "Up to %{count} characters."
+            other_notes:
+              too_long: "Up to %{count} characters."
         appointment:
           attributes:
             base:
@@ -273,5 +418,7 @@ en:
               blank: Please enter a password.
               too_short: Your password needs at least %{count} characters.
               password_too_long: Your password is too long. Please use a shorter one.
+              only_spaces: Your password cannot be only spaces.
+              too_common: This password is too common and easy to guess. Please choose another one.
             password_confirmation:
               confirmation: Passwords don't match. Please enter both again.

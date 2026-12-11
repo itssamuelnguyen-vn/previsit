@@ -12,6 +12,8 @@ class Appointment < ApplicationRecord
 
   belongs_to :availability_slot
   belongs_to :patient, class_name: "User", inverse_of: :appointments
+  # BR-040: at most one (index_intake_forms_on_appointment_id). Appointments are never deleted (BR-024).
+  has_one :intake_form, dependent: :restrict_with_exception
 
   # BR-024. Stored as strings, checked by appointments_status_check (ADR-0003). "Active" means booked.
   enum :status, { booked: "booked", cancelled: "cancelled" }, validate: true
@@ -66,9 +68,15 @@ class Appointment < ApplicationRecord
     booked? && availability_slot.starts_at >= Time.current
   end
 
+  # BR-030 for a time that is not booked yet. BR-021 lets a patient book 1 hour ahead, so a visit 1 to 2 hours away
+  # can be booked but never cancelled online: the booking page says so before Confirm.
+  def self.cancellable_online_at?(starts_at)
+    starts_at >= CANCEL_NOTICE.from_now
+  end
+
   # BR-030. The page shows the cancel button only when this is true; cancel! checks it again under the lock.
   def cancellable?
-    booked? && availability_slot.starts_at >= CANCEL_NOTICE.from_now
+    booked? && self.class.cancellable_online_at?(availability_slot.starts_at)
   end
 
   private

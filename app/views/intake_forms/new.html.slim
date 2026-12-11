@@ -1,0 +1,77 @@
+/ The patient's intake form (docs/design/index.html, "Intake form"): one column, labels above the fields, required
+/ fields marked. Sent once (BR-043); the answers of BR-041. The page's locale is saved with it (BR-073).
+- content_for :title, t(".title")
+- slot = @appointment.availability_slot
+
+div.page-column
+  div
+    h1.page-title = t(".title")
+    = render "visit"
+
+  = render_flash_once
+
+  / BR-062: the summary uses an LLM free tier, which may use what is sent to improve the provider's products.
+  p#demo-notice class="flash flash-info" role="note" = t(".demo_notice")
+
+  / BR-042: still accepted, but the doctor sees a "late" mark.
+  - if Time.current > slot.starts_at - IntakeForm::LATE_NOTICE
+    p#late-notice class="flash bg-warn-soft text-warn" = t(".late_notice")
+
+  = form_with model: @form, scope: :intake_form, url: appointment_intake_form_path(@appointment), class: "card grid gap-5" do |form|
+    div
+      = form.label :main_symptom, class: "label" do
+        = IntakeForm.human_attribute_name(:main_symptom)
+        span< aria-hidden="true" *
+      = form.text_area :main_symptom, rows: 4, required: true, maxlength: 500, class: "input",
+          **field_error_attributes(@form, :main_symptom, hint_id: "main_symptom_hint")
+      - if @form.errors[:main_symptom].empty?
+        p#main_symptom_hint.hint = t(".max_characters", count: 500)
+      = field_error(@form, :main_symptom)
+
+    div
+      = form.label :symptom_start, class: "label" do
+        = IntakeForm.human_attribute_name(:symptom_start)
+        span< aria-hidden="true" *
+      = form.select :symptom_start, IntakeForm::SYMPTOM_STARTS.map { [ t("symptom_starts.#{it}"), it ] },
+          { include_blank: t(".choose") }, required: true, class: "input", **field_error_attributes(@form, :symptom_start)
+      = field_error(@form, :symptom_start)
+
+    / A group of radio buttons: the legend names it, and a screen reader reads it with each choice.
+    - severity_aria = field_error_attributes(@form, :severity, hint_id: "severity_hint")[:aria] || {}
+    / Slim writes `true` as an empty attribute (aria-invalid=""), so the value is the text "true".
+    fieldset aria-invalid=("true" if severity_aria[:invalid]) aria-describedby=severity_aria[:describedby]
+      legend.label
+        = IntakeForm.human_attribute_name(:severity)
+        span< aria-hidden="true" *
+      div class="flex flex-wrap gap-2"
+        - IntakeForm::SEVERITIES.each do |value|
+          label class="relative grid size-11 cursor-pointer place-items-center rounded-control border border-line bg-surface font-semibold has-[:checked]:border-pri has-[:checked]:bg-pri has-[:checked]:text-white has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-pri/55"
+            = form.radio_button :severity, value, class: "sr-only", required: true
+            = value
+      - if @form.errors[:severity].empty?
+        p#severity_hint.hint = t(".severity_hint")
+      = field_error(@form, :severity)
+
+    / "In your own words" (the other_notes answer): right after the severity, while the patient is thinking about the
+    / symptom (owner's choice, 2026-12-11). The only text the AI reads (BR-053, BR-055); red flags are checked in it too.
+    div
+      = form.label :other_notes, t(".story_label"), class: "label"
+      = form.text_area :other_notes, rows: 5, maxlength: 1000, class: "input",
+          **field_error_attributes(@form, :other_notes, hint_id: "other_notes_hint")
+      - if @form.errors[:other_notes].empty?
+        p#other_notes_hint.hint = t(".story_hint", count: 1000)
+      = field_error(@form, :other_notes)
+
+    div class="grid gap-5 sm:grid-cols-2"
+      div
+        = form.label :current_medicines, IntakeForm.human_attribute_name(:current_medicines), class: "label"
+        = form.text_field :current_medicines, maxlength: 500, class: "input", **field_error_attributes(@form, :current_medicines)
+        = field_error(@form, :current_medicines)
+      div
+        = form.label :allergies, IntakeForm.human_attribute_name(:allergies), class: "label"
+        = form.text_field :allergies, maxlength: 500, class: "input", **field_error_attributes(@form, :allergies)
+        = field_error(@form, :allergies)
+
+    div class="grid gap-2"
+      = form.submit t(".submit"), class: "btn btn-primary w-full"
+      p.hint = t(".send_once")

@@ -33,6 +33,11 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# Per-environment credentials stay on each developer's machine, the encrypted file too: no key goes to Git, not
+# even encrypted (the repository will be public). docs/release.md, "Credentials".
+/config/credentials/*.key
+/config/credentials/*.yml.enc
+
 
 /app/assets/builds/*
 !/app/assets/builds/.keep

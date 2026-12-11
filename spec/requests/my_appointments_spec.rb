@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "My appointments", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -13,7 +13,7 @@ RSpec.describe "My appointments", type: :request do
 
   def at(day, hour, min = 0) = Time.zone.local(2026, 12, day, hour, min)
 
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
   let(:lan) { create(:doctor_profile, display_name: "Lan Pham (demo)", specialty: "general_practice").user }
 
   def appointment_at(starts_at, *traits, patient: self.patient)
@@ -42,7 +42,7 @@ RSpec.describe "My appointments", type: :request do
     end
 
     it "does not let a doctor in" do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       get appointments_path
 
       expect(response).to redirect_to(root_path)
@@ -67,7 +67,8 @@ RSpec.describe "My appointments", type: :request do
 
         soon_item, tomorrow_item = html.css("#upcoming-appointments > li")
         expect(soon_item.at_css("form")).to be_nil
-        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic.")
+        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
+        expect(soon_item.at_css('a[href="tel:+842800000000"]').text).to eq("028 0000 0000")
 
         form = tomorrow_item.at_css("form")
         expect(form["action"]).to eq(cancel_appointment_path(tomorrow))
@@ -75,6 +76,47 @@ RSpec.describe "My appointments", type: :request do
         expect(form["data-turbo-confirm"]).to eq("Cancel your appointment on Wed 9 Dec, 09:30?")
         # Every button says "Cancel"; the label says which appointment, like the slot delete button.
         expect(form.at_css("button, input[type=submit]")["aria-label"]).to eq("Cancel the appointment on Wed 9 Dec, 09:30")
+      end
+
+      # The form's state next to each upcoming appointment (mock: "Form needed" / "Form sent").
+      it "shows the form's state: to fill in, sent, or deadline passed", :aggregate_failures do
+        create(:intake_form, appointment: tomorrow)
+        later = appointment_at(at(10, 14))
+        travel_to at(8, 10, 55) # 5 minutes before "soon": too late to send its form (BR-043)
+        get appointments_path
+
+        items = html.css("#upcoming-appointments > li")
+        soon_item = items.find { it.text.include?("11:00") }
+        tomorrow_item = items.find { it.text.include?("09:30") }
+        later_item = items.find { it.text.include?("14:00") }
+        expect(soon_item.text).to include("Form deadline passed")
+        expect(soon_item.at_css(".badge")["class"]).not_to include("urgent") # neutral, not red
+        expect(tomorrow_item.text).to include("Form sent")
+        expect(tomorrow_item.at_css("a[href='#{appointment_intake_form_path(tomorrow)}']").text).to eq("View form")
+        expect(later_item.text).to include("Form needed")
+        expect(later_item.at_css("a[href='#{new_appointment_intake_form_path(later)}']").text).to eq("Fill in the form")
+      end
+
+      # PR B: when the form is still needed, say by when (BR-043: 10 minutes before the visit).
+      it "shows the form deadline next to \"Form needed\", in Vietnamese too", :aggregate_failures do
+        get appointments_path
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        expect(item.text.squish).to include("Form needed", "Deadline: 09:20")
+
+        get appointments_path(locale: :vi)
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        expect(item.text.squish).to include("Cần điền phiếu", "Hạn gửi: 09:20")
+      end
+
+      # PR B: Cancel is a secondary button on its own row, so it does not compete with "Fill in the form".
+      it "shows Cancel as a secondary button on its own row", :aggregate_failures do
+        get appointments_path
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        button = item.at_css(".cancel-row form button, .cancel-row form input[type=submit]")
+
+        expect(button["class"]).to include("btn-secondary")
+        expect(button["class"]).not_to include("btn-danger")
+        expect(button.text.squish.presence || button["value"]).to eq("Cancel")
       end
 
       it "folds past and cancelled appointments below, newest first", :aggregate_failures do
@@ -114,7 +156,8 @@ RSpec.describe "My appointments", type: :request do
 
         before_more = queries_for_page
         other_doctor = create(:doctor_profile, specialty: "pediatrics").user
-        create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: other_doctor, starts_at: at(12, 9)))
+        with_form = create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: other_doctor, starts_at: at(12, 9)))
+        create(:intake_form, appointment: with_form)
         appointment_at(at(13, 9), :cancelled)
 
         expect(queries_for_page).to eq(before_more)
@@ -125,7 +168,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(html.at_css("h1").text).to eq("Lịch hẹn của tôi")
         expect(html.at_css("#upcoming-appointments").text).to include("BS. Lan Pham (demo)", "Đa khoa",
-                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.")
+                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám: 028 0000 0000.")
       end
     end
   end
@@ -154,7 +197,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(soon.reload).to be_booked
         follow_redirect!
-        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic.")
+        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
       end
 
       it "BR-003: gives 404 for another patient's appointment and leaves it booked", :aggregate_failures do
@@ -200,7 +243,7 @@ RSpec.describe "My appointments", type: :request do
     end
 
     it "gives 404 to a doctor and leaves the appointment booked", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       patch cancel_appointment_path(tomorrow)
 
       expect(response).to have_http_status(:not_found)

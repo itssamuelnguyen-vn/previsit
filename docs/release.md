@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Agreed 2026-12-07. `main` is created at the first release (v0.1.0). |
+| **Status** | Agreed 2026-12-07. `main` was created at the first release, `v0.1.0` (2026-12-10). |
 | **Related** | [STATUS.md](STATUS.md) (milestones), GitHub rulesets `protect-develop`, `protect-main`, `protect-release-tags` |
 
 ## Branches
@@ -32,14 +32,56 @@ A merge commit keeps the commits of `develop` as they are, and the merge commit 
 ## Release steps
 
 1. All PRs for the milestone are merged into `develop`, and CI on `develop` is green.
-2. **First release only:** create `main` from `develop`:
-   `gh api -X POST repos/itssamuelnguyen-vn/previsit/git/refs -f ref=refs/heads/main -f sha=$(git rev-parse origin/develop)`
+2. **First release only** (done for v0.1.0 on 2026-12-10): create `main` from the repository's **first commit**,
+   not from `develop`:
+   `gh api -X POST repos/itssamuelnguyen-vn/previsit/git/refs -f ref=refs/heads/main -f sha=$(git rev-list --max-parents=0 origin/develop)`
+   A `main` equal to `develop` would leave the release PR with no commits, and GitHub refuses an empty PR. From
+   the first commit, the release PR holds the whole milestone and its merge commit marks the release.
 3. Open the release PR: `gh pr create -B main -H develop -t "Release v0.1.0"`. The body lists the PRs in the release.
 4. Wait for the 4 checks, then merge with a **merge commit** (`gh pr merge <number> --merge`).
-5. Tag and publish on the merge commit:
-   `gh release create v0.1.0 --target main --title "v0.1.0" --generate-notes`
-   (`--generate-notes` builds the notes from the PR titles since the last tag.)
+5. Tag and publish on the merge commit, with an **annotated** tag (`gh release create` alone would make a
+   lightweight tag, as it did for `v0.1.0`):
+   ```bash
+   git fetch origin main
+   git tag -a v0.2.0 -m "v0.2.0" <merge commit on main>
+   git push origin v0.2.0
+   gh release create v0.2.0 --verify-tag --title "v0.2.0" --notes-file <notes>
+   ```
+   The notes start with a short summary of the features, then list the PRs. They say **who checked the app in the
+   browser** (the owner, or the advisor on the owner's behalf), in English and Vietnamese, and **on which date**,
+   and list the known limitations (manual checks the owner moved to the PRD "Later" list). Check afterwards:
+   `git cat-file -t v0.2.0` prints `tag`, and `git rev-list -n1 v0.2.0` is the merge commit.
 6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
+
+## Credentials
+
+API keys never go to Git, **not even encrypted**: the repository will be public. (Owner's rule, 2026-12-10.)
+
+- **Development.** Each developer keeps their keys in `config/credentials/development.yml.enc`, with its key
+  `config/credentials/development.key`. Both are in `.gitignore`. When the file exists, Rails reads it instead of
+  `config/credentials.yml.enc` in development. Create or edit it **in your own terminal**, not through an AI
+  assistant:
+
+  ```bash
+  EDITOR="code --wait" bin/rails credentials:edit --environment development
+  ```
+
+  Then add, for the AI summary (v0.2):
+
+  ```yaml
+  gemini:
+    api_key: ...
+  ```
+
+  Check it without printing it:
+  `bin/rails runner 'puts Rails.application.credentials.dig(:gemini, :api_key).present?'`. Restart `bin/dev`
+  (the web server and Sidekiq read credentials at boot).
+- **Test and CI.** No key: no spec calls the LLM (`CLAUDE.md`).
+- **Demo sign in (`DEMO_LOGIN`).** The "Try as a patient / doctor" buttons sign in the seeded `patient1` and
+  `doctor1` with one click, no password. On by default in development; off in test and production unless
+  `DEMO_LOGIN=1`. Off, the route does not exist (404). Turn it on only for a public demo with fake data (BR-060).
+- **Production.** Decided with the deploy (v1.0), for example an environment variable set on the host.
+- `config/credentials.yml.enc` stays as generated (it holds `secret_key_base`); do not add API keys to it.
 
 ## Hotfix
 

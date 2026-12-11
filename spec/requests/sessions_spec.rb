@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Sessions", type: :request do
   describe "POST /session" do
     # TEST FIXTURE ONLY — not a real secret
-    let(:password) { "password123" }
+    let(:password) { "fixture-pass-123" }
 
     def sign_in(email, pass = password)
       post session_path, params: { email_address: email, password: pass }
@@ -52,10 +52,10 @@ RSpec.describe "Sessions", type: :request do
     context "with a confirmed account and the correct password" do
       before { create(:user, email_address: "ready@example.com", password: password) }
 
-      it "signs in and goes to the home page", :aggregate_failures do
+      it "signs in and goes to My appointments", :aggregate_failures do
         sign_in("ready@example.com")
 
-        expect(response).to redirect_to(root_path)
+        expect(response).to redirect_to(appointments_path)
         follow_redirect!
         expect(response.body).to include("Signed in as")
       end
@@ -64,7 +64,7 @@ RSpec.describe "Sessions", type: :request do
 
   describe "where signing in leads" do
     # TEST FIXTURE ONLY — not a real secret
-    let(:password) { "password123" }
+    let(:password) { "fixture-pass-123" }
     let(:doctor) { create(:user, :doctor, password: password) }
 
     def sign_in_as(user, locale: :en)
@@ -80,10 +80,15 @@ RSpec.describe "Sessions", type: :request do
       expect(response).to redirect_to(availability_slots_path(locale: :vi))
     end
 
-    it "takes a patient to the home page" do
-      sign_in_as(create(:user, password: password))
+    # PR B (owner's plan, 2026-12-10): a patient's work is their appointments, not the page that explains the app.
+    it "takes a patient to My appointments, in the language of the sign-in page", :aggregate_failures do
+      patient = create(:user, password: password)
+      sign_in_as(patient)
+      expect(response).to redirect_to(appointments_path(locale: :en))
 
-      expect(response).to redirect_to(root_path(locale: :en))
+      delete session_path
+      post session_path(locale: :vi), params: { email_address: patient.email_address, password: password }
+      expect(response).to redirect_to(appointments_path(locale: :vi))
     end
 
     it "goes back to the page that asked for sign in, when it is a page of this app" do

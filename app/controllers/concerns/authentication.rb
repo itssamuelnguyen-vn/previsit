@@ -39,10 +39,10 @@ module Authentication
       internal_path(session.delete(:return_to_after_authenticating)) || start_page_after_sign_in
     end
 
-    # A doctor works on the Schedule page; a patient starts at home. The locale is the sign-in page's
-    # (default_url_options), so /vi/session leads to /vi/schedule.
+    # A doctor works on the Schedule page; a patient on My appointments (not the page that explains the app). The
+    # locale is the sign-in page's (default_url_options), so /vi/session leads to /vi/schedule.
     def start_page_after_sign_in
-      Current.user.doctor? ? availability_slots_url : root_url
+      Current.user.doctor? ? availability_slots_url : appointments_url
     end
 
     # Open redirect guard. request_authentication stores request.url, and its host comes from the Host or

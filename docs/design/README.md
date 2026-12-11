@@ -21,7 +21,7 @@
 | Feeling | Calm, rounded, airy |
 | Primary | Jade `#0a7c66` (clinic scrubs); dark theme `#3cc9a6` |
 | Fields | Mint `#dff3ec` |
-| Urgent | Coral `#d93a2b`, only for errors and red flags |
+| Urgent | Red `#b42318` on white or on `#fde8e5`, only for errors and red flags: one token for text, dots, borders and badges. It passes WCAG AA for text (5.59:1 on `#fde8e5`); the first red `#d93a2b` gave only 3.89:1 there (advisor, 2026-12-10) |
 | Type | **Be Vietnam Pro** 400/500/600/700, made for Vietnamese diacritics. **Self-hosted in the app** (`app/assets/fonts`, SIL Open Font License); only this mock loads it from Google Fonts |
 | Corners | 14px cards, 10px controls |
 
@@ -30,18 +30,37 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 
 ## Decisions from the review (2026-12-07)
 
-1. Doctor schedule on a phone: the "Add a slot" box goes **below** the slot list. Layouts use classes, never an inline
-   `grid-template-columns`, so responsive rules can work.
+1. Layouts use classes, never an inline `grid-template-columns`, so responsive rules can work. (The first decision
+   here, the "Add a slot" box below the list on a phone, ended with PR C: see "Doctor schedule (v0.2, PR C)".)
 2. The ☰ menu on a phone holds the navigation links, the language link and Sign out (or Sign in / Sign up).
 3. The doctor's page shows the **patient's email**: `users` has no name column, and the data model does not change.
    A patient name is in the PRD "Later" list (never sent to the LLM).
 4. Doctor names match the seeds. `display_name` has **no title** ("Lan Pham (demo)"); views add it from the locale
    with `doctor_name` ("Dr. Lan Pham (demo)", "BS. Lan Pham (demo)"), in the header and everywhere a doctor's name
    is shown.
-5. v0.1 creates **one slot at a time**. Creating many slots at once is in the PRD "Later" list.
+5. v0.1 creates **one slot at a time**. Since PR C (v0.2) that is one click on a cell; opening many at once is in the
+   PRD "Later" list.
 6. Home title: "Your doctor knows why you're coming, before you walk in." — Vietnamese:
    "Bác sĩ đã biết vì sao bạn đến, trước khi bạn bước vào phòng khám."
 7. Be Vietnam Pro is self-hosted, not loaded from Google Fonts.
+
+## Doctor schedule (v0.2, PR C)
+
+The owner's plan of 2026-12-10, with the advisor's rules of 2026-12-11. It replaces the mock's Schedule screen.
+
+- **Time axis:** rows every 30 minutes from 07:00 to 16:30, a "Lunch break 12:00–13:30" band, then a row for any
+  other time that has a slot that week (no slot is ever hidden). The hours are UI only (`ClinicHours`), not a rule.
+- **Two modes**, plain links in the URL: "View" (default: booked times open their appointment page) and "Open and
+  close times" (`?mode=edit`: an empty future cell, dashed with "+", opens the time; a "Free" cell closes it; booked
+  and past cells are not clickable). No confirm dialog: the mode is the safeguard.
+- **A cell keeps one id** in every state (`slot-2026-12-14-0900`, and `phone-slot-...` in the phone list), and its
+  button one id (`...-button`), so the Turbo Stream that morphs it keeps the keyboard focus.
+- **Feedback:** a `role="status"` line under the modes says what happened, success and refusal alike ("Opened 09:00,
+  Mon 14 Dec."). A button shows "…" and is disabled while it is sent (`data-turbo-submits-with`).
+- **Booked cell:** the patient's email up to "@", the summary state; the whole email in the title and the
+  aria-label; possible urgent symptoms (BR-054): a red border and a "! Urgent" badge.
+- **Phone:** a 7-day strip (`?day=`; default today in the current week, else Monday), then the chosen day: its slots
+  in "View", every time with "Open" or "Close" (44px) in edit mode.
 
 ## Screens in the mock
 
@@ -50,7 +69,7 @@ Status colours: green = done, amber = needs attention (late, form needed, stale)
 | Home (signed out) | Hero with a sample appointment card, 3 steps | PRD summary |
 | Sign in | Error flash; **EN and VI side by side** | BR-008 |
 | Sign up, check email | Field error under the field; the same page for any email | BR-006, BR-007 |
-| Doctor schedule | Week grid (free, booked, past, empty), add one slot, overlap error, empty week; **day list on a phone, form below it** | BR-010 to BR-013 |
+| Doctor schedule | Week grid (free, booked, past, empty), add one slot, overlap error, empty week; **day list on a phone, form below it**. Replaced in v0.2 by "Doctor schedule (v0.2, PR C)" below | BR-010 to BR-013 |
 | Choose a doctor and book | Doctor list, day, free times, "just booked by someone else" flash, no free times | BR-020, BR-021, BR-022 |
 | My appointments | Form needed / sent, cancelled, success flash, empty list | BR-024, BR-042 |
 | Intake form | Red-flag "call 115" message, late notice; **EN and VI side by side** | BR-041 to BR-043, BR-054 |
@@ -111,7 +130,8 @@ Vietnamese first.
 
 1. Tokens (colours, radius, fonts) become Tailwind v4 `@theme` variables in `app/assets/tailwind/application.css`;
    light and dark come from the same variables.
-2. Repeated pieces become shared classes or partials: buttons (`btn`, primary, secondary, danger, small), inputs and
+2. Repeated pieces become shared classes or partials: buttons (`btn`, primary, secondary, danger, small; any `btn`
+   that is `disabled` turns grey with muted text and a not-allowed cursor, whatever its variant), inputs and
    field errors, card, flash (one partial in the layout), badge, empty state, date block, page header.
    One-off layout stays as Tailwind utilities in the view.
 3. Flash: on a form page it sits inside the form column (`page-column`, via `render_flash_once`), right under the

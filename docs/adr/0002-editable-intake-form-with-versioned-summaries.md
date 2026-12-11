@@ -1,7 +1,39 @@
 # ADR-0002: Editable intake form with one summary per form version
 
-- Status: Accepted
+- Status: **Deferred** (2026-12-10, owner's decision). See "Deferred" below.
 - Date: 2026-12-07
+
+## Deferred (2026-12-10)
+
+**Why.** v0.1 was released 4 days late, and v0.2 (target 2026-12-13) had 3 days left. The project rule is to cut
+scope, not time. Editing the form is what makes versions, `skipped`, "stale" and the race between two edits
+necessary, so it was the biggest part of v0.2 that could go.
+
+**What v0.2 builds instead** (the fallback named under "Alternatives considered"): the patient sends the form
+**once** and cannot edit it. One form, one summary. With answers that never change, the out-of-order problem in
+"Context" cannot happen, so no version is needed.
+
+| Point of the decision below | In v0.2 |
+|---|---|
+| 1. `intake_forms.version` | Not built |
+| 2. A new summary per submit or edit, in the same transaction | One summary, created `pending` in the submit's transaction |
+| 3. Unique index on `[intake_form_id, intake_form_version]` | Unique index on `intake_form_id`: one summary per form (BR-057) |
+| 4. Enqueue after commit, with the summary id | **Still applies** |
+| 5. A job whose summary is not `pending` stops | **Still applies** (a job can run twice) |
+| 6. `skipped` for an older version | Not built (BR-058 deferred) |
+| 7. Every status change is a conditional update | **Still applies** (two runs, two Retry clicks) |
+| 8. Retry only for the current version's `failed` summary, only by the appointment's doctor | Retry for the form's `failed` summary, only by the appointment's doctor |
+| 9. Newest `ready` summary by version, "stale" mark | Not built (BR-059 deferred): there is one summary |
+| 10. "Late" computed, not stored; `red_flags` stored | **Still applies** ("late" from `intake_forms.created_at`) |
+
+**How to bring it back later.** A new migration adds `intake_forms.version` (integer, NOT NULL, default 1) and
+`last_submitted_at`, adds `visit_summaries.intake_form_version` (default 1, so the existing rows become version 1),
+and replaces the unique index on `intake_form_id` with one on `[intake_form_id, intake_form_version]`. Then the
+form gets an edit action, the job gets the version check (point 6) and the doctor's page the "stale" mark (point 9).
+Points 4, 5 and 7 are already in place, so the work is the edit path and the two new states. When that is done,
+this ADR goes back to Accepted, and BR-044, BR-058 and BR-059 come back.
+
+The rest of this ADR is the design as accepted on 2026-12-07.
 
 ## Context
 

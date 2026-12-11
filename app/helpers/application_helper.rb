@@ -8,4 +8,9 @@ module ApplicationHelper
       root_path(locale: locale)
     end
   end
+
+  # The clinic's phone as a tel: link, so a phone can call it with one tap (BR-030's advice, the footer).
+  def clinic_phone_link
+    link_to ClinicContact::PHONE, ClinicContact::PHONE_URI, class: "whitespace-nowrap"
+  end
 end

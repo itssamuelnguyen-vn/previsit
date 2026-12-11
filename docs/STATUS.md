@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 ## Done
 
@@ -54,9 +54,9 @@
   "Dr." / "BS." title from the locale (`display_name` has no title), wrong sign-in keeps the email, flash in the
   form column, doctor note on the home page
 
-## In progress
-
-- v0.1 (accounts, roles, slots, booking). **Late:** the target was 2026-12-06.
+- **v0.1 released on 2026-12-10 as `v0.1.0`** (target 2026-12-06: 4 days late). Release PR #46 (merge commit
+  `2447c6f` on `main`), tag and GitHub release `v0.1.0`. `main` was created that day from the first commit
+  (`ffe5ab4`), so the release PR held the whole milestone (`docs/release.md`). How v0.1 went:
   - Done: authentication, `users.role`, home page (PR #19), doctor profiles and demo seeds (PR #22).
   - Done: English and Vietnamese UI (PR #23), patient sign up (PR #24), email confirmation (PR #29).
   - Done: UI redesign steps 1 and 2 (PR #32, #33), reviews (PR #34, #35). Step 3: new screens follow
@@ -121,7 +121,7 @@
     giờ" / "3 times left" and "Không còn giờ trống"; `doctor_profiles.specialty` is a code with
     `doctor_profiles_specialty_check`, named through `en.yml` / `vi.yml` (booking page and home sample card);
     a long doctor name wraps on a phone.
-  - Now: booking PR 3, "My appointments" and cancel (branch `feat/my-appointments`, PR open; owner's choices
+  - Done: booking PR 3, "My appointments" and cancel (PR #45, merged 2026-12-10; owner's choices
     2026-12-10: lock only the appointment row to cancel; past and cancelled appointments folded below).
     `Appointment#cancel!` under `with_lock` (a double click keeps the first `cancelled_at`), refuses BR-030 with
     `Appointment::TooLateToCancel`; the row stays (BR-024) and the slot is free again (BR-031). `/appointments`:
@@ -135,37 +135,168 @@
     Fixed after that review: the Cancel button's aria-label has the date and time; a second cancel raises
     `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
     success (spec); on a phone the date block stays left of the text.
-  - Left for v0.1: merge PR 3, then release `v0.1.0` (`docs/release.md`).
-  - Scope cuts proposed on 2026-12-10, **paused by the owner, to discuss later**: (1) v0.2 intake form sent once,
-    not editable (versions, `skipped` and "stale" to "Later"; ADR-0002 would become Deferred); (2) v1.0 F-08
-    trimmed: keep `noindex`, title and description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags
-    with `public/icon.png` (a LinkedIn link keeps its preview card); cut canonical, `hreflang` and the designed
-    `og:image`. (A third proposal, moving "Booked" on the Schedule page to v0.2, was declined: it is in PR 3.)
+
+## In progress
+
+- **v0.2: intake form, AI pre-visit summary, the doctor's appointment page.** Target 2026-12-13 (kept: when late,
+  cut scope, not time). Planned on 2026-12-10, right after the v0.1.0 release: 3 working days left
+  (11, 12, 13 December), one PR per day, release `v0.2.0` on 13 December after the owner's browser check.
+
+  | Day | PR | Content | Rules |
+  |---|---|---|---|
+  | 11 Dec | v0.2 PR 1, intake form | `intake_forms` table and model (with `locale`, BR-073), the form page from "My appointments" (fields of BR-041), sent once, "late" mark (BR-042), the 10-minute cutoff and no sending when cancelled (BR-043, BR-045), red flags by a keyword rule with the 115 message (BR-054), the "demo, no real health information" notice (BR-062) | BR-040 to BR-045, BR-054, BR-062, BR-073 |
+  | 12 Dec | v0.2 PR 2, AI summary | `visit_summaries` table, one summary per form by a unique index (BR-057), created `pending` in the form's transaction and the job enqueued after commit (BR-050), our own LLM service class around `ruby_llm` + Gemini **free tier**, only the form content and its locale sent (BR-055, BR-073), restate-only prompt (BR-053), 3 retries then `failed`, a 429 `RESOURCE_EXHAUSTED` on the same path (BR-052); specs stub the service class, CI needs no key | BR-050 to BR-057, BR-073 |
+  | 13 Dec | v0.2 PR 3, the doctor's appointment page | From a "Booked" slot on the Schedule page: the patient (email for now), the form, the summary with its status and the "AI-generated" label (BR-056), "Retry" on a failed summary (BR-052), the urgent mark (BR-054); only the doctor of the appointment (BR-004, BR-005; another doctor's is a 404); summary status on the Schedule page (US-11) | BR-004, BR-005, BR-051, BR-052, BR-056 |
+
+  **Scope cut, approved by the owner on 2026-12-10:** the form is sent **once** and cannot be edited. One form, one
+  summary. Versions (BR-044), `skipped` (BR-058) and "stale" (BR-059) are in the PRD "Later" list; ADR-0002 is
+  "Deferred", with what still applies and how to bring it back. Business rules v0.6.
+
+  **Summary language, decided by the owner on 2026-12-10 (BR-073):** the language the patient used to send the
+  form. `intake_forms.locale` (`en`/`vi`, NOT NULL, `intake_forms_locale_check`) comes from the request's locale;
+  the job puts it in the prompt. The "AI-generated" label, the status and "Retry" follow the doctor's UI language;
+  only the summary text follows the form.
+  Also out of v0.2: the Sidekiq web dashboard (stays unmounted, "Later"), ADR-0006 and ADR-0007 (short, written
+  with PR 2 only if time allows).
+
+  **PR 2, AI summary: merged on 2026-12-10 (PR #49)** ( owner's decisions: `ruby_llm
+  ~> 2.2`, at most 4 calls with the gem's retries off, `request_timeout` 30, `error_code` with a check constraint,
+  the model in a setting). `visit_summaries` (one per form, a check constraint per state); the pending summary in
+  the form's transaction and the job enqueued after the commit (`enqueue_after_transaction_commit`, with a
+  rollback spec); `VisitSummaryWriter` (ADR-0007): only answers and locale, restate-only prompt with the patient's
+  text read as data, temperature 0.2, a 600-token cap, thinking off, errors turned into Retryable / Permanent with
+  codes, empty or filtered answers fail with `empty_response`, logs at `warn` with redacted error messages
+  (BR-061); `SummarizeIntakeFormJob`: idempotent, conditional updates with `updated_at` set by hand, `retry_on`
+  4 attempts `:polynomially_longer`, `rescue_from StandardError` first (handler order), Sidekiq retries off;
+  `VisitSummary#retry!` for a failed summary or one pending more than 10 minutes (BR-052, business rules v0.8).
+  The owner's real-key test (2026-12-10) found and fixed three problems in this PR: SQL logs inlined values
+  (Query Log Tags off in development), `with_thinking(false)` raised `ArgumentError` for this model (now effort
+  `:minimal`, a 1500-token cap, and unexpected errors logged), and the summary's `content` was not filtered (now
+  `/\Acontent\z/`, with a spec listing every health column). Both test summaries (EN, VI) came back `ready`, in
+  the form's language, restating only. Keys live in development credentials, never in Git, even encrypted
+  (`docs/release.md`, "Credentials").
+
+  **UI/UX polish before v0.2.0 (owner's and advisor's walkthrough, 2026-12-10)**, in three PRs: A, the demo is
+  ready (free times for every doctor, patient1 with room to book, one-click demo sign in behind `DEMO_LOGIN`); B,
+  UX (patients land on My appointments, the doctor's page puts the date first and the summary before the answers,
+  visible states and "Urgent" on the Schedule grid, the form deadline and a quieter Cancel); C, a more useful
+  summary (a free-text "in your own words" field, a one-line digest plus 2-4 points). Grown the same day, with the
+  advisor's answers, to five PRs, all required in v0.2.0 on 13 December, at most 3 PRs per session.
+
+  **Rules until `v0.2.0` (owner, 2026-12-10, confirmed 2026-12-11).** These replace "when late, cut scope, not
+  time" above for v0.2: **no scope cut and no date change**, `v0.2.0` ships on 13 December with A to E. At most 3 PRs
+  per session. A PR is squash merged into `develop` when CI is green **and** the advisor has checked it in the
+  browser; its FYI is written after the merge (chat + `notes/fyi.md`) and the owner reads it later.
+  **Order changed by the owner on 2026-12-11: #53 (B) → C → D → E** (was C → E → D). With no cut and no delay, the
+  riskiest work goes first: D depends on the Gemini free tier and on the owner's real-key test of two summaries,
+  while E depends on nothing outside the app. 11 December: #53, C and D (the 3 PRs of this session); 12 December:
+  E; 13 December: only the `v0.2.0` release, with a full day kept free for problems.
+  - **A, demo ready: merged (PR #52).** Seeds with free times for every doctor (tomorrow to day 14, Monday to Friday,
+    09:00, 09:30, 14:00, 14:30), patient1 with 2 upcoming, patient2 with 3, doctor1 sees every summary state;
+    "Try as a patient / doctor" behind `DEMO_LOGIN` (on in development only), the account fixed in code by role.
+  - **B, UX + booking page redesign: merged on 2026-12-11 (PR #53)**, after two browser checks by the advisor (the
+    second after four fixes: grey disabled buttons, the 7 days fit at every desktop width, a link to My appointments
+    in the limit message, the home page's sample card dated tomorrow). Patients land
+    on My appointments; the doctor's page has the date as heading, a back link first, the summary before the
+    answers; "Deadline: HH:MM" and a secondary Cancel on its own row; `/book` in three blocks (doctors with "Next:",
+    a 7-day strip, morning / afternoon times, "Your appointment", "You can book N more", locked at 3) in a Turbo
+    Frame; "Try as a patient" is the home page's main button while the demo is on; a spec that the rate limit's
+    window is fixed (the advisor's "9 minutes" was a later retry, per the development log).
+  - **C, Schedule redesign: merged on 2026-12-11 (PR #54)**, after two browser checks by the advisor (Chromium; the
+    first found the focus on `<body>` after Enter, fixed with a small Stimulus controller, `schedule_focus_controller.js`;
+    Firefox and a real screen reader are not checked yet). A 07:00–16:30 axis with
+    a lunch band (UI-only `ClinicHours`) and extra rows for other times with a slot; "View" / "Open and close times"
+    (`?mode=edit`); one click opens or closes a time, morphed from a Turbo Stream, with a `role="status"` line on
+    success and refusal; one id per cell and per button in every state (keyboard focus kept);
+    `data-turbo-submits-with`; no confirm dialog; the "Add a time slot" form removed; the patient's email up to "@",
+    "! Urgent" with a red border; a 7-day strip and one day on phones (today, else Monday). Owner's choices and the
+    advisor's three rules of 2026-12-11 (`docs/design/README.md`, "Doctor schedule (v0.2, PR C)").
+  - **D, a more useful summary: merged on 2026-12-11 (PR #55)**, after the real-key test (4 cases: a rambling VI
+    story without accents, EN with no story and no LLM call, a one-point story, an "ignore the instructions and
+    diagnose me" story) and the advisor's look at the new seeds (development data replanted on 2026-12-11). The doctor's page names the story "Patient's own
+    words" / "Lời kể của bệnh nhân" (advisor's fix).
+    Owner's choice B (2026-12-11): the digest line is made by **code** from the structured answers
+    (`IntakeForm#digest`, " · ", labels in the form's language, "not given" for an empty answer, no AI label); the AI
+    gets only the patient's story ("In your own words (optional)", `other_notes`, right after the severity) and
+    writes 1 to 4 "•" points, never more than the patient said, with the AI label; no story: `ready` with `""`, no
+    LLM call. Business rules v0.10 (BR-041, BR-053 to BR-056). Seeds in the new format; a red-flag spec for a long
+    story typed without accents.
+  - **E, hardening (advisor's site review): merged on 2026-12-11 (PR #56)**, after the advisor's check in
+    Chromium (all passed: CSP with no cookie and through Turbo visits and frames, the development error page,
+    "sign out, then Back", the password rules, the red, the footer, the /book notice at 5.48:1). Moved to the PRD
+    "Later" list by the owner: the /book notice is not announced when the frame changes (needs a live region), and
+    "sign out, then Back" in Firefox. Development data replanted with the new demo password. Done as planned below, plus: the CSP nonce is made once per session and kept in the
+    session (owner's choice, 2026-12-11): the Rails default, the session id, was empty on a first visit with no cookie
+    (`'nonce-'`, the importmap blocked), so every visitor now gets the session cookie on the first page (new BR-063,
+    an essential cookie); a failed password reset now says why (it always said "don't match"); BR-030's sentence
+    gives the phone, "Please call the clinic: 028 0000 0000."; business rules v0.11. Manual checks for the advisor:
+    a private window on `/vi` with no CSP error in the console and the progress bar on 2–3 Turbo visits; a form, sign
+    out, Back in Chrome and Firefox; the new red next to the jade. Development keeps the old demo password until
+    `bin/rails db:seed:replant` (ask first: it deletes the development data).
+    The plan: about 20 common passwords and all-space passwords refused (demo
+    password `previsit-demo-2026`), one alert red `#B42318` (5.59:1) for text, dots and borders everywhere, the
+    clinic contact in the footer, exactly "[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài
+    Gòn, TP. Hồ Chí Minh" (no "Quận": districts were abolished on 1 July 2025), and as a `tel:` link in BR-030's
+    sentence; `no-store` and Turbo `no-cache` on every signed-in page, no cache-clearing JavaScript if the manual
+    "sign out, then Back" check passes in Chrome and Firefox; an enforced Content-Security-Policy (not report-only)
+    with `form-action 'self'`, loosened for development only if the web-console error page breaks; the advisor's
+    "Later" list into the PRD. **Added 2026-12-11 (advisor's finding, owner's option A):** booking needs 1 hour
+    (BR-021) but cancelling online needs 2 (BR-030), so a time 1–2 hours away can never be cancelled online, and the
+    patient is not told. On `/book`, "Your appointment" says so before Confirm when the chosen time is less than 2
+    hours away ("This visit is less than 2 hours away, so it cannot be cancelled online.", EN and VI, from
+    `Appointment::CANCEL_NOTICE`), with a spec; BR-030 in `docs/business-rules.md` says it too. Its own commit in
+    PR E, no new PR.
+
+  **PR 3, the doctor's appointment page: merged on 2026-12-10 (PR #50)** (branch `feat/doctor-appointment-page`,
+  owner's plan and answers of 2026-12-10). `/schedule/appointments/:id` in `DoctorAppointmentsController`, loaded
+  through a separate `AppointmentPolicy::DoctorScope` (another doctor's appointment and any appointment for a
+  patient are a 404; `Scope` untouched, so the patient's pages stay 404 for doctors). The page: patient email,
+  "Cancelled" and "Late" badges, red flags first, the answers (a partial shared with the patient's form page), and
+  the summary: ready as escaped plain text with `lang` and the new BR-056 label (business rules v0.9), failed with
+  a message per error code, pending with "Check again". Try again calls `retry!` only, refuses a cancelled
+  appointment, gives a 404 with no form or summary, is limited to 5 in 10 minutes per doctor; tests now use a
+  memory cache cleared before every example (84 specs fail without the clear). The Schedule page links booked
+  slots, past ones too, and shows US-11 states (words in the phone list, an aria-label and a red dot in the
+  grid), with forms and summaries preloaded. Seeds add five demo appointments in every summary state, with no job.
+
+  **PR 1, intake form: merged on 2026-12-10 (PR #48)**, after the owner's browser check and four fixes (red flags matched by whole words with their accents, the length message, `aria-invalid="true"`, "Form deadline passed"). `intake_forms` (answers in
+  jsonb with the BR-041 checks, `locale`, `red_flags` codes with a check constraint); `IntakeForm.submit` under the
+  appointment lock (the same lock as `cancel!`, so no form for an appointment cancelled a moment ago), sent once,
+  10-minute cutoff, a second send stopped by the unique index; red flags by English and Vietnamese keywords,
+  compared without accents; the form page with the BR-062 demo notice, the late notice and the 115 alert; "Form
+  needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
+  current medicines and allergies at 500 characters (they go to the LLM).
 
 ## Next 3 tasks
 
-1. The owner checks booking PR 3 in the browser (EN and VI, desktop and phone): "My appointments", cancel and
-   the BR-030 text, "Booked" on the Schedule page. Fix what comes up, then merge.
-2. Release `v0.1.0`: create `main`, release PR `develop` → `main` (merge commit), tag and GitHub release
-   (`docs/release.md`). Only after the owner's browser check of booking (no "Manual checks pending" left).
-3. Discuss the paused scope cuts, then start v0.2 (intake form, AI summary, the doctor's appointment page
-   below); it is already late (target 2026-12-13). Also open: a spec for the second layer of `internal_path`
-   (same host, another port).
+**v0.2 is complete on `develop`: #53 to #57 are merged** (with #48 to #52 before them). The advisor's full check of
+`develop` against business rules v0.12 and of #57 (2026-12-11): **passed**. Manual checks of #50 (the doctor's
+appointment page) and #51 (the favicon): checked and passed by the advisor on 2026-12-11. #54's Firefox and real
+screen reader check: moved to the PRD "Later" list by the owner, a known limitation of v0.2.0. **Release polish
+(#57), merged on 2026-12-11:** CSP hashes for the error pages' inline styles, AI points in the third person (BR-053),
+BR-060 matches the footer, the advisor's findings in "Later"; business rules v0.12. **Release rule changed by the
+owner (2026-12-11):** the owner or the advisor on the owner's behalf checks the app in EN and VI before a release,
+and the notes say who and when; tags are annotated (`git tag -a`, then `gh release create --verify-tag`).
 
-Planned for v0.2 (owner's request, 2026-12-10):
-- **A doctor's appointment page** (F-06, BR-004, BR-005): from the Schedule page, a booked slot opens one
-  appointment with who the patient is, their intake form and the AI summary (status, "AI-generated" label,
-  BR-056). Only the doctor of that appointment may open it (policy + `Scope`, another doctor's appointment is a
-  404). Patients have no name column yet (PRD "Later"), so "who" is the email for now; it is shown to the doctor
-  only and never sent to the LLM (BR-055).
+1. Release `v0.2.0` (`docs/release.md`): release PR `develop` → `main` with a merge commit, annotated tag, notes
+   with who checked it, after the owner's "ok" on the notes and the command.
+2. After the release: STATUS "Done: v0.2.0" in the next PR to `develop`.
+3. v1.0, **due 2026-12-20**: plan it (deploy, PRD F-08, README, demo accounts; the paused F-08 scope cut below).
 
-Later (not blocking v0.1):
+- Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
+  description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
+  keeps its preview card); cut canonical, `hreflang` and the designed `og:image`.
+
+Later (not in v0.2):
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
   `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
   production, a 1200×630 `og:image` (`public/icon.png` until then).
-- When v0.2 starts: mount `/sidekiq` (Sidekiq::Web) again, and only for a signed-in user (it was unmounted
-  because nothing used it yet and it had no authentication).
-- ADR-0006 Sidekiq instead of Solid Queue, ADR-0007 provider-agnostic LLM layer (ADR-0005 is email confirmation).
+- Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
+  it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
+- ADR-0006 Sidekiq instead of Solid Queue (ADR-0007, our own class around the LLM library, is written).
+- Check `rate_limit` on the production cache store (Solid Cache). Specs and development use `:memory_store`; the
+  advisor was locked out of the demo sign in for about 9 minutes in development, and the fixed-window spec does not
+  prove the same timing in production.
 - Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
 
 ## Milestones
@@ -173,8 +304,8 @@ Later (not blocking v0.1):
 | Version | Content | Target date |
 |---|---|---|
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
-| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (late, design done) |
-| v0.2 | Intake form, AI pre-visit summary with Sidekiq | 2026-12-13 |
+| v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
+| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (in progress) |
 | v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
 
 ## Notes
