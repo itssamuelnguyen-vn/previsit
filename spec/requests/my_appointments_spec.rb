@@ -67,7 +67,8 @@ RSpec.describe "My appointments", type: :request do
 
         soon_item, tomorrow_item = html.css("#upcoming-appointments > li")
         expect(soon_item.at_css("form")).to be_nil
-        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic.")
+        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
+        expect(soon_item.at_css('a[href="tel:+842800000000"]').text).to eq("028 0000 0000")
 
         form = tomorrow_item.at_css("form")
         expect(form["action"]).to eq(cancel_appointment_path(tomorrow))
@@ -167,7 +168,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(html.at_css("h1").text).to eq("Lịch hẹn của tôi")
         expect(html.at_css("#upcoming-appointments").text).to include("BS. Lan Pham (demo)", "Đa khoa",
-                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.")
+                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám: 028 0000 0000.")
       end
     end
   end
@@ -196,7 +197,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(soon.reload).to be_booked
         follow_redirect!
-        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic.")
+        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
       end
 
       it "BR-003: gives 404 for another patient's appointment and leaves it booked", :aggregate_failures do

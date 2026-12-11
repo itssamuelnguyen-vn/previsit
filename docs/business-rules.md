@@ -48,7 +48,7 @@ Every rule must have at least one automated test.
 
 | ID | Rule |
 |---|---|
-| BR-030 | A patient can cancel only if the visit starts in **2 hours or more**. If it is less than 2 hours, the app shows: "It is too late to cancel online. Please call the clinic." |
+| BR-030 | A patient can cancel only if the visit starts in **2 hours or more**. If it is less than 2 hours, the app shows: "It is too late to cancel online. Please call the clinic: 028 0000 0000." The number is the clinic's (fake, BR-060), a `tel:` link on the page. |
 | BR-031 | When an appointment is cancelled, its slot becomes free and other patients can book it. |
 | BR-032 | A cancelled appointment cannot be booked again. The patient makes a new booking. |
 
@@ -102,7 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; new BR-063, the session cookie on the first page for the CSP nonce |
+| 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; BR-030 gives the clinic's phone; new BR-063, the session cookie on the first page for the CSP nonce |
 | 0.10 | 2026-12-11 | PR D (owner's choice B): BR-053 a digest line made by code plus 1 to 4 AI "•" points from the patient's own words, no LLM call without a story; BR-041 "in your own words"; BR-055 only the story is sent; BR-056 the label is on the AI points only |
 | 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
 | 0.8 | 2026-12-10 | BR-052: at most 4 calls per summary, which errors fail at once, and Retry also for a summary pending more than 10 minutes (a lost job) |

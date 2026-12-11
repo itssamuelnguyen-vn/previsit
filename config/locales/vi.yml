@@ -33,6 +33,7 @@ vi:
     book: Đặt lịch khám
     my_appointments: Lịch hẹn của tôi
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
+    clinic_contact_html: "[DEMO] Phòng khám PreVisit · %{phone} · %{address}"
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
   home:
@@ -237,7 +238,7 @@ vi:
     cancel:
       cancelled: "Đã huỷ lịch hẹn lúc %{time}."
       already_cancelled: Lịch hẹn này đã được huỷ trước đó.
-      too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
+      too_late_html: "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám: %{phone}."
   intake_forms:
     digest:
       symptom_start: "bắt đầu: %{value}"

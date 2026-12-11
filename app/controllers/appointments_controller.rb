@@ -44,7 +44,8 @@ class AppointmentsController < ApplicationController
     redirect_to appointments_path, notice: t(".cancelled", time: l(appointment.availability_slot.starts_at, format: :slot)),
                                    status: :see_other
   rescue Appointment::TooLateToCancel
-    redirect_to appointments_path, alert: t(".too_late"), status: :see_other
+    # The flash is plain text (escaped when shown), so the phone is plain text here; the page's own line has the link.
+    redirect_to appointments_path, alert: t(".too_late_html", phone: ClinicContact::PHONE), status: :see_other
   rescue Appointment::AlreadyCancelled
     # Not a second success message: nothing changed this time.
     redirect_to appointments_path, alert: t(".already_cancelled"), status: :see_other

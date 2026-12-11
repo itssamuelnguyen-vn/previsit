@@ -21,6 +21,19 @@ RSpec.describe "Layout", type: :request do
       expect(response.body).to include("PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.")
     end
 
+    it "has the fake clinic contact in the footer, the phone as a tel: link and the address marked Vietnamese",
+       :aggregate_failures do
+      get root_path(locale: :vi)
+      contact = Nokogiri::HTML(response.body).at_css("footer address")
+      expect(contact.text).to eq("[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài Gòn, TP. Hồ Chí Minh")
+      expect(contact.at_css('a[href="tel:+842800000000"]').text).to eq("028 0000 0000")
+
+      get root_path(locale: :en)
+      contact = Nokogiri::HTML(response.body).at_css("footer address")
+      expect(contact.text).to start_with("[DEMO] PreVisit Clinic · 028 0000 0000 · ")
+      expect(contact.at_css('span[lang="vi"]').text).to eq("1 Đường Mẫu, Phường Sài Gòn, TP. Hồ Chí Minh")
+    end
+
     it "uses the self-hosted Be Vietnam Pro font, not Google Fonts", :aggregate_failures do
       get root_path
 

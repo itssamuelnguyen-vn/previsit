@@ -33,6 +33,7 @@ en:
     book: Book a visit
     my_appointments: My appointments
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
+    clinic_contact_html: "[DEMO] PreVisit Clinic · %{phone} · %{address}"
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
@@ -237,7 +238,7 @@ en:
     cancel:
       cancelled: "Your appointment on %{time} is cancelled."
       already_cancelled: This appointment was already cancelled.
-      too_late: It is too late to cancel online. Please call the clinic.
+      too_late_html: "It is too late to cancel online. Please call the clinic: %{phone}."
   intake_forms:
     digest:
       symptom_start: "started: %{value}"
