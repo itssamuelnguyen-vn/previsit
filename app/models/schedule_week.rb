@@ -41,14 +41,36 @@ class ScheduleWeek
 
   def empty? = @slots_by_cell.empty?
 
-  # Rows of the grid: only the times ("09:30") that have a slot this week (the owner's choice, 2026-12-08).
-  def times = @slots_by_cell.keys.map(&:last).uniq.sort
+  # Rows of the grid (owner's plan for PR C): the clinic's morning times, :lunch (the lunch band), the afternoon times,
+  # then every time outside those hours that has a slot this week, so an old slot is never hidden.
+  def rows
+    ClinicHours.morning_times + [ :lunch ] + ClinicHours.afternoon_times + times.reject { ClinicHours.open?(it) }
+  end
 
   def slot_at(day, time) = @slots_by_cell[[ day, time ]]
 
   def slots_on(day) = times.filter_map { |time| slot_at(day, time) }
 
+  # The day shown on a phone: the one in ?day= when it is in this week, else today when this is the current week,
+  # else Monday (owner's choice, 2026-12-11).
+  def pick_day(value)
+    day = begin
+      Date.iso8601(value.to_s)
+    rescue Date::Error
+      nil
+    end
+    return day if day&.between?(first_day, last_day)
+
+    current? ? Time.zone.today : first_day
+  end
+
+  # 09:30 on that day in Time.zone (BR-014).
+  def self.starts_at(day, time) = Time.zone.parse("#{day.iso8601} #{time}")
+
   private
+
+  # The times ("09:30") that have a slot this week.
+  def times = @slots_by_cell.keys.map(&:last).uniq.sort
 
   def clock(time) = time.strftime("%H:%M")
 end

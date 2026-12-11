@@ -146,6 +146,7 @@ en:
     formats:
       clock: "%H:%M"
       slot: "%a %-d %b, %H:%M"
+      time_day: "%H:%M, %a %-d %b"
   availability_slots:
     index:
       title: Schedule
@@ -154,30 +155,34 @@ en:
       previous: "‹ Previous week"
       next: "Next week ›"
       this_week: This week
+      modes_label: Mode
+      mode_view: View
+      mode_edit: Open and close times
+      edit_hint: Choose an empty time to open it, or a free time to close it. A booked time cannot be closed.
       grid_label: "Your time slots, week of %{from}"
       time: Time
+      lunch: "Lunch break %{from}–%{to}"
+      days_label: Days of the week
       empty_title: No time slots in this week
-      empty_body: Add a time slot so patients can book you.
-      add_slot: Add a time slot
-      no_slots_today: No time slots today.
-    slot:
+      empty_body: Open some times so patients can book you.
+      no_slots_day: No time slots on this day.
+    cell:
       free: Free
-      booked: Booked
-      appointment_label: "Booked, %{time}: %{state}. Open the appointment."
       past: Past
-      delete: "Delete the time slot on %{time}"
-      confirm_delete: "Delete the time slot on %{time}?"
-    form:
-      title: Add a time slot
-      day: Day
-      start_time: Start time
-      hint: "30 minutes, starting on the hour or half hour, up to %{days} days ahead."
-      submit: Add time slot
+      not_open: Not open
+      open: Open
+      close: Close
+      open_label: "Open %{time}"
+      close_label: "Close %{time}"
+      sending: "…"
+      urgent: "! Urgent"
+      appointment_label: "Booked, %{time}, %{patient}: %{state}. Open the appointment."
+      booked_label: "Booked, %{time}, %{patient}: %{state}. A booked time cannot be closed."
     create:
-      created: Time slot added.
+      created: "Opened %{time}."
     destroy:
-      deleted: Time slot deleted.
-      booked: This time slot is booked, so it cannot be deleted.
+      deleted: "Closed %{time}."
+      booked: "%{time} is booked, so it cannot be closed."
   appointments:
     index:
       title: My appointments

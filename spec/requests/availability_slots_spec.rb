@@ -1,6 +1,8 @@
 require "rails_helper"
 
-# The doctor's Schedule page: GET /schedule (a week), POST /schedule (one slot), DELETE /schedule/:id.
+# The doctor's Schedule page (owner's plan for PR C): GET /schedule (a week, "View" or ?mode=edit), POST /schedule
+# (open one time), DELETE /schedule/:id (close one free time). In edit mode Turbo sends these from a cell and gets
+# Turbo Streams back; without JavaScript they redirect.
 RSpec.describe "Availability slots (Schedule page)", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
@@ -8,6 +10,9 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
   end
 
   def html = Nokogiri::HTML(response.body)
+
+  # What Turbo sends with a form submission: it accepts a Turbo Stream, and HTML too.
+  def turbo_stream_headers = { "Accept" => "text/vnd.turbo-stream.html, text/html, application/xhtml+xml" }
 
   # Tuesday 8 Dec 2026, 10:00 in Vietnam. The current week is Mon 7 – Sun 13 Dec.
   before { travel_to Time.zone.local(2026, 12, 8, 10, 0) }
@@ -17,6 +22,12 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
   let(:patient) { create(:user, password: "password123") }
 
   def at(day, hour, min = 0) = Time.zone.local(2026, 12, day, hour, min)
+
+  # The cell of one day and time: "slot-2026-12-10-0930" in the grid, "phone-slot-..." in the phone list.
+  def cell(day, time, place = :grid)
+    id = "slot-2026-12-#{format('%02d', day)}-#{time.delete(':')}"
+    html.at_css("##{place == :list ? "phone-#{id}" : id}")
+  end
 
   describe "GET /schedule" do
     it "sends a signed-out visitor to sign in" do
@@ -60,77 +71,215 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
     context "when a doctor opens it" do
       let!(:free) { create(:availability_slot, doctor: doctor, starts_at: at(10, 9, 30)) }
 
-      before do
-        # Each of these must stay off the page.
+      before { sign_in_as(doctor) }
+
+      it "shows only this doctor's active slots of the week", :aggregate_failures do
         create(:availability_slot, :deleted, doctor: doctor, starts_at: at(11, 14))
         create(:availability_slot, doctor: other_doctor, starts_at: at(9, 15))
-        create(:availability_slot, doctor: doctor, starts_at: at(15, 8)) # next week
-        sign_in_as(doctor)
-      end
-
-      it "shows only this doctor's active slots of the current week", :aggregate_failures do
         get availability_slots_path
 
         expect(response).to have_http_status(:ok)
-        week = html.at_css("#week-grid").text
-        expect(week).to include("09:30")
-        expect(week).not_to include("14:00", "15:00", "08:00")
+        expect(cell(10, "09:30").text).to include("Free")
+        expect(cell(11, "14:00").text.strip).to be_empty
+        expect(cell(9, "15:00").text.strip).to be_empty
       end
 
-      it "has a row only for times that have a slot that week" do
-        create(:availability_slot, doctor: doctor, starts_at: at(12, 9, 30))
-        get availability_slots_path
+      describe "the time axis (ClinicHours, UI only)" do
+        def row_times = html.css("#week-grid tbody tr").map { it["data-row-time"] || "lunch" }
 
-        expect(html.css("#week-grid [data-row-time]").map { it["data-row-time"] }).to eq([ "09:30" ])
+        it "has a row every 30 minutes from 07:00 to 16:30, with the lunch band in place of 12:00 to 13:00",
+           :aggregate_failures do
+          get availability_slots_path
+
+          expect(row_times).to eq(%w[07:00 07:30 08:00 08:30 09:00 09:30 10:00 10:30 11:00 11:30 lunch
+                                     13:30 14:00 14:30 15:00 15:30 16:00 16:30])
+          expect(html.at_css("#week-grid [data-row-lunch]").text).to include("Lunch break 12:00–13:30")
+        end
+
+        it "adds a row at the end for each other time that has a slot that week, so no slot is hidden", :aggregate_failures do
+          create(:availability_slot, doctor: doctor, starts_at: at(11, 18))
+          create(:availability_slot, doctor: doctor, starts_at: at(12, 12, 30))
+          get availability_slots_path
+
+          expect(row_times.last(3)).to eq(%w[16:30 12:30 18:00])
+          expect(cell(11, "18:00").text).to include("Free")
+        end
       end
 
-      it "lets the doctor delete a future slot but not a past one", :aggregate_failures do
-        travel_to at(10, 9, 30) # the slot starts now, so it is past
-        create(:availability_slot, doctor: doctor, starts_at: at(10, 11))
-        get availability_slots_path
-
-        delete_forms = html.css("#week-grid form[action]").map { it["action"] }
-        expect(delete_forms).to eq([ availability_slot_path(AvailabilitySlot.find_by!(starts_at: at(10, 11)), locale: :en) ])
-      end
-
-      # Owner's requirement for booking PR 3: a booked slot says so and has no delete button. The server still refuses
-      # the delete (BR-013, see DELETE below); hiding the button only keeps the doctor from trying.
-      it "BR-013: shows a booked slot as \"Booked\" with no delete button, in the grid and the phone list",
+      it "gives each cell the same id in View and in edit mode, and the button one id whether it opens or closes",
          :aggregate_failures do
-        booked = create(:availability_slot, doctor: doctor, starts_at: at(11, 9, 30))
-        create(:appointment, availability_slot: booked)
         get availability_slots_path
+        expect(cell(10, "09:30")).to be_present
+        expect(cell(10, "09:30", :list)).to be_nil # the phone list shows today (8 Dec), not 10 Dec
 
-        %w[#week-grid #week-list].each do |view|
-          forms = html.css("#{view} form[action]").map { it["action"] }
-          expect(forms).to eq([ availability_slot_path(free, locale: :en) ])
-          expect(html.at_css(view).text).to include("Booked", "Free")
+        get availability_slots_path(mode: "edit", day: "2026-12-10")
+        expect(cell(10, "09:30").at_css("button")["id"]).to eq("slot-2026-12-10-0930-button") # closes (free)
+        expect(cell(10, "10:00").at_css("button")["id"]).to eq("slot-2026-12-10-1000-button") # opens (empty)
+        expect(cell(10, "09:30", :list).at_css("button")["id"]).to eq("phone-slot-2026-12-10-0930-button")
+      end
+
+      describe "View mode" do
+        it "has no button that changes data, in the grid or the phone list" do
+          get availability_slots_path(day: "2026-12-10")
+
+          expect(html.css("#week-grid form, #week-list form")).to be_empty
+        end
+
+        it "lists only the chosen day's slots on a phone", :aggregate_failures do
+          get availability_slots_path(day: "2026-12-10")
+
+          expect(html.css("#week-list div[id^='phone-slot-']").map { it["id"] }).to eq([ "phone-slot-2026-12-10-0930" ])
+          get availability_slots_path(day: "2026-12-11")
+          expect(html.at_css("#week-list").text).to include("No time slots on this day.")
+        end
+
+        it "shows an empty state with a way into edit mode for a week with no slots", :aggregate_failures do
+          get availability_slots_path(week: "2026-12-21")
+
+          expect(html.at_css("#week-grid")).to be_nil
+          expect(html.at_css(".empty-state").text).to include("No time slots in this week")
+          expect(html.at_css(".empty-state a")["href"]).to eq(availability_slots_path(week: "2026-12-21", mode: "edit", locale: :en))
         end
       end
 
-      # v0.2 PR 3: a booked slot opens the doctor's appointment page, past ones too.
-      it "links a booked slot to its appointment page, in the grid and the phone list, past ones too", :aggregate_failures do
-        booked = create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(8, 11)))
-        travel_to at(8, 12) # the visit is over
-        get availability_slots_path
+      describe "edit mode (?mode=edit)" do
+        def forms_in(selector) = html.css("#{selector} form")
 
-        %w[#week-grid #week-list].each do |view|
-          expect(html.css("#{view} a[href='#{schedule_appointment_path(booked, locale: :en)}']").size).to eq(1)
+        it "opens an empty future time with a POST of its day and time", :aggregate_failures do
+          get availability_slots_path(mode: "edit")
+
+          form = cell(10, "10:00").at_css("form")
+          expect(form["action"]).to eq(availability_slots_path(locale: :en))
+          expect(form.at_css("input[name='availability_slot[day]']")["value"]).to eq("2026-12-10")
+          expect(form.at_css("input[name='availability_slot[start_time]']")["value"]).to eq("10:00")
+          expect(form.at_css("button")["aria-label"]).to eq("Open 10:00, Thu 10 Dec")
+        end
+
+        it "closes a free future time with a DELETE, and no confirm dialog (owner's choice)", :aggregate_failures do
+          get availability_slots_path(mode: "edit")
+
+          form = cell(10, "09:30").at_css("form")
+          expect(form["action"]).to eq(availability_slot_path(free, locale: :en))
+          expect(form.at_css("input[name='_method']")["value"]).to eq("delete")
+          expect(form["data-turbo-confirm"]).to be_nil
+          expect(form.at_css("button")["aria-label"]).to eq("Close 09:30, Thu 10 Dec")
+        end
+
+        it "locks a button while it is sent, against a double click", :aggregate_failures do
+          get availability_slots_path(mode: "edit")
+
+          buttons = html.css("#week-grid form button, #week-list form button")
+          expect(buttons).not_to be_empty
+          expect(buttons.map { it["data-turbo-submits-with"] }.uniq).to eq([ "…" ])
+        end
+
+        it "BR-011: offers nothing for a time that has passed or is more than 30 days ahead", :aggregate_failures do
+          create(:availability_slot, doctor: doctor, starts_at: at(8, 11))
+          travel_to at(8, 11, 15) # the 11:00 slot has started
+          get availability_slots_path(mode: "edit")
+
+          expect(cell(8, "09:00").at_css("form")).to be_nil # empty and past
+          expect(cell(8, "11:00").at_css("form")).to be_nil # free but started
+          expect(cell(8, "11:00").text).to include("Past")
+          expect(cell(8, "11:30").at_css("form")).to be_present
+
+          get availability_slots_path(mode: "edit", week: "2027-01-04") # 7 Jan is day 30, 8 Jan is day 31
+          expect(cell_in_january(7, "09:00").at_css("form")).to be_present
+          expect(cell_in_january(8, "09:00").at_css("form")).to be_nil
+        end
+
+        def cell_in_january(day, time) = html.at_css("#slot-2027-01-#{format('%02d', day)}-#{time.delete(':')}")
+
+        # BR-013: a booked time cannot be closed. The server refuses it too (see DELETE below).
+        it "BR-013: makes a booked time not clickable, in the grid and the phone list", :aggregate_failures do
+          booked = create(:availability_slot, doctor: doctor, starts_at: at(8, 14))
+          create(:appointment, availability_slot: booked)
+          get availability_slots_path(mode: "edit")
+
+          [ cell(8, "14:00"), cell(8, "14:00", :list) ].each do |booked_cell|
+            expect(booked_cell.css("form, a, button")).to be_empty
+            expect(booked_cell.text).to include("A booked time cannot be closed.")
+          end
+        end
+
+        it "shows the grid for an empty week, so the doctor can open times", :aggregate_failures do
+          get availability_slots_path(week: "2026-12-21", mode: "edit")
+
+          expect(html.at_css(".empty-state")).to be_nil
+          expect(cell(21, "09:00").at_css("form")).to be_present
+        end
+
+        it "shows \"Free\" again with a close button when the appointment was cancelled (BR-031)" do
+          create(:appointment, :cancelled, availability_slot: free)
+          get availability_slots_path(mode: "edit")
+
+          expect(cell(10, "09:30").at_css("input[name='_method'][value='delete']")).to be_present
+        end
+
+        it "lists every time of the chosen day on a phone, with Open or Close", :aggregate_failures do
+          get availability_slots_path(mode: "edit", day: "2026-12-10")
+
+          expect(html.css("#week-list div[id^='phone-slot-2026-12-10-']").size).to eq(17)
+          expect(cell(10, "09:30", :list).at_css("button").text).to eq("Close")
+          expect(cell(10, "10:00", :list).at_css("button").text).to eq("Open")
+        end
+
+        it "keeps the mode in the week and day links", :aggregate_failures do
+          get availability_slots_path(mode: "edit")
+
+          expect(html.at_css("nav a[href*='week=2026-12-14']")["href"]).to include("mode=edit")
+          expect(html.css("#schedule-days a").map { it["href"] }).to all(include("mode=edit"))
         end
       end
 
-      # US-11: the state of each booked appointment's form and summary.
-      describe "US-11: the summary state of a booked slot" do
-        let(:appointment) { create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, 9))) }
+      it "has a role=\"status\" line in the page, empty at first", :aggregate_failures do
+        get availability_slots_path(mode: "edit")
 
-        def link_in(view) = html.at_css("#{view} a[href='#{schedule_appointment_path(appointment, locale: :en)}']")
+        expect(html.at_css("#schedule-status")["role"]).to eq("status")
+        expect(html.at_css("#schedule-status").text.strip).to be_empty
+      end
 
-        it "says it in the phone list, and in the grid link's aria-label", :aggregate_failures do
+      it "marks the chosen mode", :aggregate_failures do
+        get availability_slots_path
+        expect(html.at_css("#schedule-modes a[aria-current='true']").text).to eq("View")
+
+        get availability_slots_path(mode: "edit")
+        expect(html.at_css("#schedule-modes a[aria-current='true']").text).to eq("Open and close times")
+      end
+
+      describe "a booked time" do
+        let(:appointment) do
+          create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, 9)),
+                               patient: create(:user, email_address: "minh.tran@example.com"))
+        end
+
+        def link = cell(11, "09:00").at_css("a[href='#{schedule_appointment_path(appointment, locale: :en)}']")
+
+        it "opens its appointment page in View, past ones too", :aggregate_failures do
+          past = create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(8, 11)))
+          travel_to at(8, 12) # the visit is over
+          get availability_slots_path
+
+          expect(cell(8, "11:00").at_css("a")["href"]).to eq(schedule_appointment_path(past, locale: :en))
+        end
+
+        it "shows the patient's email up to \"@\", with the whole email in its title", :aggregate_failures do
+          appointment
+          get availability_slots_path
+
+          expect(link.text).to include("minh.tran")
+          expect(link.text).not_to include("@example.com")
+          expect(link["title"]).to eq("minh.tran@example.com")
+          expect(link["aria-label"]).to include("minh.tran@example.com")
+        end
+
+        # US-11: the state of the form and the summary.
+        it "says the summary state in the cell and in the link's aria-label", :aggregate_failures do
           create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: appointment))
           get availability_slots_path
 
-          expect(link_in("#week-list").text.squish).to include("Summary ready")
-          expect(link_in("#week-grid")["aria-label"]).to include("Summary ready")
+          expect(link.text.squish).to include("Summary ready")
+          expect(link["aria-label"]).to eq("Booked, 09:00, Fri 11 Dec, minh.tran@example.com: Summary ready. Open the appointment.")
         end
 
         # 1) A form sent before the AI summary existed has none: not "pending".
@@ -138,73 +287,91 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
           create(:intake_form, appointment: appointment)
           get availability_slots_path
 
-          expect(link_in("#week-list").text.squish).to include("No summary")
-          expect(link_in("#week-list").text.squish).not_to include("Summary pending")
+          expect(link.text.squish).to include("No summary")
+          expect(link.text.squish).not_to include("Summary pending")
         end
 
         it "says when there is no form yet" do
           appointment
           get availability_slots_path
 
-          expect(link_in("#week-list").text.squish).to include("No form")
+          expect(link.text.squish).to include("No form")
         end
 
-        it "marks possible urgent symptoms with a red dot in the grid, and in words for a screen reader", :aggregate_failures do
+        it "BR-054: marks possible urgent symptoms with a red border and \"! Urgent\", and in words for a screen reader",
+           :aggregate_failures do
           create(:visit_summary, intake_form: create(:intake_form, appointment: appointment, main_symptom: "Chest pain"))
           get availability_slots_path
 
-          expect(link_in("#week-grid").at_css(".urgent-dot")).to be_present
-          expect(link_in("#week-grid")["aria-label"]).to include("possible urgent symptoms")
-          expect(link_in("#week-list").text.squish).to include("possible urgent symptoms")
+          expect(link["class"]).to include("border-urgent")
+          expect(link.text).to include("! Urgent")
+          expect(link["aria-label"]).to include("possible urgent symptoms")
         end
 
-        it "has no red dot without red flags" do
+        it "has no urgent mark without red flags", :aggregate_failures do
           create(:visit_summary, intake_form: create(:intake_form, appointment: appointment))
           get availability_slots_path
 
-          expect(link_in("#week-grid").at_css(".urgent-dot")).to be_nil
+          expect(link["class"]).not_to include("border-urgent")
+          expect(link.text).not_to include("! Urgent")
+        end
+
+        it "is in Vietnamese under /vi" do
+          create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: appointment))
+          get availability_slots_path(locale: :vi)
+
+          expect(cell(11, "09:00").at_css("a")["aria-label"]).to start_with("Đã đặt, 09:00, Thứ 6 11/12, minh.tran@example.com")
         end
       end
 
-      it "shows \"Free\" again when the appointment was cancelled (BR-031)" do
-        cancelled = create(:availability_slot, doctor: doctor, starts_at: at(11, 9, 30))
-        create(:appointment, :cancelled, availability_slot: cancelled)
-        get availability_slots_path
-
-        expect(html.css("#week-grid form[action]").size).to eq(2)
-      end
-
-      it "says \"Đã đặt\" in Vietnamese" do
-        create(:appointment, availability_slot: free)
-        get availability_slots_path(locale: :vi)
-
-        expect(html.at_css("#week-grid").text).to include("Đã đặt")
-      end
-
-      # ScheduleWeek gets the slots and their booked state up front; a query per slot would make this fail.
+      # ScheduleWeek gets the slots, their patients, forms and summaries up front; a query per slot would fail this.
       it "runs the same number of queries with more booked slots (no N+1)" do
         def queries_for_page
           count = 0
           counter = ->(*, payload) { count += 1 unless payload[:name].in?([ "SCHEMA", "TRANSACTION" ]) }
-          ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get availability_slots_path }
+          ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get availability_slots_path(mode: "edit") }
           count
         end
 
         create(:visit_summary, intake_form: create(:intake_form, appointment: create(:appointment, availability_slot: free)))
         before_more = queries_for_page
-        [ 10, 11, 12 ].each do |hour|
+        [ 10, 11, 14 ].each do |hour|
           booked = create(:appointment, availability_slot: create(:availability_slot, doctor: doctor, starts_at: at(11, hour)))
-          create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: booked)) # c) forms and summaries too
+          create(:visit_summary, :ready, intake_form: create(:intake_form, appointment: booked))
         end
 
         expect(queries_for_page).to eq(before_more)
       end
 
-      it "marks today in the week grid and in the phone list", :aggregate_failures do
+      describe "the day shown on a phone (owner's choice, 2026-12-11)" do
+        def chosen_day = html.at_css("#schedule-days a[aria-current='true']")["href"][/day=([\d-]+)/, 1]
+
+        it "is today in the current week, marked as the current date", :aggregate_failures do
+          get availability_slots_path
+
+          expect(chosen_day).to eq("2026-12-08")
+          expect(html.at_css("#week-list [aria-current='date']").text).to include("Tuesday 8 December")
+        end
+
+        it "is Monday in another week" do
+          get availability_slots_path(week: "2026-12-14", mode: "edit")
+
+          expect(chosen_day).to eq("2026-12-14")
+        end
+
+        it "is the day in ?day= when it is in the week, else the default", :aggregate_failures do
+          get availability_slots_path(day: "2026-12-11")
+          expect(chosen_day).to eq("2026-12-11")
+
+          get availability_slots_path(day: "2026-12-20")
+          expect(chosen_day).to eq("2026-12-08")
+        end
+      end
+
+      it "marks today in the week grid" do
         get availability_slots_path
 
         expect(html.css("#week-grid [aria-current='date']").map(&:text).join).to include("Tue")
-        expect(html.at_css("#week-list [aria-current='date']").text).to include("Tuesday 8 December")
       end
 
       it "offers \"This week\" only when another week is shown", :aggregate_failures do
@@ -217,46 +384,24 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
       end
 
       it "shows another week from ?week=, starting on its Monday" do
+        create(:availability_slot, doctor: doctor, starts_at: at(15, 8))
         get availability_slots_path(week: "2026-12-16")
 
-        expect(html.at_css("#week-grid").text).to include("08:00")
+        expect(cell(15, "08:00").text).to include("Free")
       end
 
       it "falls back to the current week when ?week= is not a date" do
         get availability_slots_path(week: "not-a-date")
 
-        expect(html.at_css("#week-grid").text).to include("09:30")
+        expect(cell(10, "09:30").text).to include("Free")
       end
 
-      it "shows an empty state for a week with no slots", :aggregate_failures do
-        get availability_slots_path(week: "2026-12-21")
-
-        expect(html.at_css("#week-grid")).to be_nil
-        expect(html.at_css(".empty-state").text).to include("No time slots in this week")
-      end
-
-      it "is in Vietnamese under /vi" do
-        get availability_slots_path(locale: :vi)
+      it "is in Vietnamese under /vi", :aggregate_failures do
+        get availability_slots_path(locale: :vi, mode: "edit")
 
         expect(html.at_css("h1").text).to eq("Lịch làm việc")
-      end
-
-      describe "the add-a-slot form" do
-        def form_day = html.at_css("#availability_slot_day")["value"]
-        def form_start_time = html.at_css("#availability_slot_start_time option[selected]").text
-
-        it "starts at tomorrow 09:00, because today's 09:00 has often passed", :aggregate_failures do
-          get availability_slots_path
-
-          expect(form_day).to eq("2026-12-09")
-          expect(form_start_time).to eq("09:00")
-        end
-
-        it "starts at the Monday of a later week that is open" do
-          get availability_slots_path(week: "2026-12-21")
-
-          expect(form_day).to eq("2026-12-21")
-        end
+        expect(cell(10, "09:30").text).to include("Trống")
+        expect(html.at_css("#week-grid [data-row-lunch]").text).to include("Nghỉ trưa 12:00–13:30")
       end
 
       it "marks the Schedule link in the header and the phone menu as the current page" do
@@ -274,110 +419,157 @@ RSpec.describe "Availability slots (Schedule page)", type: :request do
     end
   end
 
-  describe "POST /schedule" do
-    def add_slot(day:, start_time:, **extra)
-      post availability_slots_path, params: { availability_slot: { day: day, start_time: start_time, **extra } }
+  # One Turbo Stream "replace" with morph per place (grid and phone list), and an "update" of the status line.
+  def stream(target) = html.at_css("turbo-stream[target='#{target}']")
+
+  def expect_cell_streams(day_time)
+    %W[slot-#{day_time} phone-slot-#{day_time}].each do |target|
+      expect(stream(target)["action"]).to eq("replace")
+      expect(stream(target)["method"]).to eq("morph")
+      expect(stream(target).at_css("##{target}")).to be_present # the same id, so morph keeps the element
+    end
+  end
+
+  def status_text = stream("schedule-status").text.strip
+
+  describe "POST /schedule (open a time)" do
+    def open_time(day:, start_time:, headers: {}, **extra)
+      post availability_slots_path, params: { availability_slot: { day: day, start_time: start_time, **extra } },
+                                    headers: headers
     end
 
     context "when signed in as a doctor" do
       before { sign_in_as(doctor) }
 
-      it "creates the slot at that time in Vietnam and shows its week", :aggregate_failures do
-        expect { add_slot(day: "2026-12-16", start_time: "09:30") }.to change(AvailabilitySlot, :count).by(1)
+      it "with Turbo: opens the time in Vietnam, morphs its cells and says so in the status line", :aggregate_failures do
+        expect { open_time(day: "2026-12-16", start_time: "09:30", headers: turbo_stream_headers) }
+          .to change(AvailabilitySlot, :count).by(1)
 
         expect(AvailabilitySlot.last).to have_attributes(doctor: doctor, starts_at: at(16, 9, 30))
-        expect(response).to redirect_to(availability_slots_path(week: "2026-12-14"))
-        follow_redirect!
-        expect(html.at_css("#flash-notice").text).to include("Time slot added.")
+        expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+        expect(status_text).to eq("Opened 09:30, Wed 16 Dec.")
+        expect_cell_streams("2026-12-16-0930")
+        new_cell = stream("slot-2026-12-16-0930").at_css("#slot-2026-12-16-0930")
+        expect(new_cell.at_css("button")["id"]).to eq("slot-2026-12-16-0930-button") # the same button id as before
+        expect(new_cell.at_css("form")["action"]).to eq(availability_slot_path(AvailabilitySlot.last, locale: :en))
       end
 
-      it "keeps the day and moves the start time to the next half hour, for the next slot", :aggregate_failures do
-        add_slot(day: "2026-12-16", start_time: "09:30")
-        follow_redirect!
+      it "says it in Vietnamese under /vi" do
+        post availability_slots_path(locale: :vi), params: { availability_slot: { day: "2026-12-14", start_time: "09:00" } },
+                                                   headers: turbo_stream_headers
 
-        expect(html.at_css("#availability_slot_day")["value"]).to eq("2026-12-16")
-        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("10:00")
+        expect(status_text).to eq("Đã mở 09:00, Thứ 2 14/12.")
       end
 
-      it "keeps 23:30 after a slot at 23:30, the last start of the day" do
-        add_slot(day: "2026-12-16", start_time: "23:30")
-        follow_redirect!
+      it "without JavaScript: opens it and goes back to the same week and day in edit mode", :aggregate_failures do
+        open_time(day: "2026-12-16", start_time: "09:30")
 
-        expect(html.at_css("#availability_slot_start_time option[selected]").text).to eq("23:30")
+        expect(response).to redirect_to(availability_slots_path(week: "2026-12-14", mode: "edit", day: "2026-12-16"))
+        follow_redirect!
+        expect(html.at_css("#flash-notice").text).to include("Opened 09:30, Wed 16 Dec.")
       end
 
-      it "BR-011: always creates the slot for the signed-in doctor, whatever doctor_id is sent" do
-        add_slot(day: "2026-12-16", start_time: "09:30", doctor_id: other_doctor.id)
+      it "BR-011: always opens the time for the signed-in doctor, whatever doctor_id is sent" do
+        open_time(day: "2026-12-16", start_time: "09:30", doctor_id: other_doctor.id)
 
         expect(AvailabilitySlot.last.doctor).to eq(doctor)
       end
 
-      it "BR-012: shows the overlap as a form error, not a 500", :aggregate_failures do
+      it "BR-012: an overlap (opened a moment ago in another tab) says so and shows the cell as it is, not a 500",
+         :aggregate_failures do
         create(:availability_slot, doctor: doctor, starts_at: at(16, 9, 30))
 
-        expect { add_slot(day: "2026-12-16", start_time: "09:30") }.not_to change(AvailabilitySlot, :count)
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(html.at_css("#availability_slot_starts_at_error").text)
-          .to eq("You already have a time slot at this time.")
+        expect { open_time(day: "2026-12-16", start_time: "09:30", headers: turbo_stream_headers) }
+          .not_to change(AvailabilitySlot, :count)
+        expect(status_text).to eq("You already have a time slot at this time.")
+        expect(stream("slot-2026-12-16-0930").text).to include("Free")
       end
 
-      it "BR-011: rejects a time that has passed with a form error", :aggregate_failures do
-        add_slot(day: "2026-12-08", start_time: "09:00")
+      it "BR-012: without JavaScript, the overlap comes back as an alert" do
+        create(:availability_slot, doctor: doctor, starts_at: at(16, 9, 30))
+        open_time(day: "2026-12-16", start_time: "09:30")
+        follow_redirect!
 
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(html.at_css("#availability_slot_starts_at_error").text)
-          .to eq("This time has already passed. Please choose a later time.")
+        expect(html.at_css("#flash-alert").text).to include("You already have a time slot at this time.")
       end
 
-      it "BR-010: rejects a start off the grid sent by hand, with a form error" do
-        add_slot(day: "2026-12-16", start_time: "09:15")
+      it "BR-011: refuses a time that has passed, in the status line", :aggregate_failures do
+        open_time(day: "2026-12-08", start_time: "09:00", headers: turbo_stream_headers)
 
-        expect(html.at_css("#availability_slot_starts_at_error").text)
-          .to eq("A time slot starts on the hour or half hour, for example 09:00 or 09:30.")
+        expect(status_text).to eq("This time has already passed. Please choose a later time.")
+        expect(stream("slot-2026-12-08-0900").at_css("form")).to be_nil
       end
 
-      it "treats a day that does not exist as a missing time, not a 500", :aggregate_failures do
-        add_slot(day: "2026-02-30", start_time: "09:00")
+      it "BR-010: refuses a start off the grid sent by hand" do
+        open_time(day: "2026-12-16", start_time: "09:15", headers: turbo_stream_headers)
 
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(html.at_css("#availability_slot_starts_at_error").text).to eq("Please choose a start time.")
+        expect(status_text).to eq("A time slot starts on the hour or half hour, for example 09:00 or 09:30.")
+      end
+
+      it "treats a day that does not exist as a missing time, not a 500, and morphs no cell", :aggregate_failures do
+        open_time(day: "2026-02-30", start_time: "09:00", headers: turbo_stream_headers)
+
+        expect(response).to have_http_status(:ok)
+        expect(status_text).to eq("Please choose a start time.")
+        expect(html.css("turbo-stream[action='replace']")).to be_empty
       end
     end
 
-    it "does not let a patient create a slot" do
+    it "does not let a patient open a time" do
       sign_in_as(patient)
 
-      expect { add_slot(day: "2026-12-16", start_time: "09:30") }.not_to change(AvailabilitySlot, :count)
+      expect { open_time(day: "2026-12-16", start_time: "09:30") }.not_to change(AvailabilitySlot, :count)
     end
   end
 
-  describe "DELETE /schedule/:id" do
+  describe "DELETE /schedule/:id (close a free time)" do
     let!(:slot) { create(:availability_slot, doctor: doctor, starts_at: at(16, 9, 30)) }
 
-    it "BR-013: soft deletes the doctor's own slot and shows its week", :aggregate_failures do
+    it "BR-013 with Turbo: soft deletes the doctor's own slot, morphs its cells back to \"open\" and says so",
+       :aggregate_failures do
+      sign_in_as(doctor)
+      delete availability_slot_path(slot), headers: turbo_stream_headers
+
+      expect(slot.reload).to be_deleted
+      expect(status_text).to eq("Closed 09:30, Wed 16 Dec.")
+      expect_cell_streams("2026-12-16-0930")
+      new_cell = stream("slot-2026-12-16-0930").at_css("#slot-2026-12-16-0930")
+      expect(new_cell.at_css("button")["id"]).to eq("slot-2026-12-16-0930-button")
+      expect(new_cell.at_css("form")["action"]).to eq(availability_slots_path(locale: :en)) # now it opens
+    end
+
+    it "without JavaScript: closes it and goes back to the same week and day in edit mode", :aggregate_failures do
       sign_in_as(doctor)
       delete availability_slot_path(slot)
 
-      expect(slot.reload).to be_deleted
-      expect(response).to redirect_to(availability_slots_path(week: "2026-12-14"))
+      expect(response).to redirect_to(availability_slots_path(week: "2026-12-14", mode: "edit", day: "2026-12-16"))
       follow_redirect!
-      expect(html.at_css("#flash-notice").text).to include("Time slot deleted.")
+      expect(html.at_css("#flash-notice").text).to include("Closed 09:30, Wed 16 Dec.")
     end
 
-    it "BR-013: refuses to delete a booked slot and says why", :aggregate_failures do
+    # The page may be old: a patient booked the time after the doctor opened it.
+    it "BR-013: refuses to close a booked slot, says why and shows the cell as booked", :aggregate_failures do
+      create(:appointment, availability_slot: slot)
+      sign_in_as(doctor)
+      delete availability_slot_path(slot), headers: turbo_stream_headers
+
+      expect(slot.reload).not_to be_deleted
+      expect(status_text).to eq("09:30, Wed 16 Dec is booked, so it cannot be closed.")
+      expect(stream("slot-2026-12-16-0930").css("form, button")).to be_empty
+    end
+
+    it "BR-013: without JavaScript, the refusal comes back as an alert" do
       create(:appointment, availability_slot: slot)
       sign_in_as(doctor)
       delete availability_slot_path(slot)
-
-      expect(slot.reload).not_to be_deleted
-      expect(response).to redirect_to(availability_slots_path(week: "2026-12-14"))
       follow_redirect!
-      expect(html.at_css("#flash-alert").text).to include("This time slot is booked, so it cannot be deleted.")
+
+      expect(html.at_css("#flash-alert").text).to include("09:30, Wed 16 Dec is booked, so it cannot be closed.")
     end
 
     it "BR-013: gives 404 for another doctor's slot and leaves it alone", :aggregate_failures do
       sign_in_as(other_doctor.tap { it.update!(password: "password123") })
-      delete availability_slot_path(slot)
+      delete availability_slot_path(slot), headers: turbo_stream_headers
 
       expect(response).to have_http_status(:not_found)
       expect(slot.reload).not_to be_deleted

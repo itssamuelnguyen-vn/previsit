@@ -1,0 +1,6 @@
+/ What the last "open" or "close" did, inside the page's role="status" line: a screen reader reads it, success and
+/ failure alike (advisor's rule, 2026-12-11).
+- if local_assigns[:alert]
+  span class="font-semibold text-urgent" = alert
+- elsif local_assigns[:notice]
+  span = notice

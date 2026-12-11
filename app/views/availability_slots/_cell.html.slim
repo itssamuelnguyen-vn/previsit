@@ -1,0 +1,75 @@
+/ One cell of the Schedule page: one day at one time (owner's plan for PR C).
+/ - Its id comes from the day and the time, and stays the same in every state (empty, free, booked, past). Its button
+/   keeps one id too. So when a Turbo Stream morphs the cell after "open" or "close", the same button element stays in
+/   the page and keeps the keyboard focus (advisor's rule, 2026-12-11).
+/ - place: :grid (a cell of the week grid) or :list (a row of the phone's day list). edit: the "Open and close times"
+/   mode; in "View" nothing here changes data.
+/ - Buttons are forms (button_to): opening or closing changes data. No confirm (owner's choice, 2026-12-11): the edit
+/   mode is the safeguard, a free time has no patient, and the server refuses to close a booked one (BR-013).
+/   data-turbo-submits-with: Turbo disables the button and shows "…" while the request runs, so a double click sends
+/   one request. Turbo puts the old text back when the request ends, before it renders the stream, so the morph wins.
+- starts_at = ScheduleWeek.starts_at(day, time)
+- label = l(starts_at, format: :time_day)
+- appointment = slot&.booked_appointment
+- past = starts_at <= Time.current
+- list = place == :list
+- cell_id = schedule_cell_id(day, time, place)
+- button_id = "#{cell_id}-button"
+- sending = { turbo_submits_with: t("availability_slots.cell.sending") }
+div id=cell_id class=class_names("min-w-0", "flex items-center justify-between gap-2" => list)
+  - if appointment
+    / BR-013: a booked time cannot be closed, so it has no button. In "View" it opens the appointment page, past
+    / ones too; in edit mode it is not clickable. The patient's email up to "@" is shown; the full email is in the title.
+    / US-11: the form and summary state in words. Possible urgent symptoms (BR-054): a red border and "! Urgent".
+    - email = appointment.patient.email_address
+    - urgent = urgent?(appointment)
+    - state = summary_state_text(appointment)
+    - booked_class = class_names("grid gap-0.5 min-h-11 w-full px-2 py-1.5 rounded-control text-left no-underline",
+                                 "bg-sunk text-ink border border-line" => past, "bg-pri text-white border border-pri" => !past,
+                                 "border-2 border-urgent" => urgent)
+    - content = capture do
+        b class="block truncate" = email.split("@").first
+        span class=class_names("block text-xs", "text-muted" => past, "text-white/90" => !past) = t("visit_summaries.states.#{summary_state(appointment)}")
+        - if urgent
+          span class="badge badge-urgent justify-self-start text-xs" aria-hidden="true" = t("availability_slots.cell.urgent")
+    - if edit
+      div class=booked_class title=email
+        span.sr-only = t("availability_slots.cell.booked_label", time: label, patient: email, state: state)
+        div aria-hidden="true" class="grid gap-0.5" = content
+    - else
+      = link_to schedule_appointment_path(appointment), class: booked_class, title: email,
+          aria: { label: t("availability_slots.cell.appointment_label", time: label, patient: email, state: state) } do
+        = content
+  - elsif slot && past
+    / Started or over, never booked: nothing to do with it any more.
+    div class="flex items-center min-h-11 w-full px-2 rounded-control bg-sunk text-muted" = t("availability_slots.cell.past")
+  - elsif slot && edit
+    - if list
+      span class="text-soft-ink font-semibold" = t("availability_slots.cell.free")
+      = button_to t("availability_slots.cell.close"), availability_slot_path(slot), method: :delete, id: button_id,
+          class: "btn btn-secondary btn-sm min-h-11 shrink-0", data: sending,
+          aria: { label: t("availability_slots.cell.close_label", time: label) }
+    - else
+      = button_to availability_slot_path(slot), method: :delete, id: button_id, form: { class: "w-full" },
+          class: "flex items-center justify-between gap-1 min-h-11 w-full px-2 rounded-control border border-pri bg-surface text-soft-ink font-semibold cursor-pointer hover:bg-soft",
+          data: sending, aria: { label: t("availability_slots.cell.close_label", time: label) } do
+        span = t("availability_slots.cell.free")
+        span class="text-muted" aria-hidden="true" ×
+  - elsif slot
+    div class="flex items-center min-h-11 w-full px-2 rounded-control border border-pri bg-surface text-soft-ink font-semibold" = t("availability_slots.cell.free")
+  - elsif edit && AvailabilitySlot.openable_at?(starts_at)
+    / An empty time that can be opened (BR-011: after now, within 30 days).
+    - open_params = { availability_slot: { day: day.iso8601, start_time: time } }
+    - if list
+      span class="text-muted" = t("availability_slots.cell.not_open")
+      = button_to t("availability_slots.cell.open"), availability_slots_path, params: open_params, id: button_id,
+          class: "btn btn-secondary btn-sm min-h-11 shrink-0", data: sending,
+          aria: { label: t("availability_slots.cell.open_label", time: label) }
+    - else
+      = button_to availability_slots_path, params: open_params, id: button_id, form: { class: "w-full" },
+          class: "grid place-items-center min-h-11 w-full rounded-control border border-dashed border-line text-muted text-lg cursor-pointer hover:border-pri hover:text-pri",
+          data: sending, aria: { label: t("availability_slots.cell.open_label", time: label) }
+        span aria-hidden="true" +
+  - elsif list
+    / Past, or more than 30 days ahead (BR-011): nothing can be done here.
+    span class="text-muted" = t("availability_slots.cell.not_open")
