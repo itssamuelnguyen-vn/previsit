@@ -134,6 +134,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
         get book_path(doctor: lan.id, day: "2026-12-09", slot: lan_nine_thirty.id)
 
         expect(html.at_css("#booking-limit").text).to include("You already have 3 upcoming appointments")
+        expect(html.at_css("#booking-limit a[href='#{appointments_path(locale: :en)}']").text).to eq("My appointments")
         expect(html.css("#booking-times a")).to be_empty
         expect(html.at_css("#booking-confirm button[type=submit], #booking-confirm input[type=submit]")["disabled"]).not_to be_nil # a boolean attribute: present, even when empty
       end

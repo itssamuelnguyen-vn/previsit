@@ -46,7 +46,7 @@ en:
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
-      example_date: Thursday 10 December 2026
+      example_date: "Tomorrow, %{day}"
       example_doctor: Lan Pham (demo)
       example_specialty: "%{specialty} · 30 minutes"
       example_status: Form sent
@@ -208,7 +208,7 @@ en:
       remaining:
         one: "You can book %{count} more appointment."
         other: "You can book %{count} more appointments."
-      limit: "You already have %{max} upcoming appointments, the most you can have. Cancel one in My appointments to book another time."
+      limit_html: "You already have %{max} upcoming appointments, the most you can have. Cancel one in %{link} to book another time."
       step_doctor: 1. Doctor
       step_day: 2. Day and time
       step_time: Times

@@ -1,6 +1,9 @@
 / Block 2: a 7-day strip of the week with ‹ › (never before this week, never past the 30 days of BR-011). Days with no
 / free time stay visible but faded and not clickable; the chosen day's times come by morning and afternoon.
-- link_class = "grid min-w-16 shrink-0 snap-start justify-items-center rounded-control border px-3 py-2 no-underline text-sm"
+/ From sm up the 7 days always fit their column (advisor's check of #53: the strip scrolled at 1024px, where the middle
+/ column is about 400px wide at every desktop width because main stops at max-w-5xl): 7 equal columns, smaller text in
+/ the three-column layout. Below sm the strip scrolls sideways.
+- link_class = "grid min-w-16 shrink-0 snap-start justify-items-center rounded-control border px-3 py-2 no-underline text-sm sm:min-w-0 sm:px-1 lg:text-xs"
 section class="grid gap-3 min-w-0" aria-labelledby="booking-days-title"
   div class="flex items-center justify-between gap-2"
     h2#booking-days-title.label = t("appointments.new.step_day")
@@ -16,10 +19,10 @@ section class="grid gap-3 min-w-0" aria-labelledby="booking-days-title"
       - else
         span#booking-week-next class="btn btn-secondary btn-sm opacity-40" aria-disabled="true" aria-label=t("appointments.new.next_week") ›
 
-  / On a phone the strip scrolls sideways. A list to choose from, not site navigation: the section names it.
-  ul#booking-days class="flex gap-2 overflow-x-auto snap-x pb-1 list-none p-0"
+  / A list to choose from, not site navigation: the section names it.
+  ul#booking-days class="flex gap-2 overflow-x-auto snap-x pb-1 list-none p-0 sm:grid sm:grid-cols-7 sm:gap-1 sm:overflow-visible sm:pb-0"
     - page.week.days.each do |day|
-      li class="shrink-0"
+      li class="shrink-0 sm:min-w-0"
         - if page.open_day?(day)
           - chosen = day == page.day
           = link_to book_path(doctor: page.doctor.id, week: page.week, day: day.iso8601),

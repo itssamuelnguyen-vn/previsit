@@ -15,7 +15,8 @@ div
 - if page.can_book?
   p#booking-remaining class="text-sm text-muted" = t(".remaining", count: page.remaining)
 - else
-  p#booking-limit class="flash flash-alert" role="alert" = t(".limit", max: Appointment::MAX_UPCOMING)
+  p#booking-limit class="flash flash-alert" role="alert"
+    = t(".limit_html", max: Appointment::MAX_UPCOMING, link: link_to(t("layout.my_appointments"), appointments_path))
 
 - if page.doctors.empty?
   div.empty-state
@@ -23,7 +24,7 @@ div
     span = t(".none_free_body")
 - else
   = turbo_frame_tag "booking", data: { turbo_action: "advance" } do
-    div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1fr)] lg:items-start"
+    div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start"
       = render "booking_doctors", page: page
       = render "booking_week", page: page
       = render "booking_confirm", page: page

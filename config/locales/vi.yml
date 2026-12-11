@@ -46,7 +46,7 @@ vi:
       sign_up: Đăng ký
       sign_in: Đăng nhập
       example_label: Lịch hẹn mẫu
-      example_date: Thứ Năm, 10 tháng 12, 2026
+      example_date: "Ngày mai, %{day}"
       example_doctor: Lan Pham (demo)
       example_specialty: "%{specialty} · 30 phút"
       example_status: Đã gửi phiếu khám
@@ -208,7 +208,7 @@ vi:
       remaining:
         one: "Bạn có thể đặt thêm %{count} lịch hẹn."
         other: "Bạn có thể đặt thêm %{count} lịch hẹn."
-      limit: "Bạn đã có %{max} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch trong Lịch hẹn của tôi để đặt giờ khác."
+      limit_html: "Bạn đã có %{max} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch trong %{link} để đặt giờ khác."
       step_doctor: 1. Bác sĩ
       step_day: 2. Ngày và giờ
       step_time: Giờ khám
