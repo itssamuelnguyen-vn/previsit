@@ -122,6 +122,17 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
       expect(summary.reload).to have_attributes(status: "failed", error_code: "timeout")
     end
 
+    # Production reads GEMINI_API_KEY and does not stop at boot without it (the nightly reset runs rake with no key).
+    # Through the real service and ruby_llm: no key is a ConfigurationError, a permanent error, so no retry.
+    it "fails at once with not_configured when there is no Gemini key", :aggregate_failures do
+      allow(VisitSummaryWriter).to receive(:new).and_call_original
+      allow(RubyLLM.config).to receive(:gemini_api_key).and_return(nil)
+      run_job
+
+      expect(VisitSummaryWriter).to have_received(:new).once
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "not_configured")
+    end
+
     it "fails at once on a permanent error, with its code", :aggregate_failures do
       allow(writer).to receive(:call).and_raise(VisitSummaryWriter::PermanentError.new("empty_response"))
       run_job
