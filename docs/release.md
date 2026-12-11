@@ -92,16 +92,21 @@ one allowlist to the default rules (the spec fixture password).
 
 ```bash
 git fetch --all --tags
-gitleaks git --log-opts="--all" --redact .   # every commit of every branch and tag
+gitleaks git --log-opts="--all -m" --redact .   # every commit of every branch and tag, merges included
 ```
 
-`no leaks found` is the expected result. Also check that no key file was ever added:
-`git log --all --diff-filter=A --name-only --format= | sort -u | grep -E '\.key$|(^|/)\.env|credentials/'`
+`no leaks found` is the expected result. `-m` matters: gitleaks runs `git log -p`, which shows no diff for a merge
+commit, so without it the release merges on `main` are skipped. Also check by **file name**, because a Rails key
+file is 32 hex characters that gitleaks may not see as a secret; every path ever touched, any status (a rename
+too), merges included:
+`git log --all -m --name-only --format= | sort -u | grep -E '\.key$|(^|/)\.env|credentials/|master\.key'`
 must print nothing. If a real key shows up: **stop**, rotate the key at its provider first, then decide with the
 owner whether to rewrite history (release tags cannot be moved, ruleset `protect-release-tags`).
 
-First full scan: 2026-12-11, gitleaks 8.30.1, 71 commits on every branch and tag: no leaks (74 findings before the
-allowlist, all the spec fixture password `fixture-pass-123`); no key or `.env` file ever committed.
+First full scan: 2026-12-11, gitleaks 8.30.1, every branch and tag: no leaks (74 findings before the allowlist,
+all the spec fixture password `fixture-pass-123`); no key or `.env` file ever committed. The first run scanned 71
+commits, not 73: the two release merges (#46, #59) were skipped, as said above. Run again with `-m`: 73 commits,
+no leaks (the merges add no change of their own: their combined diff is empty).
 
 ## Hotfix
 
