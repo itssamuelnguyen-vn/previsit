@@ -7,7 +7,7 @@ RSpec.describe "Layout", type: :request do
   end
 
   describe "every page" do
-    it "has a skip link to the main content and the demo footer, in English", :aggregate_failures do
+    it "has a skip link to the main content and the BR-060 demo footer, in English", :aggregate_failures do
       get root_path
 
       expect(count('a.skip-link[href="#main"]')).to eq(1)
@@ -15,7 +15,7 @@ RSpec.describe "Layout", type: :request do
       expect(response.body).to include("PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.")
     end
 
-    it "has the footer in Vietnamese under /vi" do
+    it "has the BR-060 demo footer in Vietnamese under /vi" do
       get root_path(locale: :vi)
 
       expect(response.body).to include("PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.")
