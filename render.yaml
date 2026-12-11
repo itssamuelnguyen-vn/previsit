@@ -1,0 +1,47 @@
+# Render Blueprint for the v1.0 demo (ADR-0008): one free web service with Sidekiq inside Puma, one free Key Value
+# instance, both in Singapore. PostgreSQL is Neon (Free, Singapore), outside Render: its URL is typed in the Render
+# dashboard. Every `sync: false` value is a secret or a choice the owner types there, never in Git.
+services:
+  - type: keyvalue
+    name: previsit-redis
+    plan: free
+    region: singapore
+    # Sidekiq must never lose a job to eviction. The cache shares this instance: every entry expires
+    # (config/production_cache.rb), and when the instance is full a cache write fails and rate limits open (ADR-0008).
+    maxmemoryPolicy: noeviction
+    ipAllowList: [] # internal connections only
+
+  - type: web
+    name: previsit
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main # deploys come from released code only (docs/release.md)
+    dockerfilePath: ./Dockerfile
+    # Puma straight on Render's PORT, without Thruster: Thruster listens on its own port and expects Puma on 3000,
+    # while Render routes to PORT. bin/docker-entrypoint runs db:prepare first, because the command ends with
+    # "./bin/rails server".
+    dockerCommand: ./bin/rails server
+    healthCheckPath: /up
+    envVars:
+      - key: APP_URL # https://<the owner's domain>, PRD F-08
+        sync: false
+      - key: DATABASE_URL # Neon's direct connection string, with the database name (config/database.yml)
+        sync: false
+      - key: GEMINI_API_KEY # optional: without it every summary fails with not_configured (BR-052)
+        sync: false
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: previsit-redis
+          property: connectionString
+      - key: SIDEKIQ_EMBED # Sidekiq inside Puma (config/puma.rb): Render Free has no worker service
+        value: "1"
+      - key: SIDEKIQ_CONCURRENCY
+        value: "1"
+      - key: RAILS_MAX_THREADS
+        value: "3"
+      - key: DEMO_LOGIN # "Try as a patient / doctor" on the public demo with fake data (BR-060)
+        value: "1"
