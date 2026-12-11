@@ -136,11 +136,12 @@
     `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
     success (spec); on a phone the date block stays left of the text.
 
-## In progress
-
-- **v0.2: intake form, AI pre-visit summary, the doctor's appointment page.** Target 2026-12-13 (kept: when late,
-  cut scope, not time). Planned on 2026-12-10, right after the v0.1.0 release: 3 working days left
-  (11, 12, 13 December), one PR per day, release `v0.2.0` on 13 December after the owner's browser check.
+- **v0.2 released on 2026-12-11 as `v0.2.0`** (target 2026-12-13: 2 days early). Release PR #59 (merge commit
+  `62c40ab` on `main`), annotated tag `v0.2.0` (tag object `3f2e0ea`), GitHub release "v0.2.0: Intake form and AI
+  pre-visit summary", published 2026-12-11 06:52 UTC. Checked in the browser by the advisor on the owner's behalf,
+  in English and Vietnamese, on 2026-12-11 (`develop` against business rules v0.12). Known limitations in the
+  release notes: the Schedule page and "sign out, then Back" not checked in Firefox or with a real screen reader;
+  the Gemini free tier. How v0.2 went (plan of 2026-12-10: 3 working days, 11 to 13 December, one PR per day):
 
   | Day | PR | Content | Rules |
   |---|---|---|---|
@@ -267,27 +268,23 @@
   needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
   current medicines and allergies at 500 characters (they go to the LLM).
 
+## In progress
+
+- **v1.0, due 2026-12-20.** Planning started on 2026-12-11, right after the `v0.2.0` release: every open item (PRD
+  "Later" list and the list below) sorted into Must v1.0 / Nice / After v1.0 with a size, a host for the deploy
+  and a day plan for 12 to 20 December. Waiting for the owner's approval; no feature code before it.
+
 ## Next 3 tasks
 
-**v0.2 is complete on `develop`: #53 to #57 are merged** (with #48 to #52 before them). The advisor's full check of
-`develop` against business rules v0.12 and of #57 (2026-12-11): **passed**. Manual checks of #50 (the doctor's
-appointment page) and #51 (the favicon): checked and passed by the advisor on 2026-12-11. #54's Firefox and real
-screen reader check: moved to the PRD "Later" list by the owner, a known limitation of v0.2.0. **Release polish
-(#57), merged on 2026-12-11:** CSP hashes for the error pages' inline styles, AI points in the third person (BR-053),
-BR-060 matches the footer, the advisor's findings in "Later"; business rules v0.12. **Release rule changed by the
-owner (2026-12-11):** the owner or the advisor on the owner's behalf checks the app in EN and VI before a release,
-and the notes say who and when; tags are annotated (`git tag -a`, then `gh release create --verify-tag`).
-
-1. Release `v0.2.0` (`docs/release.md`): release PR `develop` → `main` with a merge commit, annotated tag, notes
-   with who checked it, after the owner's "ok" on the notes and the command.
-2. After the release: STATUS "Done: v0.2.0" in the next PR to `develop`.
-3. v1.0, **due 2026-12-20**: plan it (deploy, PRD F-08, README, demo accounts; the paused F-08 scope cut below).
+1. The owner approves the v1.0 triage, the host and the day plan; then they go into the PRD and this file.
+2. The first v1.0 PR from the approved plan.
+3. The next v1.0 PR from the approved plan (at most 3 PRs per session).
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
   keeps its preview card); cut canonical, `hreflang` and the designed `og:image`.
 
-Later (not in v0.2):
+Open items (not in v0.2), sorted in the v1.0 triage:
 - v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
   `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
   production, a 1200×630 `og:image` (`public/icon.png` until then).
@@ -305,8 +302,8 @@ Later (not in v0.2):
 |---|---|---|
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
-| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (in progress) |
-| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
+| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (released 2026-12-11, `v0.2.0`) |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 (planning) |
 
 ## Notes
 
