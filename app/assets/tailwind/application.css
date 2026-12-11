@@ -15,7 +15,7 @@
   --color-pri-hover: #08695a;
   --color-soft: #dff3ec;
   --color-soft-ink: #075c4c;
-  --color-urgent: #d93a2b;
+  --color-urgent: #b42318; /* 5.59:1 on urgent-soft, 6.57:1 on white (WCAG AA for text) */
   --color-urgent-soft: #fde8e5;
   --color-warn: #8a5300;
   --color-warn-soft: #fdf1dc;
