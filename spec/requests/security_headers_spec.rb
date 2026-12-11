@@ -60,6 +60,41 @@ RSpec.describe "Security headers", type: :request do
     end
   end
 
+  describe "static error pages (public/*.html)" do
+    context "when the app renders them, as in production (no detailed exceptions)" do
+      around do |example|
+        env_config = Rails.application.env_config
+        saved = env_config.slice("action_dispatch.show_exceptions", "action_dispatch.show_detailed_exceptions")
+        env_config.merge!("action_dispatch.show_exceptions" => :all, "action_dispatch.show_detailed_exceptions" => false)
+        example.run
+      ensure
+        env_config.merge!(saved)
+      end
+
+      # ShowExceptions is outside the CSP middleware: a page opened directly has no CSP, so its <style> works.
+      it "sends 404, 422 and 500 with no CSP header", :aggregate_failures do
+        get "/en/no-such-page"
+        expect([ response.status, csp ]).to eq([ 404, nil ])
+
+        { ActionController::InvalidAuthenticityToken => 422, RuntimeError => 500 }.each do |error, status|
+          allow_any_instance_of(HomeController).to receive(:index).and_raise(error)
+          get root_path(locale: :en)
+          expect([ response.status, csp ]).to eq([ status, nil ])
+        end
+      end
+    end
+
+    # A Turbo visit or form that gets an error response shows the error page inside the current document, under that
+    # document's CSP (Turbo's ErrorRenderer). Without these hashes the page would be shown with no styles.
+    it "allows the inline <style> of every error page by its SHA-256 on every page" do
+      get root_path(locale: :en)
+
+      styles = Rails.public_path.glob("*.html").flat_map { |page| page.read.scan(%r{<style>(.*?)</style>}m).flatten }
+      expect(styles.size).to eq(Rails.public_path.glob("*.html").size) # one <style> per page, all found
+      expect(csp[/style-src [^;]*/]).to include(*styles.map { |css| "'sha256-#{Digest::SHA256.base64digest(css)}'" })
+    end
+  end
+
   # Health data must not come back from a cache after sign out: "Back" must ask the server again.
   describe "caching of signed-in pages" do
     let(:doctor) { create(:doctor_profile).user }
