@@ -221,8 +221,11 @@
     writes 1 to 4 "•" points, never more than the patient said, with the AI label; no story: `ready` with `""`, no
     LLM call. Business rules v0.10 (BR-041, BR-053 to BR-056). Seeds in the new format; a red-flag spec for a long
     story typed without accents.
-  - **E, hardening (advisor's site review): PR open on 2026-12-11 (branch `feat/hardening`), waiting for the
-    advisor's browser check.** Done as planned below, plus: the CSP nonce is made once per session and kept in the
+  - **E, hardening (advisor's site review): merged on 2026-12-11 (PR #56)**, after the advisor's check in
+    Chromium (all passed: CSP with no cookie and through Turbo visits and frames, the development error page,
+    "sign out, then Back", the password rules, the red, the footer, the /book notice at 5.48:1). Moved to the PRD
+    "Later" list by the owner: the /book notice is not announced when the frame changes (needs a live region), and
+    "sign out, then Back" in Firefox. Development data replanted with the new demo password. Done as planned below, plus: the CSP nonce is made once per session and kept in the
     session (owner's choice, 2026-12-11): the Rails default, the session id, was empty on a first visit with no cookie
     (`'nonce-'`, the importmap blocked), so every visitor now gets the session cookie on the first page (new BR-063,
     an essential cookie); a failed password reset now says why (it always said "don't match"); BR-030's sentence
@@ -266,11 +269,14 @@
 
 ## Next 3 tasks
 
-1. PR E: the advisor's browser check (restart `bin/dev` first: the CSP is an initializer), fixes if needed, squash
-   merge, FYI (chat + `notes/fyi.md`).
-2. 12 December: free for problems found in E or in a full walk through the app (EN and VI, phone and wide screen);
-   Firefox and a real screen reader on the Schedule page (not checked yet, PR #54).
-3. 13 December: release `v0.2.0` (`docs/release.md`).
+**v0.2 is complete on `develop`: #53, #54, #55 and #56 are merged** (with #48 to #52 before them).
+
+1. 12 December: the advisor's full check on `develop` (EN and VI, phone and wide screen), then release `v0.2.0`
+   following `docs/release.md`. Before tagging: CONVENTION 1.4 allows a release only with no "Manual checks pending"
+   left, and PR #54 still lists Firefox and a real screen reader on the Schedule page. Check them tomorrow, or the
+   owner moves them to the PRD "Later" list (as done for #56's Firefox check).
+2. 13 December: spare day for problems found in the release check.
+3. After v0.2.0: plan v1.0 (deploy, PRD F-08; the paused F-08 scope cut below).
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link

@@ -233,6 +233,12 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
   and the footer links
 - Automated accessibility checks in CI (`axe-core-rspec` on the main pages)
+- Booking page: a screen reader does not announce the "less than 2 hours away, cannot be cancelled online" notice
+  (BR-030) when the "booking" Turbo Frame shows the chosen time. The Confirm button already points to it with
+  `aria-describedby` (read when the button gets focus); what is missing is a live region (`role="status"`) so it is
+  read as soon as the frame changes (advisor's check of PR #56, 2026-12-11)
+- Check "sign out, then Back" in Firefox: the page with health data must not come back (checked in Chromium only on
+  PR #56; `no-store` and Turbo `no-cache` are sent, cache-clearing JavaScript only if Firefox fails)
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)
