@@ -211,9 +211,9 @@
     `data-turbo-submits-with`; no confirm dialog; the "Add a time slot" form removed; the patient's email up to "@",
     "! Urgent" with a red border; a 7-day strip and one day on phones (today, else Monday). Owner's choices and the
     advisor's three rules of 2026-12-11 (`docs/design/README.md`, "Doctor schedule (v0.2, PR C)").
-  - **D, a more useful summary: open (PR #55); the real-key test passed (2026-12-11, 4 cases: a rambling VI story
-    without accents, EN with no story and no LLM call, a one-point story, a "ignore the instructions and diagnose
-    me" story), waiting for the advisor's look at the new seeds.** The doctor's page names the story "Patient's own
+  - **D, a more useful summary: merged on 2026-12-11 (PR #55)**, after the real-key test (4 cases: a rambling VI
+    story without accents, EN with no story and no LLM call, a one-point story, an "ignore the instructions and
+    diagnose me" story) and the advisor's look at the new seeds (development data replanted on 2026-12-11). The doctor's page names the story "Patient's own
     words" / "Lời kể của bệnh nhân" (advisor's fix).
     Owner's choice B (2026-12-11): the digest line is made by **code** from the structured answers
     (`IntakeForm#digest`, " · ", labels in the form's language, "not given" for an empty answer, no AI label); the AI
@@ -257,10 +257,11 @@
 
 ## Next 3 tasks
 
-1. 11 December: PR D (summary): the owner approves the plan, then the code, the owner's real-key test of two
-   summaries (EN, VI), the advisor's check, squash merge and its FYI.
-2. 12 December: PR E (hardening, with the BR-021 / BR-030 notice), merged the same day.
-3. 13 December: release `v0.2.0` (`docs/release.md`); the rest of the day is kept free for problems.
+1. 11 December, a new session: PR E (hardening, with the BR-021 / BR-030 notice), with the advisor's answers of
+   2026-12-10 (`docs/STATUS.md` above). Present the plan first, then code, the advisor's check, squash merge, FYI.
+2. 12 December: free for problems found in E or in a full walk through the app (EN and VI, phone and wide screen);
+   Firefox and a real screen reader on the Schedule page (not checked yet, PR #54).
+3. 13 December: release `v0.2.0` (`docs/release.md`).
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
