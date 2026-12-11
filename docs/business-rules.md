@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.9 |
-| **Date** | 2026-12-10 |
+| **Version** | 0.11 |
+| **Date** | 2026-12-11 |
 | **Related** | [PRD](product/PRD.md) |
 
 Each rule has an ID (`BR-xxx`). Code, tests, pull requests and issues refer to these IDs.
@@ -85,6 +85,7 @@ Every rule must have at least one automated test.
 | BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. Values in SQL logs are filtered only when prepared statements are on (the values are then binds, which `filter_attributes` filters); Query Log Tags turn prepared statements off, so they are off in every environment. Production logs at `info` and writes no SQL. |
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
+| BR-063 | Every visitor gets the Rails **session cookie on the first page**, signed in or not. It holds the page's Content-Security-Policy nonce, made once per session, so the importmap runs on a first visit. It is an essential cookie: no personal data, no tracking, encrypted, and it is not the sign-in cookie. |
 
 ## 8. Language
 
@@ -101,6 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-12-11 | PR E, hardening: new BR-063, the session cookie on the first page for the CSP nonce |
 | 0.10 | 2026-12-11 | PR D (owner's choice B): BR-053 a digest line made by code plus 1 to 4 AI "•" points from the patient's own words, no LLM call without a story; BR-041 "in your own words"; BR-055 only the story is sent; BR-056 the label is on the AI points only |
 | 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
 | 0.8 | 2026-12-10 | BR-052: at most 4 calls per summary, which errors fail at once, and Retry also for a summary pending more than 10 minutes (a lost job) |
