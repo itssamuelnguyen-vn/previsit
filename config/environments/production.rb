@@ -46,8 +46,12 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # Redis, the same Key Value instance as Sidekiq (ADR-0008). Short timeouts, a pool per Puma thread, and a warning
+  # in the log when Redis fails: Rails then returns nil and every rate limit is open until Redis answers.
+  require_relative "../production_cache"
+  config.cache_store = :redis_cache_store, ProductionCache.options(
+    url: ENV["REDIS_URL"], threads: Integer(ENV.fetch("RAILS_MAX_THREADS", 3))
+  )
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
