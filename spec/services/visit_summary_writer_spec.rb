@@ -78,6 +78,13 @@ RSpec.describe VisitSummaryWriter do
       expect(text).to include('Start each point with "• "', "no heading, no introduction", "no Markdown")
     end
 
+    # Advisor's release check, 2026-12-11: a story written with "tôi" came back as "• Tôi làm việc ...".
+    it "ask for every point about the patient in the third person, never \"I\" or \"tôi\"", :aggregate_failures do
+      expect(instructions_for("vi")).to include('Begin every point with "• Bệnh nhân".')
+      expect(instructions_for("en")).to include('Begin every point with "• The patient".')
+      expect(instructions_for("en")).to include("in the third person", "never use a first-person word", "I, me, my, tôi")
+    end
+
     it "ask for the points in the form's language", :aggregate_failures do
       expect(instructions_for("vi")).to include("Write the points in Vietnamese.")
       expect(instructions_for("en")).to include("Write the points in English.")
