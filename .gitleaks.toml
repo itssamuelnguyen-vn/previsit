@@ -1,0 +1,12 @@
+# gitleaks settings for this repository (docs/release.md, "Secret scan").
+# The default rules, plus one allowlist: the password that specs use for their test users.
+# It is not a real secret (CONVENTION.md 3.5, "TEST FIXTURE ONLY").
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Spec fixture password, not a real secret"
+condition = "AND"
+paths = ['''^spec/''']
+regexes = ['''^fixture-pass-123$''']

@@ -270,31 +270,61 @@
 
 ## In progress
 
-- **v1.0, due 2026-12-20.** Planning started on 2026-12-11, right after the `v0.2.0` release: every open item (PRD
-  "Later" list and the list below) sorted into Must v1.0 / Nice / After v1.0 with a size, a host for the deploy
-  and a day plan for 12 to 20 December. Waiting for the owner's approval; no feature code before it.
+- **v1.0, due 2026-12-20.** Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
+  changes: free hosting, Resend by HTTP API, a nightly reset of everything by a GitHub Actions schedule, F-08
+  trimmed, the /book overlap mark as Nice. Sizes: S = half a day or less, M = about one PR or one day, L = more.
+
+  **Host (owner's choice, 2026-12-11): free tier.** Render Free web service (Docker, Singapore) + Neon Free
+  (PostgreSQL, Singapore) + Render Key Value Free (Redis for Sidekiq and the cache). Hetzner + Kamal 2 is the
+  fallback: `config/deploy.yml` stays, not deleted. Sidekiq runs **embedded in Puma** (`Sidekiq.configure_embed`,
+  concurrency 1–2, Puma in single mode, 512 MB). **One database:** no separate Solid Cache and Solid Cable databases;
+  Action Cable on `async`, the cache on Redis. Known costs of free: the web service sleeps after 15 minutes (the
+  first visit can wait about a minute; the README says so), Neon's compute is capped at 0.25 CU, and Key Value Free
+  keeps no data across a restart, so a queued job can be lost (see M1). ADR-0008 records the choice and the upgrade
+  path (Render paid, or Hetzner + Kamal).
+
+  | # | Must v1.0 | Size | Day |
+  |---|---|---|---|
+  | M6 | Public repository: gitleaks scan of the whole history (**done 2026-12-11: no leaks**, no key or `.env` file ever committed; `.gitleaks.toml`, `docs/release.md` "Secret scan"), the machine path out of `docs/design/README.md` | S | 11 |
+  | M1 | Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
+  | M2 | `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
+  | M3 | First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
+  | M4 | Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
+  | M5 | Nightly demo reset: deletes **everything**, visitors' own accounts too, then seeds again; a rake task run by a GitHub Actions schedule (no HTTP endpoint). Said on the sign-up page and the privacy page. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
+  | M8 | PRD F-08, trimmed (owner, 2026-12-11): `noindex` by default with the allowlist, title and description, basic Open Graph with `public/icon.png` | S–M | 14 |
+  | M9 | A short privacy page (EN, VI, footer link): cookies (BR-063), the sign-up email, the Gemini free tier, the nightly reset | S | 14 |
+  | M7 | README: screenshots, the demo link, a short architecture, how to run it, "the first visit can wait about a minute"; ADR-0006 (Sidekiq) and ADR-0008 (free host) | M | 15 |
+
+  | Nice (if a day is left) | Size |
+  |---|---|
+  | `/book`: mark the times that overlap the patient's own appointment (BR-023), before Confirm (owner agreed: Nice, the server already refuses) | S–M |
+  | `request_authentication` stores only GET URLs | S |
+  | The language switch keeps URL parameters; after sign in, a page the role cannot open leads to the role's start page; the Schedule says why a week more than 30 days ahead cannot be opened | S each |
+  | Mailer previews for the bilingual emails (BR-072) | S |
+  | A fixed "call 115" line on every intake form; a live region for the /book notice; links and buttons at least 24×24 px | S each |
+  | `/book`: a 7-day strip from today | S |
+
+  After v1.0: everything else in the PRD "Later" list. `/sidekiq` stays unmounted on the demo: "Try as a doctor"
+  makes any visitor a doctor, so "doctors only" would open the dashboard to everyone.
+
+  | Day | Work | Owner |
+  |---|---|---|
+  | 11 Dec | #60 STATUS (merged), M6, M1+M2 | — |
+  | 12 Dec | M3 first deploy | Buy the domain; Render, Neon and Resend accounts; secrets typed in their own terminal or the host's dashboard |
+  | 13 Dec | M4 Resend, M5 nightly reset | DNS records for Resend; GitHub secrets for the reset |
+  | 14 Dec | M8 F-08 trimmed, M9 privacy page | — |
+  | 15 Dec | M7 README with screenshots, ADR-0006, ADR-0008 | — |
+  | 16–17 Dec | Nice items, in the order above | — |
+  | 18 Dec | The advisor checks production in EN and VI; fixes | — |
+  | **19 Dec** | **Spare day** | — |
+  | 20 Dec | Release `v1.0.0` (release PR, annotated tag, notes with who checked it) | Approves the notes |
 
 ## Next 3 tasks
 
-1. The owner approves the v1.0 triage, the host and the day plan; then they go into the PRD and this file.
-2. The first v1.0 PR from the approved plan.
-3. The next v1.0 PR from the approved plan (at most 3 PRs per session).
-
-- Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
-  description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
-  keeps its preview card); cut canonical, `hreflang` and the designed `og:image`.
-
-Open items (not in v0.2), sorted in the v1.0 triage:
-- v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
-  `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
-  production, a 1200×630 `og:image` (`public/icon.png` until then).
-- Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
-  it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
-- ADR-0006 Sidekiq instead of Solid Queue (ADR-0007, our own class around the LLM library, is written).
-- Check `rate_limit` on the production cache store (Solid Cache). Specs and development use `:memory_store`; the
-  advisor was locked out of the demo sign in for about 9 minutes in development, and the fixed-window spec does not
-  prove the same timing in production.
-- Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
+1. M1 + M2: production config for the free host and the rate limit on Redis (approach first, then the owner
+   chooses).
+2. M3: the first deploy to Render + Neon + Key Value (the owner creates the accounts and the domain first).
+3. M4 and M5: Resend email and the nightly demo reset.
 
 ## Milestones
 

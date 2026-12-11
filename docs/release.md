@@ -83,6 +83,26 @@ API keys never go to Git, **not even encrypted**: the repository will be public.
 - **Production.** Decided with the deploy (v1.0), for example an environment variable set on the host.
 - `config/credentials.yml.enc` stays as generated (it holds `secret_key_base`); do not add API keys to it.
 
+## Secret scan
+
+The repository is public, so its **whole history** is public too. Scan it with
+[gitleaks](https://github.com/gitleaks/gitleaks) before every release and after any doubt about a key. Install the
+binary from the official GitHub release and check it against the release's `checksums.txt`; `.gitleaks.toml` adds
+one allowlist to the default rules (the spec fixture password).
+
+```bash
+git fetch --all --tags
+gitleaks git --log-opts="--all" --redact .   # every commit of every branch and tag
+```
+
+`no leaks found` is the expected result. Also check that no key file was ever added:
+`git log --all --diff-filter=A --name-only --format= | sort -u | grep -E '\.key$|(^|/)\.env|credentials/'`
+must print nothing. If a real key shows up: **stop**, rotate the key at its provider first, then decide with the
+owner whether to rewrite history (release tags cannot be moved, ruleset `protect-release-tags`).
+
+First full scan: 2026-12-11, gitleaks 8.30.1, 71 commits on every branch and tag: no leaks (74 findings before the
+allowlist, all the spec fixture password `fixture-pass-123`); no key or `.env` file ever committed.
+
 ## Hotfix
 
 1. Branch from `main`: `git switch -c fix/<name> origin/main`.

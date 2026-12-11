@@ -59,7 +59,7 @@ There is **no clinic admin** in v1.0. Doctor accounts are created by a seed scri
 | F-05 | AI pre-visit summary | A background job sends the form to an LLM and saves a short summary. |
 | F-06 | Doctor schedule | A doctor sees upcoming appointments and opens each summary. |
 | F-07 | English and Vietnamese | Every page and email is available in English and Vietnamese. The language is in the URL (`/en`, `/vi`) and can be switched on every page (ADR-0004). |
-| F-08 | Search engines and sharing | The public pages have their own title, description, language links and share card; every other page is hidden from search engines. Built with the deploy (v1.0). |
+| F-08 | Search engines and sharing | The public pages have their own title, description and a basic share card; every other page is hidden from search engines. Built with the deploy (v1.0), trimmed on 2026-12-11. |
 
 The exact rules for each feature are in [`business-rules.md`](../business-rules.md).
 
@@ -127,7 +127,10 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 ### F-08 Search engines and sharing (v1.0, with the deploy)
 
-Decided on 2026-12-08, so the work needs no new questions:
+Decided on 2026-12-08, so the work needs no new questions. **Trimmed by the owner on 2026-12-11** for the v1.0
+date: v1.0 builds the allowlist, the title and description, `APP_URL` with `config.hosts`, and basic Open Graph tags
+(`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:locale`) with `public/icon.png` as the image.
+The canonical link, the `hreflang` links and the designed `og:image` are in "Later" (section 11).
 
 - **Allowlist.** Only the home page, sign in and sign up may be indexed. Every other page has
   `<meta name="robots" content="noindex">` by default: pages that need sign in, forgot password, check your email,
@@ -210,20 +213,14 @@ Decided on 2026-12-08, so the work needs no new questions:
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire: `cookies.signed.permanent[:session_id]` in `app/controllers/concerns/authentication.rb`; advisor's site review, 2026-12-10)
-- Reset the demo data every night on the deployed demo: visitors share `patient1` (one-click demo sign in) and will reach
-  the limit of 3 upcoming appointments (BR-022)
 - One date format across the app (today a few pages spell dates differently)
-- A separate free-text field for the patient's own story, apart from "other notes"
 - The AI summary in the doctor's language, not the language of the form (today BR-073)
 - Live updates of the doctor's appointment page when a summary is ready (Turbo Streams broadcast from the job, which
   needs Action Cable with Redis in production); v0.2 has a "Check again" link instead
 - Booking page: a strip of the 7 days from today, instead of the Monday-to-Sunday calendar week (today the strip uses
   `ScheduleWeek`, shared with the doctor's Schedule page, so early in the week it shows past days greyed out)
-- Check that `rate_limit` (sign in, sign up, password reset, demo sign in, summary retry) keeps its fixed window on
-  the production cache store (Solid Cache): specs run on `:memory_store`, and the advisor was locked out of the demo
-  sign in for about 9 minutes in development (2026-12-10)
 - Privacy (advisor's site review, 2026-12-10; needed before any real data, under Vietnam's 2025 Law on Personal Data
-  Protection): a privacy page, and the patient's consent before the intake form is sent (health data is sensitive
+  Protection): a full privacy notice (v1.0 has a short page, 2026-12-11), and the patient's consent before the intake form is sent (health data is sensitive
   personal data). The page must name the cookies: the sign-in cookie, and the Rails session cookie every visitor gets
   on the first page to keep the Content-Security-Policy nonce (BR-063: essential, no personal data, no tracking)
 - Account page: change the password, delete the account (BR-024 keeps appointments for history, so deleting needs a
@@ -257,6 +254,12 @@ Decided on 2026-12-08, so the work needs no new questions:
   - Schedule page in "Open and close times": say why a week more than 30 days ahead cannot be opened (BR-011)
   - Mailer previews (`ActionMailer::Preview`) for the bilingual emails (BR-072), so their wording can be read in
     the browser
+- F-08 parts cut on 2026-12-11: a canonical link per page and locale, `hreflang` links for `en`, `vi` and
+  `x-default` (to `/`), and a 1200×630 `og:image` designed for PreVisit (`public/icon.png` until then)
+- Mount `/sidekiq` (Sidekiq::Web) again for staff. Not on the public demo: "Try as a doctor" makes any visitor a
+  doctor, so a "doctors only" check would open the dashboard to everyone
+- A paid host when the free tier is not enough (the web service sleeps after 15 minutes, Key Value Free keeps no
+  data across a restart): Render paid, or Hetzner + Kamal 2 with `config/deploy.yml` (ADR-0008)
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)
