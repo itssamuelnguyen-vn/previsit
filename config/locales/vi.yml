@@ -146,6 +146,7 @@ vi:
     formats:
       clock: "%H:%M"
       slot: "%a %-d/%-m, %H:%M"
+      time_day: "%H:%M, %a %-d/%-m"
   availability_slots:
     index:
       title: Lịch làm việc
@@ -154,30 +155,34 @@ vi:
       previous: "‹ Tuần trước"
       next: "Tuần sau ›"
       this_week: Tuần này
+      modes_label: Chế độ
+      mode_view: Xem
+      mode_edit: Mở và đóng giờ khám
+      edit_hint: Chọn một giờ trống để mở, hoặc một giờ đang mở để đóng. Giờ đã có người đặt thì không đóng được.
       grid_label: "Khung giờ của bạn, tuần từ %{from}"
       time: Giờ
+      lunch: "Nghỉ trưa %{from}–%{to}"
+      days_label: Các ngày trong tuần
       empty_title: Tuần này chưa có khung giờ nào
-      empty_body: Hãy thêm khung giờ để bệnh nhân có thể đặt lịch hẹn với bạn.
-      add_slot: Thêm khung giờ
-      no_slots_today: Hôm nay chưa có khung giờ nào.
-    slot:
+      empty_body: Hãy mở giờ khám để bệnh nhân có thể đặt lịch hẹn với bạn.
+      no_slots_day: Ngày này chưa có khung giờ nào.
+    cell:
       free: Trống
-      booked: Đã đặt
-      appointment_label: "Đã đặt, %{time}: %{state}. Mở lịch hẹn."
       past: Đã qua
-      delete: "Xoá khung giờ %{time}"
-      confirm_delete: "Xoá khung giờ %{time}?"
-    form:
-      title: Thêm khung giờ
-      day: Ngày
-      start_time: Giờ bắt đầu
-      hint: "Mỗi khung giờ 30 phút, bắt đầu lúc :00 hoặc :30. Tạo trước tối đa %{days} ngày."
-      submit: Thêm khung giờ
+      not_open: Chưa mở
+      open: Mở
+      close: Đóng
+      open_label: "Mở giờ khám %{time}"
+      close_label: "Đóng giờ khám %{time}"
+      sending: "…"
+      urgent: "! Khẩn"
+      appointment_label: "Đã đặt, %{time}, %{patient}: %{state}. Mở lịch hẹn."
+      booked_label: "Đã đặt, %{time}, %{patient}: %{state}. Giờ đã có người đặt thì không đóng được."
     create:
-      created: Đã thêm khung giờ.
+      created: "Đã mở %{time}."
     destroy:
-      deleted: Đã xoá khung giờ.
-      booked: Khung giờ này đã có lịch hẹn nên không thể xoá.
+      deleted: "Đã đóng %{time}."
+      booked: "%{time} đã có người đặt nên không thể đóng."
   appointments:
     index:
       title: Lịch hẹn của tôi

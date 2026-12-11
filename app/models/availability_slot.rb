@@ -3,7 +3,7 @@
 class AvailabilitySlot < ApplicationRecord
   DURATION = 30.minutes
   DAYS_AHEAD = 30 # BR-011
-  # The 48 starts of a day on the grid (BR-010): "00:00", "00:30", ... "23:30". The form's time select uses it.
+  # The 48 starts of a day on the grid (BR-010): "00:00", "00:30", ... "23:30". ClinicHours picks its rows from it.
   START_TIMES = (0...48).map { |i| format("%02d:%02d", i / 2, (i % 2) * 30) }.freeze
 
   # BR-013: a slot with a booked appointment cannot be deleted.
@@ -29,11 +29,12 @@ class AvailabilitySlot < ApplicationRecord
           .where.not(id: Appointment.booked.select(:availability_slot_id))
   }
 
-  # The start after this one on the grid ("09:30" -> "10:00"). The last start of the day stays ("23:30").
-  def self.next_start_time(start_time)
-    index = START_TIMES.index(start_time) or return start_time
-    START_TIMES[[ index + 1, START_TIMES.size - 1 ].min]
-  end
+  # BR-011: a slot can be opened at this time (after now, until the end of the 30th day). The Schedule page offers
+  # "open" only for such cells; the validation below checks it again.
+  def self.openable_at?(starts_at) = starts_at > Time.current && starts_at <= last_openable_time
+
+  # The end of the 30th day in Asia/Ho_Chi_Minh (Time.zone), BR-011 (decided 2026-12-07).
+  def self.last_openable_time = (Time.zone.today + DAYS_AHEAD).end_of_day
 
   def ends_at = starts_at + DURATION
 
@@ -89,7 +90,7 @@ class AvailabilitySlot < ApplicationRecord
 
     if starts_at <= Time.current
       errors.add(:starts_at, :in_the_past)
-    elsif starts_at > (Time.zone.today + DAYS_AHEAD).end_of_day
+    elsif starts_at > self.class.last_openable_time
       errors.add(:starts_at, :too_far_ahead, days: DAYS_AHEAD)
     end
   end
