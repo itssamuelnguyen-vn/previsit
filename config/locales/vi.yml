@@ -233,6 +233,7 @@ vi:
       choose_time: Hãy chọn một giờ để đặt lịch.
       submit: Xác nhận đặt lịch
       form_reminder: Sau khi đặt, bạn nhớ điền phiếu khám trước giờ hẹn.
+      cannot_cancel_online: Lịch khám này còn chưa đến %{hours} tiếng nữa, nên không thể huỷ trực tuyến.
     create:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
     cancel:

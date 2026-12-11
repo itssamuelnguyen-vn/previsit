@@ -233,6 +233,7 @@ en:
       choose_time: Choose a time to book it.
       submit: Confirm booking
       form_reminder: After booking, please fill in the form before the visit.
+      cannot_cancel_online: This visit is less than %{hours} hours away, so it cannot be cancelled online.
     create:
       booked: "Your appointment is booked: %{time} with %{doctor}."
     cancel:

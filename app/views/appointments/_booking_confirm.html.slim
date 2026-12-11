@@ -8,9 +8,15 @@ section#booking-confirm class=class_names("grid gap-2 rounded-card bg-soft p-5 t
         from: l(slot.starts_at, format: :clock), to: l(slot.ends_at, format: :clock))
     span class="text-sm" = t("appointments.new.chosen_doctor", doctor: doctor_name(page.doctor.doctor_profile.display_name),
         specialty: specialty_name(page.doctor.doctor_profile.specialty))
+    / BR-021 vs BR-030: a time less than 2 hours away can be booked but not cancelled online. Said before Confirm, and
+    / tied to the button (aria-describedby) so a screen reader hears it there too.
+    - late = !Appointment.cancellable_online_at?(slot.starts_at)
+    - if late
+      p#cancel-notice class="text-sm font-semibold text-warn"
+        = t("appointments.new.cannot_cancel_online", hours: Appointment::CANCEL_NOTICE.in_hours.to_i)
     = form_with scope: :appointment, url: appointments_path, class: "mt-2", data: { turbo_frame: "_top" } do |form|
       = form.hidden_field :availability_slot_id, value: slot.id
-      = form.submit t("appointments.new.submit"), class: "btn btn-primary w-full"
+      = form.submit t("appointments.new.submit"), class: "btn btn-primary w-full", aria: { describedby: ("cancel-notice" if late) }
     p.hint = t("appointments.new.form_reminder")
   - else
     span = t("appointments.new.choose_time")
