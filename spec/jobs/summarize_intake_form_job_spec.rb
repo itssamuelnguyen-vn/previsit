@@ -122,6 +122,21 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
       expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
     end
 
+    # The owner's rule (2026-12-11): enqueued again at every boot, a summary still costs at most 4 calls in all.
+    it "makes at most 4 calls in all when it is enqueued again at boot again and again", :aggregate_failures do
+      allow(writer).to receive(:call).and_raise(retryable("rate_limited"))
+      summary
+      10.times do
+        travel 11.minutes
+        VisitSummary.requeue_stale!
+        enqueued_jobs.map { it["arguments"] }.each { described_class.perform_now(*it) }
+        clear_enqueued_jobs # the retries it enqueued are lost with Redis
+      end
+
+      expect(writer).to have_received(:call).exactly(4).times
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
     # The process stopped during the 4th call (a deploy, the free web service going to sleep): nothing is left to try.
     it "fails with unavailable, with no call, a pending summary whose 4 calls are used up", :aggregate_failures do
       summary.update_column(:llm_calls, 4)

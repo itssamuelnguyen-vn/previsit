@@ -324,6 +324,14 @@ enqueue. No new row (BR-052). Code: `VisitSummary#retry!`.
 
 Allowed only for a `failed` summary, and only by the **doctor of the appointment**. The Pundit policy enforces both.
 
+### Enqueue again at boot (BR-052)
+
+When Sidekiq starts inside Puma (`SIDEKIQ_EMBED=1`, `config/puma.rb`), every summary `pending` with `updated_at`
+more than 10 minutes ago gets its job again: Key Value Free keeps no data across a restart (ADR-0008). Each one is
+claimed first by a conditional update (still `pending` and still stale → `updated_at` now), so two boots enqueue it
+once. `llm_calls` is kept: the job gets only the calls left. `ready` and `failed` summaries are never touched.
+Code: `VisitSummary.requeue_stale!`.
+
 ### Status flow
 
 ```mermaid

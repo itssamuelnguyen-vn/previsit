@@ -39,6 +39,19 @@ class VisitSummary < ApplicationRecord
     true
   end
 
+  # BR-052: run when Sidekiq starts inside Puma (config/puma.rb). Key Value Free keeps no data across a restart, and
+  # the free web service restarts at every wake-up, so a summary still pending after STALE_AFTER has probably lost
+  # its job: enqueue it again. Only pending summaries; ready and failed ones are never touched. Each is claimed by a
+  # conditional update first (still pending and stale: restart its clock), so two boots enqueue it once. The count
+  # of calls stays: the job gets only the calls left. The doctor's Retry stays too. Returns how many were enqueued.
+  def self.requeue_stale!
+    where(status: :pending, updated_at: ...STALE_AFTER.ago).pluck(:id).count do |stale_id|
+      claimed = where(id: stale_id, status: :pending, updated_at: ...STALE_AFTER.ago).update_all(updated_at: Time.current) == 1
+      SummarizeIntakeFormJob.perform_later(stale_id) if claimed
+      claimed
+    end
+  end
+
   # BR-052: takes one of the MAX_LLM_CALLS before the job calls the LLM. One conditional update, so two runs of the
   # job cannot both take the last call. False when none is left or the summary is no longer pending. Also restarts
   # the stale clock: a summary whose job is still calling is not stuck.
