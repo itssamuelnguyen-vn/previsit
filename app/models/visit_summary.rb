@@ -7,6 +7,10 @@ class VisitSummary < ApplicationRecord
   # BR-052: a summary still pending after this long has probably lost its job (Redis down at enqueue, a killed
   # worker). The job's own 4 calls with their waits end well within it.
   STALE_AFTER = 10.minutes
+  # BR-052: the first call and up to 3 retries, counted in llm_calls (visit_summaries_llm_calls_check). The count is
+  # in the database, not in the job: a retry waiting in Redis can be lost (ADR-0008), and the job enqueued again
+  # must not get 4 more calls.
+  MAX_LLM_CALLS = 4
 
   belongs_to :intake_form
 
@@ -26,12 +30,21 @@ class VisitSummary < ApplicationRecord
 
   # BR-052: the doctor's Retry, for a failed summary, or a pending one that has waited more than STALE_AFTER.
   # Same summary, no new row; the job is enqueued again only when this call made the change.
+  # The doctor chose to spend more calls: the count starts again from 0, a new round of at most MAX_LLM_CALLS.
   def retry!
     retriable = self.class.where(status: :failed).or(self.class.where(status: :pending, updated_at: ...STALE_AFTER.ago))
-    return false unless change_status(from: retriable, status: :pending, error_code: nil)
+    return false unless change_status(from: retriable, status: :pending, error_code: nil, llm_calls: 0)
 
     SummarizeIntakeFormJob.perform_later(id)
     true
+  end
+
+  # BR-052: takes one of the MAX_LLM_CALLS before the job calls the LLM. One conditional update, so two runs of the
+  # job cannot both take the last call. False when none is left or the summary is no longer pending. Also restarts
+  # the stale clock: a summary whose job is still calling is not stuck.
+  def count_llm_call!
+    self.class.where(id: id, status: :pending, llm_calls: ...MAX_LLM_CALLS)
+        .update_all([ "llm_calls = llm_calls + 1, updated_at = ?", Time.current ]) == 1
   end
 
   # For the doctor's page (v0.2 PR 3): whether Retry is offered. retry! checks again in the database.

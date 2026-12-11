@@ -102,7 +102,34 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
       run_job
 
       expect(writer).to have_received(:call).exactly(4).times
-      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited")
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
+    it "waits about 3, 18, then 83 seconds between the calls" do
+      expect((1..3).map { described_class.wait_after(it) }).to eq([ 3.seconds, 18.seconds, 83.seconds ])
+    end
+
+    # Key Value Free keeps no data across a restart: a retry waiting in Redis is lost, and the job is enqueued again
+    # with Active Job's own count back at 1. The count in the database still stops it at 4 calls in all.
+    it "makes at most 4 calls in all when its waiting retries are lost again and again", :aggregate_failures do
+      allow(writer).to receive(:call).and_raise(retryable("rate_limited"))
+      10.times do
+        described_class.perform_now(summary.id)
+        clear_enqueued_jobs # the retry it enqueued is lost
+      end
+
+      expect(writer).to have_received(:call).exactly(4).times
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
+    # The process stopped during the 4th call (a deploy, the free web service going to sleep): nothing is left to try.
+    it "fails with unavailable, with no call, a pending summary whose 4 calls are used up", :aggregate_failures do
+      summary.update_column(:llm_calls, 4)
+      allow(writer).to receive(:call)
+      run_job
+
+      expect(writer).not_to have_received(:call)
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "unavailable")
     end
 
     # Through the real service: ruby_llm's ConnectionError, whose cause is a Faraday timeout, is retried.

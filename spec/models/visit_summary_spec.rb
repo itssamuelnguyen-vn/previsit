@@ -78,11 +78,48 @@ RSpec.describe VisitSummary, type: :model do
       expect(create(:visit_summary, :ready).retry!).to be(false)
     end
 
+    # A doctor's Retry starts a new round of at most 4 calls (BR-052): the doctor chose to spend them.
+    it "starts the count of LLM calls again from 0" do
+      failed = create(:visit_summary, :failed, llm_calls: 4)
+      failed.retry!
+
+      expect(failed.reload.llm_calls).to eq(0)
+    end
+
     it "enqueues once when Retry is pressed twice" do
       failed = create(:visit_summary, :failed)
       2.times { VisitSummary.find(failed.id).retry! }
 
       expect(SummarizeIntakeFormJob).to have_been_enqueued.once
+    end
+  end
+
+  # BR-052: the LLM calls of a summary are counted in the database, not in the job or in Redis, so a job enqueued again
+  # after its retries were lost (Key Value Free keeps no data across a restart) cannot make more than 4 calls.
+  describe "BR-052: at most 4 LLM calls, counted in the database" do
+    it "rejects more than 4 calls (visit_summaries_llm_calls_check)" do
+      expect { summary.update_column(:llm_calls, 5) }
+        .to raise_error(ActiveRecord::CheckViolation, /visit_summaries_llm_calls_check/)
+    end
+
+    it "count_llm_call! adds one call and restarts the stale clock", :aggregate_failures do
+      travel_to Time.zone.local(2026, 12, 8, 10, 0)
+      summary
+      travel 1.minute
+
+      expect(summary.count_llm_call!).to be(true)
+      expect(summary.reload).to have_attributes(llm_calls: 1, updated_at: Time.current)
+    end
+
+    it "count_llm_call! refuses a fifth call", :aggregate_failures do
+      summary.update_column(:llm_calls, 4)
+
+      expect(summary.count_llm_call!).to be(false)
+      expect(summary.reload.llm_calls).to eq(4)
+    end
+
+    it "count_llm_call! refuses a summary that is no longer pending" do
+      expect(create(:visit_summary, :failed).count_llm_call!).to be(false)
     end
   end
 
