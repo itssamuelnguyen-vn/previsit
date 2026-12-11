@@ -39,10 +39,18 @@ A merge commit keeps the commits of `develop` as they are, and the merge commit 
    the first commit, the release PR holds the whole milestone and its merge commit marks the release.
 3. Open the release PR: `gh pr create -B main -H develop -t "Release v0.1.0"`. The body lists the PRs in the release.
 4. Wait for the 4 checks, then merge with a **merge commit** (`gh pr merge <number> --merge`).
-5. Tag and publish on the merge commit:
-   `gh release create v0.1.0 --target main --title "v0.1.0" --notes-file <notes>`
-   The notes start with a short summary of the features, then list the PRs. (`--generate-notes` instead builds
-   them from the PR titles since the last tag.)
+5. Tag and publish on the merge commit, with an **annotated** tag (`gh release create` alone would make a
+   lightweight tag, as it did for `v0.1.0`):
+   ```bash
+   git fetch origin main
+   git tag -a v0.2.0 -m "v0.2.0" <merge commit on main>
+   git push origin v0.2.0
+   gh release create v0.2.0 --verify-tag --title "v0.2.0" --notes-file <notes>
+   ```
+   The notes start with a short summary of the features, then list the PRs. They say **who checked the app in the
+   browser** (the owner, or the advisor on the owner's behalf), in English and Vietnamese, and **on which date**,
+   and list the known limitations (manual checks the owner moved to the PRD "Later" list). Check afterwards:
+   `git cat-file -t v0.2.0` prints `tag`, and `git rev-list -n1 v0.2.0` is the merge commit.
 6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
 
 ## Credentials
