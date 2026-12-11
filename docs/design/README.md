@@ -9,7 +9,7 @@
 
 ## How to view
 
-- From Windows: open `\\wsl$\Ubuntu-24.04\home\samuelcruz\projects\previsit\docs\design\index.html` in a browser.
+- From Windows: open `docs\design\index.html` through the WSL share (`\\wsl$\<distro>\home\<user>\...`) in a browser.
 - From WSL: `explorer.exe docs/design/index.html`.
 - The bar at the top switches **theme** (auto, light, dark) and **size** (desktop, phone). The phone size is a real
   layout change (container queries), not a zoom. On a phone, open the ☰ menu.
