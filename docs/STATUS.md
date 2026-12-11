@@ -211,8 +211,13 @@
     `data-turbo-submits-with`; no confirm dialog; the "Add a time slot" form removed; the patient's email up to "@",
     "! Urgent" with a red border; a 7-day strip and one day on phones (today, else Monday). Owner's choices and the
     advisor's three rules of 2026-12-11 (`docs/design/README.md`, "Doctor schedule (v0.2, PR C)").
-  - **D, a more useful summary:** "In your own words (optional)", a one-line digest plus 2-4 "•" points, BR-053
-    updated; the owner tests two real summaries before merge.
+  - **D, a more useful summary: open (PR #55), waiting for the owner's real-key test and the advisor's check.**
+    Owner's choice B (2026-12-11): the digest line is made by **code** from the structured answers
+    (`IntakeForm#digest`, " · ", labels in the form's language, "not given" for an empty answer, no AI label); the AI
+    gets only the patient's story ("In your own words (optional)", `other_notes`, right after the severity) and
+    writes 1 to 4 "•" points, never more than the patient said, with the AI label; no story: `ready` with `""`, no
+    LLM call. Business rules v0.10 (BR-041, BR-053 to BR-056). Seeds in the new format; a red-flag spec for a long
+    story typed without accents.
   - **E, hardening (advisor's site review):** about 20 common passwords and all-space passwords refused (demo
     password `previsit-demo-2026`), one alert red `#B42318` (5.59:1) for text, dots and borders everywhere, the
     clinic contact in the footer, exactly "[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài

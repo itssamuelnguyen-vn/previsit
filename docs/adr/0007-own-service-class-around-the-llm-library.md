@@ -8,7 +8,7 @@
 The AI pre-visit summary (F-05) calls an LLM: Gemini's free tier, through the `ruby_llm` gem (2.2). Three things
 make this call different from the rest of the app:
 
-- **It leaves the app.** Only the form's answers may go out (BR-055), and nothing about the patient may reach the
+- **It leaves the app.** Only the patient's own words may go out (BR-055; until 2026-12-11, all the form's answers), and nothing about the patient may reach the
   logs (BR-061).
 - **It fails often and in many ways.** The free tier returns 429 `RESOURCE_EXHAUSTED` when its quota is used up;
   calls time out; the provider can refuse a request, or answer with no text when its safety filter blocks it.
@@ -18,7 +18,8 @@ make this call different from the rest of the app:
 ## Decision
 
 1. **One class, `VisitSummaryWriter`, is the only code that calls the LLM.** Its method is
-   `call(answers:, locale:)` and returns the summary text with its output token count (for the log). It takes no appointment or user, so it cannot send a
+   `call(story:, locale:)` (until 2026-12-11 `call(answers:, locale:)`; since PR D the digest line is made by code,
+   BR-053) and returns the AI text with its output token count (for the log). It takes no appointment or user, so it cannot send a
    name or an email: BR-055 holds by the method's shape, not by care.
 2. **It turns the library's errors into two of ours**, each with a short code the doctor's page translates:
    `RetryableError` (rate limit, timeout, outage) and `PermanentError` (no or bad key, unknown model, refused
