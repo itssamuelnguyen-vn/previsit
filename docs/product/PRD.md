@@ -239,6 +239,21 @@ Decided on 2026-12-08, so the work needs no new questions:
   read as soon as the frame changes (advisor's check of PR #56, 2026-12-11)
 - Check "sign out, then Back" in Firefox: the page with health data must not come back (checked in Chromium only on
   PR #56; `no-store` and Turbo `no-cache` are sent, cache-clearing JavaScript only if Firefox fails)
+- From the advisor's release check of v0.2 (2026-12-11), none of them blocks the release:
+  - The language switch keeps the page's URL parameters (today `/en/book?doctor=…&day=…` switches to `/vi/book` with
+    the doctor and the day lost)
+  - Return after sign in by role: a page stored before sign in that the signed-in role cannot open (a doctor page
+    for a patient, or the other way) should lead to the role's start page, not to an error
+  - The static 400 and 406 pages in both languages like 404, 422 and 500, and the right `lang` on every error page
+  - The development error page, when Turbo shows it inside the current page (a Turbo visit or form that gets an
+    error, Turbo's ErrorRenderer), keeps that page's CSP, which blocks its `onclick` buttons; opened directly it
+    works. Development only. (The production error pages' inline styles are allowed by hash since the v0.2 release
+    polish.)
+  - Booking page: mark the times that overlap an appointment the patient already has (BR-023), before Confirm
+    instead of after it
+  - Schedule page in "Open and close times": say why a week more than 30 days ahead cannot be opened (BR-011)
+  - Mailer previews (`ActionMailer::Preview`) for the bilingual emails (BR-072), so their wording can be read in
+    the browser
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)

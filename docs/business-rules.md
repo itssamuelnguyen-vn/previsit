@@ -82,7 +82,7 @@ Every rule must have at least one automated test.
 
 | ID | Rule |
 |---|---|
-| BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
+| BR-060 | The app uses **fake data only**. Every page shows, in its footer, in the page's language: "PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis." / "PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.", and the clinic's contact marked "[DEMO]" (BR-030). |
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. Values in SQL logs are filtered only when prepared statements are on (the values are then binds, which `filter_attributes` filters); Query Log Tags turn prepared statements off, so they are off in every environment. Production logs at `info` and writes no SQL. |
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
 | BR-063 | Every visitor gets the Rails **session cookie on the first page**, signed in or not. It holds the page's Content-Security-Policy nonce, made once per session, so the importmap runs on a first visit. It is an essential cookie: no personal data, no tracking, encrypted, and it is not the sign-in cookie. |
@@ -102,7 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
-| 0.12 | 2026-12-11 | Release polish: BR-053 the AI points are written in the third person ("The patient" / "Bệnh nhân"), never "I" / "tôi" |
+| 0.12 | 2026-12-11 | Release polish: BR-053 the AI points are written in the third person ("The patient" / "Bệnh nhân"), never "I" / "tôi"; BR-060 says what the footer really shows (the text was a banner that was never built) |
 | 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; BR-030 gives the clinic's phone and warns before booking a time that cannot be cancelled online (advisor's finding, owner's option A); new BR-063, the session cookie on the first page for the CSP nonce |
 | 0.10 | 2026-12-11 | PR D (owner's choice B): BR-053 a digest line made by code plus 1 to 4 AI "•" points from the patient's own words, no LLM call without a story; BR-041 "in your own words"; BR-055 only the story is sent; BR-056 the label is on the AI points only |
 | 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
