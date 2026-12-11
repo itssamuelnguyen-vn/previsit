@@ -52,6 +52,12 @@ RSpec.describe "Demo sign in", type: :request do
         .to raise_error(ActionController::RoutingError)
     end
 
+    it "keeps sign up as the main button on the home page" do
+      get root_path
+
+      expect(html.at_css("main a[href='#{new_registration_path}'].btn")["class"]).to include("btn-primary")
+    end
+
     it "shows no demo button on the home page or the sign-in page", :aggregate_failures do
       get root_path
       expect(demo_buttons).to be_empty
@@ -75,10 +81,22 @@ RSpec.describe "Demo sign in", type: :request do
       expect(demo_buttons.map { it.text.squish }).to eq([ "Vào vai bệnh nhân", "Vào vai bác sĩ" ])
     end
 
-    it "signs in the demo patient and opens their start page", :aggregate_failures do
+    # Advisor's review: with the flag on, trying the app is the main action on the home page; signing up comes second.
+    # The sign-in page keeps its form as the main action, so its demo buttons stay secondary.
+    it "makes \"Try as a patient\" the main button on the home page, sign up second", :aggregate_failures do
+      get root_path
+      patient_button = demo_buttons.first.at_css("button, input[type=submit]")
+      expect(patient_button["class"]).to include("btn-primary")
+      expect(html.at_css("main a[href='#{new_registration_path}'].btn")["class"]).to include("btn-secondary")
+
+      get new_session_path
+      expect(demo_buttons.map { it.at_css("button, input[type=submit]")["class"] }).to all(include("btn-secondary"))
+    end
+
+    it "signs in the demo patient and opens their start page, My appointments", :aggregate_failures do
       post demo_login_path(role: "patient")
 
-      expect(response).to redirect_to(root_url)
+      expect(response).to redirect_to(appointments_url)
       follow_redirect!
       expect(response.body).to include("patient1@example.com")
     end
@@ -118,6 +136,23 @@ RSpec.describe "Demo sign in", type: :request do
         expect(Session.last.user).to eq(doctor)
         expect(other_doctor.sessions).to be_empty
       end
+    end
+
+    # Advisor's report: locked out for about 9 minutes instead of 3. Rails' rate_limit is a fixed window: the first
+    # request starts a 3-minute counter, and more requests while blocked must not push its end further away.
+    it "blocks after 10 tries within 3 minutes, and more tries while blocked do not lengthen the block",
+       :aggregate_failures do
+      start = Time.zone.local(2026, 12, 8, 10, 0, 0)
+      travel_to(start) { 10.times { post demo_login_path(role: "patient") } }
+      expect(response).to redirect_to(appointments_url)
+
+      [ 0, 60, 120, 170 ].each do |seconds|
+        travel_to(start + seconds.seconds) { post demo_login_path(role: "patient") }
+        expect(response).to redirect_to(new_session_url) # still blocked
+      end
+
+      travel_to(start + 3.minutes + 1.second) { post demo_login_path(role: "patient") }
+      expect(response).to redirect_to(appointments_url)
     end
 
     it "routes /demo_login while on" do

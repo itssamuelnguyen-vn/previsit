@@ -46,7 +46,7 @@ en:
       sign_up: Sign up
       sign_in: Sign in
       example_label: Example appointment
-      example_date: Thursday 10 December 2026
+      example_date: "Tomorrow, %{day}"
       example_doctor: Lan Pham (demo)
       example_specialty: "%{specialty} · 30 minutes"
       example_status: Form sent
@@ -197,28 +197,37 @@ en:
       cancelled_on: "Cancelled on %{date}"
     form_state:
       needed: Form needed
+      deadline: "Deadline: %{time}"
       fill_in: Fill in the form
       sent: Form sent
       view: View form
       closed: Form deadline passed
     new:
       title: Book a visit
-      rules: "30 minutes · starts at least 1 hour from now · up to %{max} upcoming appointments · times in Ho Chi Minh City"
+      subtitle: 30-minute visits. Times in Ho Chi Minh City.
+      remaining:
+        one: "You can book %{count} more appointment."
+        other: "You can book %{count} more appointments."
+      limit_html: "You already have %{max} upcoming appointments, the most you can have. Cancel one in %{link} to book another time."
       step_doctor: 1. Doctor
-      step_day: 2. Day
-      step_time: 3. Time
-      free_times:
-        one: "%{count} time left"
-        other: "%{count} times left"
-      no_free_times: No free times
+      step_day: 2. Day and time
+      step_time: Times
+      next: "Next: %{day} · %{time}"
+      none_in_30_days: No free times in the next 30 days
+      previous_week: Previous week
+      next_week: Next week
+      morning: Morning
+      afternoon: Afternoon
       none_free_title: There are no free times right now.
       none_free_body: Please check again later.
-      doctor_none_free_title: "%{doctor} has no free times in the next 30 days."
-      doctor_none_free_body: Choose another doctor or check again later.
+      doctor_none_week: "%{doctor} has no free times in this week."
+      doctor_none_week_hint: Try the next week, or another doctor.
+      your_appointment: 3. Your appointment
       chosen_time: "%{day} · %{from}–%{to}"
       chosen_doctor: "%{doctor} · %{specialty}"
       choose_time: Choose a time to book it.
-      submit: Book this time
+      submit: Confirm booking
+      form_reminder: After booking, please fill in the form before the visit.
     create:
       booked: "Your appointment is booked: %{time} with %{doctor}."
     cancel:
@@ -267,7 +276,7 @@ en:
   doctor_appointments:
     show:
       title: "Appointment at %{time}"
-      heading: "%{patient} · %{time}"
+      heading: "%{day} · %{time}"
       cancelled: Cancelled
       late: Late
       urgent: Possible urgent symptoms.
@@ -277,7 +286,7 @@ en:
       form_not_sent_yet: The patient has not sent the form yet.
       form_none_cancelled: The appointment was cancelled before a form was sent.
       form_deadline_passed: The patient did not send the form before the deadline.
-      back: Back to the schedule
+      back: "‹ Back to the schedule"
     summary:
       title: AI summary
       label: AI summary, not a diagnosis. Please confirm with the patient.

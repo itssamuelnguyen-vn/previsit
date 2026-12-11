@@ -1,0 +1,26 @@
+/ Block 1: the doctors with a free time in the next 30 days (BR-011) and their first one; the others in one dashed box.
+section class="grid gap-2" aria-labelledby="booking-doctors-title"
+  h2#booking-doctors-title.label = t("appointments.new.step_doctor")
+  / A list to choose from, not site navigation: the section above names it (advisor's review).
+  ul#booking-doctors class="grid gap-2 list-none p-0"
+    - page.doctors.each do |doctor|
+      - chosen = doctor == page.doctor
+      - next_time = page.next_time(doctor)
+      li
+        = link_to book_path(doctor: doctor.id),
+            class: class_names("flex items-center gap-3 rounded-card border p-3 no-underline text-ink",
+                               "border-pri bg-soft" => chosen, "border-line bg-surface hover:bg-sunk" => !chosen),
+            aria: { current: ("true" if chosen) } do
+          span class="grid place-items-center size-10 shrink-0 rounded-full bg-soft text-soft-ink text-sm font-bold" aria-hidden="true"
+            = doctor_initials(doctor.doctor_profile.display_name)
+          / Trailing spaces (">") keep the parts apart in the link's accessible name.
+          span class="grid min-w-0 flex-1"
+            b> class="break-words" = doctor_name(doctor.doctor_profile.display_name)
+            small> class="text-muted" = specialty_name(doctor.doctor_profile.specialty)
+            small class="text-soft-ink" = t("appointments.new.next", day: l(next_time.to_date, format: :weekday_day_month), time: l(next_time, format: :clock))
+  - if page.doctors_without_times.any?
+    div#booking-doctors-none class="grid gap-2 rounded-card border border-dashed border-line p-3 text-sm text-muted"
+      p = t("appointments.new.none_in_30_days")
+      ul class="grid gap-1 list-none p-0"
+        - page.doctors_without_times.each do |doctor|
+          li = link_to doctor_name(doctor.doctor_profile.display_name), book_path(doctor: doctor.id), class: "text-muted"

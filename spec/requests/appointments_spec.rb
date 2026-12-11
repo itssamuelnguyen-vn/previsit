@@ -53,76 +53,126 @@ RSpec.describe "Appointments (booking page)", type: :request do
       expect(html.at_css("#flash-alert").text).to include("You don't have permission to do that.")
     end
 
+    # The redesigned booking page (owner's plan, PR B): doctors, a week of days, times by morning and afternoon, and
+    # "Your appointment". Tuesday 8 Dec 2026 10:00: Lan has Wed 9 (09:00, 09:30) and Thu 10 (14:00); Minh has Fri 11
+    # (08:00); Hoa has nothing.
     context "when a patient opens it" do
       before { sign_in_as(patient) }
 
-      it "lists every doctor with the number of free times", :aggregate_failures do
+      def chosen(css) = texts("#{css} [aria-current='true']")
+
+      it "lists the doctors with free times and their next one; the others in one box at the end", :aggregate_failures do
         get book_path
 
         expect(texts("#booking-doctors a")).to eq([
-          "Dr. Hoa Vo (demo) Dermatology No free times",
-          "Dr. Lan Pham (demo) General practice 3 times left",
-          "Dr. Minh Tran (demo) Pediatrics 1 time left"
+          "Dr. Lan Pham (demo) General practice Next: Wednesday 9 December · 09:00",
+          "Dr. Minh Tran (demo) Pediatrics Next: Friday 11 December · 08:00"
         ])
+        expect(html.at_css("#booking-doctors-none").text.squish).to include("No free times in the next 30 days", "Dr. Hoa Vo (demo)")
       end
 
-      it "starts with the first doctor who has free times, and their first day", :aggregate_failures do
+      it "starts with the first doctor who has free times, the week of their next one and its first open day",
+         :aggregate_failures do
         get book_path
 
-        expect(texts('#booking-doctors a[aria-current="true"]')).to eq([ "Dr. Lan Pham (demo) General practice 3 times left" ])
+        expect(chosen("#booking-doctors").first).to start_with("Dr. Lan Pham (demo)")
+        expect(texts("#booking-days a, #booking-days [aria-disabled='true']").size).to eq(7)
+        expect(chosen("#booking-days")).to eq([ "Wed 9 Dec" ])
+      end
+
+      it "shows every day of the week, but only days with a free time are links", :aggregate_failures do
+        get book_path
+
         expect(texts("#booking-days a")).to eq([ "Wed 9 Dec", "Thu 10 Dec" ])
-        expect(texts('#booking-days a[aria-current="true"]')).to eq([ "Wed 9 Dec" ])
+        expect(html.css("#booking-days [aria-disabled='true']").size).to eq(5)
       end
 
-      it "shows only the free times of that day: not booked, not deleted, not in less than 1 hour" do
+      it "groups the day's free times into morning and afternoon: not booked, not deleted, not in less than 1 hour",
+         :aggregate_failures do
         get book_path
+        expect(texts("#booking-times-morning a")).to eq([ "09:00", "09:30" ])
+        expect(html.at_css("#booking-times-afternoon")).to be_nil
 
-        expect(texts("#booking-times a")).to eq([ "09:00", "09:30" ])
+        get book_path(doctor: lan.id, day: "2026-12-10")
+        expect(texts("#booking-times-afternoon a")).to eq([ "14:00" ])
       end
 
-      it "shows another doctor's days and times when one is chosen", :aggregate_failures do
+      it "moves between weeks, never before this week", :aggregate_failures do
         get book_path(doctor: minh.id)
+        expect(html.at_css("#booking-week-previous")["aria-disabled"]).to eq("true")
 
-        expect(texts("#booking-days a")).to eq([ "Fri 11 Dec" ])
-        expect(texts("#booking-times a")).to eq([ "08:00" ])
+        get book_path(doctor: minh.id, week: "2026-12-14")
+        expect(texts("#booking-days a")).to eq([])
+        expect(html.at_css("a#booking-week-previous")["href"]).to include("week=2026-12-07")
       end
 
-      it "asks for a time until one is chosen", :aggregate_failures do
+      it "keeps Confirm disabled until a time is chosen", :aggregate_failures do
+        get book_path
+        expect(html.at_css("#booking-confirm button[type=submit], #booking-confirm input[type=submit]")["disabled"]).not_to be_nil # a boolean attribute: present, even when empty
+        expect(html.at_css("#booking-confirm").text).to include("Choose a time to book it.")
+
+        get book_path(doctor: lan.id, day: "2026-12-09", slot: lan_nine_thirty.id)
+        confirm = html.at_css("#booking-confirm")
+        expect(confirm.text.squish).to include("Wednesday 9 December · 09:30–10:00", "Dr. Lan Pham (demo)",
+                                               "fill in the form before the visit")
+        expect(confirm.at_css("form")["action"]).to eq(appointments_path)
+        expect(confirm.at_css("form")["data-turbo-frame"]).to eq("_top") # booking leaves the frame
+        expect(confirm.at_css('input[name="appointment[availability_slot_id]"]')["value"]).to eq(lan_nine_thirty.id.to_s)
+        expect(confirm.at_css("button[type=submit], input[type=submit]")["disabled"]).to be_nil
+      end
+
+      it "says how many more appointments the patient can book (BR-022)" do
         get book_path
 
-        expect(html.at_css("#booking-confirm form")).to be_nil
-        expect(html.at_css("#booking-confirm").text).to include("Choose a time to book it.")
+        expect(html.at_css("#booking-remaining").text.squish).to eq("You can book 3 more appointments.")
       end
 
-      it "shows the chosen time with a button that books it", :aggregate_failures do
+      it "at 3 upcoming appointments: says so at the top and offers no time (BR-022)", :aggregate_failures do
+        [ at(12, 9), at(12, 10), at(12, 11) ].each do |time|
+          create(:appointment, patient: patient, availability_slot: create(:availability_slot, starts_at: time))
+        end
         get book_path(doctor: lan.id, day: "2026-12-09", slot: lan_nine_thirty.id)
 
-        confirm = html.at_css("#booking-confirm")
-        expect(confirm.text.squish).to include("Wednesday 9 December · 09:30–10:00", "Dr. Lan Pham (demo) · General practice")
-        expect(confirm.at_css("form")["action"]).to eq(appointments_path)
-        expect(confirm.at_css('input[name="appointment[availability_slot_id]"]')["value"]).to eq(lan_nine_thirty.id.to_s)
-        expect(confirm.at_css('input[type="submit"], button[type="submit"]')).to be_present
+        expect(html.at_css("#booking-limit").text).to include("You already have 3 upcoming appointments")
+        expect(html.at_css("#booking-limit a[href='#{appointments_path(locale: :en)}']").text).to eq("My appointments")
+        expect(html.css("#booking-times a")).to be_empty
+        expect(html.at_css("#booking-confirm button[type=submit], #booking-confirm input[type=submit]")["disabled"]).not_to be_nil # a boolean attribute: present, even when empty
+      end
+
+      # Advisor's review: the doctors and the days are lists to choose from, not site navigation. The section around
+      # each one already names it; a <nav> with the same name was a second, duplicate landmark.
+      it "shows the doctors and the days as lists, not as navigation landmarks", :aggregate_failures do
+        get book_path
+
+        expect(html.css("turbo-frame#booking nav")).to be_empty
+        expect(html.css("ul#booking-doctors > li").size).to eq(2)
+        expect(html.css("ul#booking-days > li").size).to eq(7)
+      end
+
+      it "loads its choices in a Turbo Frame that updates the URL" do
+        get book_path
+
+        expect(html.at_css("turbo-frame#booking")["data-turbo-action"]).to eq("advance")
       end
 
       it "says when the chosen doctor has no free times" do
         get book_path(doctor: hoa.id)
 
-        expect(html.at_css(".empty-state").text.squish)
-          .to include("Dr. Hoa Vo (demo) has no free times in the next 30 days.", "Choose another doctor or check again later.")
+        expect(html.at_css(".empty-state").text.squish).to include("Dr. Hoa Vo (demo) has no free times in this week.")
       end
 
       it "ignores a doctor, day or time that does not fit, instead of failing", :aggregate_failures do
-        get book_path(doctor: "abc", day: "2026-02-31", slot: "999999")
+        get book_path(doctor: "abc", week: "nope", day: "2026-02-31", slot: "999999")
 
         expect(response).to have_http_status(:ok)
-        expect(texts('#booking-doctors a[aria-current="true"]').first).to start_with("Dr. Lan Pham (demo)")
-        expect(html.at_css("#booking-confirm form")).to be_nil
+        expect(chosen("#booking-doctors").first).to start_with("Dr. Lan Pham (demo)")
+        expect(html.at_css("#booking-confirm form input[name='appointment[availability_slot_id]']")).to be_nil
       end
 
       it "does not offer a booked slot as the chosen time" do
         get book_path(doctor: lan.id, day: "2026-12-09", slot: Appointment.first.availability_slot_id)
 
-        expect(html.at_css("#booking-confirm form")).to be_nil
+        expect(html.at_css("#booking-confirm input[name='appointment[availability_slot_id]']")).to be_nil
       end
 
       # BookingPage loads everything up front; a query per doctor in the view (N+1) would make this fail.
@@ -144,11 +194,9 @@ RSpec.describe "Appointments (booking page)", type: :request do
         get book_path(locale: :vi)
 
         expect(html.at_css("h1").text).to eq("Đặt lịch khám")
-        expect(texts("#booking-doctors a")).to eq([
-          "BS. Hoa Vo (demo) Da liễu Không còn giờ trống",
-          "BS. Lan Pham (demo) Đa khoa Còn 3 khung giờ",
-          "BS. Minh Tran (demo) Nhi khoa Còn 1 khung giờ"
-        ])
+        expect(html.at_css(".page-sub").text).to eq("Mỗi lần khám 30 phút. Giờ theo TP. Hồ Chí Minh.")
+        expect(texts("#booking-doctors a").first).to eq("BS. Lan Pham (demo) Đa khoa Gần nhất: Thứ tư, 9/12 · 09:00")
+        expect(html.at_css("#booking-remaining").text.squish).to eq("Bạn có thể đặt thêm 3 lịch hẹn.")
       end
 
       # On a phone the doctor's name wraps; a cut name ("Lan Pham (de…") would hide which doctor it is.

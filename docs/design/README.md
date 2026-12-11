@@ -111,7 +111,8 @@ Vietnamese first.
 
 1. Tokens (colours, radius, fonts) become Tailwind v4 `@theme` variables in `app/assets/tailwind/application.css`;
    light and dark come from the same variables.
-2. Repeated pieces become shared classes or partials: buttons (`btn`, primary, secondary, danger, small), inputs and
+2. Repeated pieces become shared classes or partials: buttons (`btn`, primary, secondary, danger, small; any `btn`
+   that is `disabled` turns grey with muted text and a not-allowed cursor, whatever its variant), inputs and
    field errors, card, flash (one partial in the layout), badge, empty state, date block, page header.
    One-off layout stays as Tailwind utilities in the view.
 3. Flash: on a form page it sits inside the form column (`page-column`, via `render_flash_once`), right under the

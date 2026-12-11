@@ -17,16 +17,19 @@ div class="flex flex-wrap items-end justify-between gap-3"
 - else
   ul#upcoming-appointments class="grid gap-3 list-none p-0" aria-label=t(".upcoming")
     - @upcoming.each do |appointment|
-      li class="card flex flex-wrap items-center gap-4"
+      / On a phone: the visit, then the form's state, then Cancel on its own row, aligned right. Wider: one row.
+      li class="card grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-4"
         = render "appointment", appointment: appointment
-        div class="ml-auto flex flex-wrap items-center justify-end gap-2"
+        div class="flex flex-wrap items-center gap-2 sm:ml-auto"
           = render "form_state", appointment: appointment
+        div class="cancel-row flex justify-end"
           - if appointment.cancellable?
-            / A form with PATCH (button_to), not a link: cancelling changes data. Turbo asks first.
+            / A form with PATCH (button_to), not a link: cancelling changes data. Turbo asks first. A secondary button:
+            / it must not compete with "Fill in the form" (owner's plan, PR B).
             / Every button says "Cancel"; aria-label says which appointment, for a screen reader's list of buttons.
             - time = l(appointment.availability_slot.starts_at, format: :slot)
             = button_to t(".cancel"), cancel_appointment_path(appointment), method: :patch,
-                class: "btn btn-danger btn-sm", aria: { label: t(".cancel_label", time: time) },
+                class: "btn btn-secondary btn-sm", aria: { label: t(".cancel_label", time: time) },
                 form: { data: { turbo_confirm: t(".confirm_cancel", time: time) } }
           - else
             / BR-030: the exact text of the rule. The server refuses a late cancel too.

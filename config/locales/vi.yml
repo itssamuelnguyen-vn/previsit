@@ -46,7 +46,7 @@ vi:
       sign_up: Đăng ký
       sign_in: Đăng nhập
       example_label: Lịch hẹn mẫu
-      example_date: Thứ Năm, 10 tháng 12, 2026
+      example_date: "Ngày mai, %{day}"
       example_doctor: Lan Pham (demo)
       example_specialty: "%{specialty} · 30 phút"
       example_status: Đã gửi phiếu khám
@@ -197,28 +197,37 @@ vi:
       cancelled_on: "Đã huỷ ngày %{date}"
     form_state:
       needed: Cần điền phiếu
+      deadline: "Hạn gửi: %{time}"
       fill_in: Điền phiếu khám
       sent: Đã gửi phiếu
       view: Xem phiếu
       closed: Hết hạn gửi phiếu
     new:
       title: Đặt lịch khám
-      rules: "Mỗi lần khám 30 phút · bắt đầu sau ít nhất 1 tiếng · tối đa %{max} lịch hẹn sắp tới · theo giờ TP. Hồ Chí Minh"
+      subtitle: Mỗi lần khám 30 phút. Giờ theo TP. Hồ Chí Minh.
+      remaining:
+        one: "Bạn có thể đặt thêm %{count} lịch hẹn."
+        other: "Bạn có thể đặt thêm %{count} lịch hẹn."
+      limit_html: "Bạn đã có %{max} lịch hẹn sắp tới, là số lịch hẹn tối đa. Hãy huỷ một lịch trong %{link} để đặt giờ khác."
       step_doctor: 1. Bác sĩ
-      step_day: 2. Ngày
-      step_time: 3. Giờ
-      free_times:
-        one: "Còn %{count} khung giờ"
-        other: "Còn %{count} khung giờ"
-      no_free_times: Không còn giờ trống
+      step_day: 2. Ngày và giờ
+      step_time: Giờ khám
+      next: "Gần nhất: %{day} · %{time}"
+      none_in_30_days: Chưa có giờ trống trong 30 ngày tới
+      previous_week: Tuần trước
+      next_week: Tuần sau
+      morning: Buổi sáng
+      afternoon: Buổi chiều
       none_free_title: Hiện chưa có giờ trống nào.
       none_free_body: Bạn vui lòng quay lại sau.
-      doctor_none_free_title: "%{doctor} chưa có giờ trống trong 30 ngày tới."
-      doctor_none_free_body: Bạn hãy chọn bác sĩ khác hoặc quay lại sau.
+      doctor_none_week: "%{doctor} không có giờ trống trong tuần này."
+      doctor_none_week_hint: Bạn hãy xem tuần sau, hoặc chọn bác sĩ khác.
+      your_appointment: 3. Lịch hẹn của bạn
       chosen_time: "%{day} · %{from}–%{to}"
       chosen_doctor: "%{doctor} · %{specialty}"
       choose_time: Hãy chọn một giờ để đặt lịch.
-      submit: Đặt giờ này
+      submit: Xác nhận đặt lịch
+      form_reminder: Sau khi đặt, bạn nhớ điền phiếu khám trước giờ hẹn.
     create:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
     cancel:
@@ -267,7 +276,7 @@ vi:
   doctor_appointments:
     show:
       title: "Lịch hẹn lúc %{time}"
-      heading: "%{patient} · %{time}"
+      heading: "%{day} · %{time}"
       cancelled: Đã huỷ
       late: Gửi muộn
       urgent: Có thể có triệu chứng khẩn cấp.
@@ -277,7 +286,7 @@ vi:
       form_not_sent_yet: Bệnh nhân chưa gửi phiếu khám.
       form_none_cancelled: Lịch hẹn đã bị huỷ trước khi bệnh nhân gửi phiếu.
       form_deadline_passed: Bệnh nhân đã không gửi phiếu trước hạn.
-      back: Về lịch làm việc
+      back: "‹ Về lịch làm việc"
     summary:
       title: Tóm tắt bằng AI
       label: Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân.

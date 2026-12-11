@@ -10,15 +10,17 @@ div class="grid gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:items-cen
         = link_to t(".book_visit"), book_path, class: "btn btn-primary justify-self-start"
     - else
       div class="flex flex-wrap gap-3"
-        = link_to t(".sign_up"), new_registration_path, class: "btn btn-primary"
+        / With the demo on, "Try as a patient" below is the main button; signing up comes second.
+        = link_to t(".sign_up"), new_registration_path, class: (Rails.configuration.x.demo_login ? "btn btn-secondary" : "btn btn-primary")
         = link_to t(".sign_in"), new_session_path, class: "btn btn-secondary"
-      = render "shared/demo_login"
+      = render "shared/demo_login", main: true
 
   / A sample appointment card: the paper card a patient gets at a clinic (docs/design)
   div class="rounded-card bg-soft text-soft-ink p-5 grid gap-2" aria-label=t(".example_label")
     span class="text-sm" = t(".example_label")
     span class="text-4xl font-bold text-ink leading-none" 09:30
-    span = t(".example_date")
+    / Always tomorrow in Asia/Ho_Chi_Minh, so the sample never shows a day in the past.
+    span = t(".example_date", day: l(Time.zone.tomorrow, format: :weekday_day_month))
     hr class="border-0 border-t border-dashed border-soft-ink/40 my-1"
     b class="text-ink" = doctor_name(t(".example_doctor"))
     span class="text-sm" = t(".example_specialty", specialty: specialty_name(:general_practice))

@@ -96,6 +96,28 @@ RSpec.describe "My appointments", type: :request do
         expect(later_item.at_css("a[href='#{new_appointment_intake_form_path(later)}']").text).to eq("Fill in the form")
       end
 
+      # PR B: when the form is still needed, say by when (BR-043: 10 minutes before the visit).
+      it "shows the form deadline next to \"Form needed\", in Vietnamese too", :aggregate_failures do
+        get appointments_path
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        expect(item.text.squish).to include("Form needed", "Deadline: 09:20")
+
+        get appointments_path(locale: :vi)
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        expect(item.text.squish).to include("Cần điền phiếu", "Hạn gửi: 09:20")
+      end
+
+      # PR B: Cancel is a secondary button on its own row, so it does not compete with "Fill in the form".
+      it "shows Cancel as a secondary button on its own row", :aggregate_failures do
+        get appointments_path
+        item = html.css("#upcoming-appointments > li").find { it.text.include?("09:30") }
+        button = item.at_css(".cancel-row form button, .cancel-row form input[type=submit]")
+
+        expect(button["class"]).to include("btn-secondary")
+        expect(button["class"]).not_to include("btn-danger")
+        expect(button.text.squish.presence || button["value"]).to eq("Cancel")
+      end
+
       it "folds past and cancelled appointments below, newest first", :aggregate_failures do
         get appointments_path
 

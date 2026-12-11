@@ -1,9 +1,11 @@
 / One-click demo sign in, only while the DEMO_LOGIN flag is on (DemoSessionsController). Forms with POST, not links:
 / signing in changes state, and a link could be followed without a click.
+/ `main: true` (home page): "Try as a patient" is the page's main button (advisor's review); elsewhere both are secondary.
+- main = local_assigns.fetch(:main, false)
 - if Rails.configuration.x.demo_login
   section class="card grid gap-3" aria-labelledby="demo-login-title"
     h2#demo-login-title class="font-semibold" = t("demo_login.title")
     p class="text-sm text-muted" = t("demo_login.intro")
     div class="flex flex-wrap gap-2"
-      = button_to t("demo_login.as_patient"), demo_login_path(role: "patient"), class: "btn btn-secondary"
+      = button_to t("demo_login.as_patient"), demo_login_path(role: "patient"), class: (main ? "btn btn-primary" : "btn btn-secondary")
       = button_to t("demo_login.as_doctor"), demo_login_path(role: "doctor"), class: "btn btn-secondary"

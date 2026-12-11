@@ -1,0 +1,61 @@
+/ Block 2: a 7-day strip of the week with ‹ › (never before this week, never past the 30 days of BR-011). Days with no
+/ free time stay visible but faded and not clickable; the chosen day's times come by morning and afternoon.
+/ From sm up the 7 days always fit their column (advisor's check of #53: the strip scrolled at 1024px, where the middle
+/ column is about 400px wide at every desktop width because main stops at max-w-5xl): 7 equal columns, smaller text in
+/ the three-column layout. Below sm the strip scrolls sideways.
+- link_class = "grid min-w-16 shrink-0 snap-start justify-items-center rounded-control border px-3 py-2 no-underline text-sm sm:min-w-0 sm:px-1 lg:text-xs"
+section class="grid gap-3 min-w-0" aria-labelledby="booking-days-title"
+  div class="flex items-center justify-between gap-2"
+    h2#booking-days-title.label = t("appointments.new.step_day")
+    div class="flex gap-1"
+      - if page.previous_week?
+        = link_to "‹", book_path(doctor: page.doctor&.id, week: page.week.previous), id: "booking-week-previous",
+            class: "btn btn-secondary btn-sm", aria: { label: t("appointments.new.previous_week") }
+      - else
+        span#booking-week-previous class="btn btn-secondary btn-sm opacity-40" aria-disabled="true" aria-label=t("appointments.new.previous_week") ‹
+      - if page.next_week?
+        = link_to "›", book_path(doctor: page.doctor&.id, week: page.week.next), id: "booking-week-next",
+            class: "btn btn-secondary btn-sm", aria: { label: t("appointments.new.next_week") }
+      - else
+        span#booking-week-next class="btn btn-secondary btn-sm opacity-40" aria-disabled="true" aria-label=t("appointments.new.next_week") ›
+
+  / A list to choose from, not site navigation: the section names it.
+  ul#booking-days class="flex gap-2 overflow-x-auto snap-x pb-1 list-none p-0 sm:grid sm:grid-cols-7 sm:gap-1 sm:overflow-visible sm:pb-0"
+    - page.week.days.each do |day|
+      li class="shrink-0 sm:min-w-0"
+        - if page.open_day?(day)
+          - chosen = day == page.day
+          = link_to book_path(doctor: page.doctor.id, week: page.week, day: day.iso8601),
+              class: class_names(link_class, "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+              aria: { current: ("true" if chosen) } do
+            span = l(day, format: :weekday)
+            '
+            b = l(day, format: :day_month)
+        - else
+          span class=class_names(link_class, "border-line bg-sunk text-muted opacity-50") aria-disabled="true"
+            span = l(day, format: :weekday)
+            '
+            b = l(day, format: :day_month)
+
+  - if page.slots.any?
+    div#booking-times class="grid gap-4" aria-label=t("appointments.new.step_time")
+      - { morning: page.morning_slots, afternoon: page.afternoon_slots }.each do |part, slots|
+        - next if slots.empty?
+        div id="booking-times-#{part}" role="group" aria-labelledby="booking-times-#{part}-title"
+          h3 id="booking-times-#{part}-title" class="mb-2 text-sm font-semibold text-muted" = t("appointments.new.#{part}")
+          / 48px buttons; 3 columns on a phone.
+          div class="grid grid-cols-3 gap-2 sm:grid-cols-4"
+            - slots.each do |slot|
+              - time = l(slot.starts_at, format: :clock)
+              - if page.can_book?
+                - chosen = slot == page.slot
+                = link_to time, book_path(doctor: page.doctor.id, week: page.week, day: page.day.iso8601, slot: slot.id),
+                    class: class_names("grid min-h-12 place-items-center rounded-control border font-semibold no-underline",
+                                       "border-pri bg-pri text-white" => chosen, "border-line bg-surface text-ink hover:bg-sunk" => !chosen),
+                    aria: { current: ("true" if chosen) }
+              - else
+                span class="grid min-h-12 place-items-center rounded-control border border-line bg-sunk font-semibold text-muted opacity-50" aria-disabled="true" = time
+  - elsif page.doctor
+    div.empty-state
+      b class="text-ink" = t("appointments.new.doctor_none_week", doctor: doctor_name(page.doctor.doctor_profile.display_name))
+      span = t("appointments.new.doctor_none_week_hint")

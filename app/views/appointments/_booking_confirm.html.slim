@@ -1,0 +1,18 @@
+/ Block 3: "Your appointment". Confirm stays disabled until a time is chosen; on a phone the block sticks to the bottom
+/ once a time is chosen. The form leaves the frame (_top): after booking, My appointments has no "booking" frame.
+- slot = page.slot if page.can_book?
+section#booking-confirm class=class_names("grid gap-2 rounded-card bg-soft p-5 text-soft-ink", "max-lg:sticky max-lg:bottom-0 max-lg:z-10 max-lg:shadow-lg" => slot) aria-labelledby="booking-confirm-title"
+  h2#booking-confirm-title class="font-semibold text-ink" = t("appointments.new.your_appointment")
+  - if slot
+    b class="text-ink" = t("appointments.new.chosen_time", day: l(slot.starts_at.to_date, format: :weekday_day_month),
+        from: l(slot.starts_at, format: :clock), to: l(slot.ends_at, format: :clock))
+    span class="text-sm" = t("appointments.new.chosen_doctor", doctor: doctor_name(page.doctor.doctor_profile.display_name),
+        specialty: specialty_name(page.doctor.doctor_profile.specialty))
+    = form_with scope: :appointment, url: appointments_path, class: "mt-2", data: { turbo_frame: "_top" } do |form|
+      = form.hidden_field :availability_slot_id, value: slot.id
+      = form.submit t("appointments.new.submit"), class: "btn btn-primary w-full"
+    p.hint = t("appointments.new.form_reminder")
+  - else
+    span = t("appointments.new.choose_time")
+    / Not a form: nothing is chosen yet. Disabled, so it cannot be pressed.
+    button type="submit" class="btn btn-primary w-full mt-2" disabled=true = t("appointments.new.submit")
