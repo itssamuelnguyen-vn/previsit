@@ -102,7 +102,49 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
       run_job
 
       expect(writer).to have_received(:call).exactly(4).times
-      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited")
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
+    it "waits about 3, 18, then 83 seconds between the calls" do
+      expect((1..3).map { described_class.wait_after(it) }).to eq([ 3.seconds, 18.seconds, 83.seconds ])
+    end
+
+    # Key Value Free keeps no data across a restart: a retry waiting in Redis is lost, and the job is enqueued again
+    # with Active Job's own count back at 1. The count in the database still stops it at 4 calls in all.
+    it "makes at most 4 calls in all when its waiting retries are lost again and again", :aggregate_failures do
+      allow(writer).to receive(:call).and_raise(retryable("rate_limited"))
+      10.times do
+        described_class.perform_now(summary.id)
+        clear_enqueued_jobs # the retry it enqueued is lost
+      end
+
+      expect(writer).to have_received(:call).exactly(4).times
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
+    # The owner's rule (2026-12-11): enqueued again at every boot, a summary still costs at most 4 calls in all.
+    it "makes at most 4 calls in all when it is enqueued again at boot again and again", :aggregate_failures do
+      allow(writer).to receive(:call).and_raise(retryable("rate_limited"))
+      summary
+      10.times do
+        travel 11.minutes
+        VisitSummary.requeue_stale!
+        enqueued_jobs.map { it["arguments"] }.each { described_class.perform_now(*it) }
+        clear_enqueued_jobs # the retries it enqueued are lost with Redis
+      end
+
+      expect(writer).to have_received(:call).exactly(4).times
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "rate_limited", llm_calls: 4)
+    end
+
+    # The process stopped during the 4th call (a deploy, the free web service going to sleep): nothing is left to try.
+    it "fails with unavailable, with no call, a pending summary whose 4 calls are used up", :aggregate_failures do
+      summary.update_column(:llm_calls, 4)
+      allow(writer).to receive(:call)
+      run_job
+
+      expect(writer).not_to have_received(:call)
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "unavailable")
     end
 
     # Through the real service: ruby_llm's ConnectionError, whose cause is a Faraday timeout, is retried.
@@ -120,6 +162,17 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
 
       expect(chat).to have_received(:ask).exactly(4).times
       expect(summary.reload).to have_attributes(status: "failed", error_code: "timeout")
+    end
+
+    # Production reads GEMINI_API_KEY and does not stop at boot without it (the nightly reset runs rake with no key).
+    # Through the real service and ruby_llm: no key is a ConfigurationError, a permanent error, so no retry.
+    it "fails at once with not_configured when there is no Gemini key", :aggregate_failures do
+      allow(VisitSummaryWriter).to receive(:new).and_call_original
+      allow(RubyLLM.config).to receive(:gemini_api_key).and_return(nil)
+      run_job
+
+      expect(VisitSummaryWriter).to have_received(:new).once
+      expect(summary.reload).to have_attributes(status: "failed", error_code: "not_configured")
     end
 
     it "fails at once on a permanent error, with its code", :aggregate_failures do

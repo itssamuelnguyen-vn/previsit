@@ -37,3 +37,34 @@ plugin :tmp_restart
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+# Sidekiq inside this process (ADR-0008), on hosts with no worker process of their own (Render Free): turned on
+# with SIDEKIQ_EMBED=1. Development keeps its own Sidekiq process (Procfile.dev). Puma must run in single mode, one
+# process with no workers: after_booted runs in that process, which serves requests too, and with workers it would
+# run in the parent, which serves nothing. Sidekiq's advice: Puma threads + Sidekiq threads at most 5.
+if ENV["SIDEKIQ_EMBED"] == "1"
+  raise "SIDEKIQ_EMBED=1 needs Puma in single mode: leave WEB_CONCURRENCY unset or 1" if Integer(ENV.fetch("WEB_CONCURRENCY", 1)) > 1
+
+  sidekiq = nil
+
+  after_booted do
+    sidekiq = Sidekiq.configure_embed do |config|
+      config.queues = %w[default] # every job and deliver_later use Active Job's default queue
+      config.concurrency = Integer(ENV.fetch("SIDEKIQ_CONCURRENCY", 1))
+    end
+    sidekiq.run
+
+    # BR-052: a restart may have lost the jobs waiting in Redis (Key Value Free keeps no data). The doctor's Retry
+    # stays; this only saves the doctor the click. A failure here must not stop the web server.
+    Rails.application.executor.wrap do
+      Rails.logger.info("VisitSummary.requeue_stale!: #{VisitSummary.requeue_stale!} enqueued again at boot")
+    rescue ActiveRecord::ActiveRecordError, RedisClient::Error => error
+      Rails.logger.warn("VisitSummary.requeue_stale! failed at boot (#{error.class})")
+    end
+  end
+
+  # Waits for the running jobs (up to Sidekiq's timeout, 25 s) and puts back the unfinished ones. In single mode Puma
+  # runs this hook inside its signal trap, where Ruby forbids Mutex#synchronize (ThreadError "can't be called from
+  # trap context"), and Sidekiq's stop takes locks: so it runs in a thread of its own, joined.
+  after_stopped { Thread.new { sidekiq&.stop }.join }
+end

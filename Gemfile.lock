@@ -276,6 +276,8 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
+    redis (5.4.1)
+      redis-client (>= 0.22.0)
     redis-client (0.31.0)
       connection_pool
     regexp_parser (2.13.3)
@@ -353,15 +355,6 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
       slim (>= 3.0, < 6.0, != 5.0.0)
-    solid_cable (4.1.0)
-      actioncable (>= 7.2)
-      activejob (>= 7.2)
-      activerecord (>= 7.2)
-      railties (>= 7.2)
-    solid_cache (1.0.10)
-      activejob (>= 7.2)
-      activerecord (>= 7.2)
-      railties (>= 7.2)
     sshkit (1.25.1)
       base64
       logger
@@ -433,13 +426,12 @@ DEPENDENCIES
   pundit (~> 2.5)
   rails (~> 8.1.4)
   rails-i18n (~> 8.1)
+  redis (~> 5.4)
   rspec-rails (~> 8.0)
   rubocop-rails-omakase
   ruby_llm (~> 2.2)
   sidekiq (~> 8.1)
   slim-rails (~> 4.0)
-  solid_cable
-  solid_cache
   stimulus-rails
   tailwindcss-rails
   thruster

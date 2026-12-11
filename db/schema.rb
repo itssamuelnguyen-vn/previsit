@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_043311) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -91,10 +91,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_043311) do
     t.string "error_code"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "llm_calls", default: 0, null: false
     t.index ["intake_form_id"], name: "index_visit_summaries_on_intake_form_id", unique: true
     t.check_constraint "(status::text = 'failed'::text) = (error_code IS NOT NULL)", name: "visit_summaries_error_code_presence_check"
     t.check_constraint "(status::text = 'ready'::text) = (content IS NOT NULL)", name: "visit_summaries_content_check"
     t.check_constraint "error_code::text = ANY (ARRAY['rate_limited'::character varying, 'timeout'::character varying, 'unavailable'::character varying, 'not_configured'::character varying, 'rejected'::character varying, 'empty_response'::character varying, 'unexpected'::character varying]::text[])", name: "visit_summaries_error_code_check"
+    t.check_constraint "llm_calls >= 0 AND llm_calls <= 4", name: "visit_summaries_llm_calls_check"
     t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'ready'::character varying, 'failed'::character varying]::text[])", name: "visit_summaries_status_check"
   end
 

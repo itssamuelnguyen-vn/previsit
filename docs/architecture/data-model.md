@@ -203,6 +203,7 @@ The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10)
 | `status` | string | no | `'pending'` | `pending`, `ready` or `failed` (BR-051) |
 | `content` | text | yes | | The summary text, set when `ready`, in the form's `locale` (BR-073) |
 | `error_code` | string | yes | | Set when `failed`, cleared on retry (BR-052): `rate_limited`, `timeout`, `unavailable`, `not_configured`, `rejected`, `empty_response`, `unexpected`. A code, not the provider's message: the doctor's page translates it. The original error goes to the log (never the prompt or the answer) |
+| `llm_calls` | integer | no | `0` | LLM calls made in this round, 0 to 4 (BR-052). Counted here, not in the job: a retry waiting in Redis can be lost, and a job enqueued again starts its own count from 1 (ADR-0008). The doctor's Retry sets it back to 0 |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Indexes**
@@ -216,6 +217,7 @@ The form is sent once and never edited (BR-043; ADR-0002 Deferred on 2026-12-10)
 - Check `visit_summaries_content_check`: `(status = 'ready') = (content IS NOT NULL)`.
 - Check `visit_summaries_error_code_presence_check`: `(status = 'failed') = (error_code IS NOT NULL)`. Like
   `appointments_cancelled_at_check`: each state has exactly its own data.
+- Check `visit_summaries_llm_calls_check`: `llm_calls BETWEEN 0 AND 4` (BR-052).
 
 ## Derived values
 
@@ -298,11 +300,12 @@ If 0 rows change, someone else already changed the status: **stop** and do nothi
 
 1. Load the summary by id.
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
-3. No story (the form's `other_notes` is blank): change the status to `ready` with `content` `""` (conditional) and stop. No LLM call (BR-053). Otherwise send only the story to the LLM (BR-055), and ask for the points in the form's `locale` (BR-073). The digest line is not stored: the doctor's page makes it from the answers (`IntakeForm#digest`).
+3. No story (the form's `other_notes` is blank): change the status to `ready` with `content` `""` (conditional) and stop. No LLM call (BR-053). Otherwise take one call: `llm_calls + 1` where the summary is `pending` and `llm_calls < 4`, in one conditional update that also sets `updated_at` (`VisitSummary#count_llm_call!`). If 0 rows change and the summary is still `pending`, every call was used by runs that were lost: `failed` with `unavailable`, no LLM call. Then send only the story to the LLM (BR-055), and ask for the points in the form's `locale` (BR-073). The digest line is not stored: the doctor's page makes it from the answers (`IntakeForm#digest`).
 4. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
-5. Retryable error (rate limit, timeout, outage): retry up to 3 times, waiting longer each time (`retry_on ...,
-   attempts: 4, wait: :polynomially_longer`): at most 4 LLM calls, because ruby_llm's own retries are off. After
-   that, change the status to `failed` and save `error_code` (conditional) (BR-052).
+5. Retryable error (rate limit, timeout, outage): while `llm_calls < 4`, enqueue the job again after about 3, 18,
+   then 83 seconds (`retry_job`, `SummarizeIntakeFormJob.wait_after`): at most 4 LLM calls, because ruby_llm's own
+   retries are off, and counted in the database, so a lost retry does not give more. After that, change the status
+   to `failed` and save `error_code` (conditional) (BR-052).
 6. Permanent error (no key or a bad one, a refused request, an empty or filtered answer): `failed` at once, with
    its code.
 7. Any other error: `failed` with `unexpected`, reported with `Rails.error.report`, so a summary never stays
@@ -315,11 +318,19 @@ conditional update sets `updated_at` by hand, because `update_all` skips Rails' 
 ### Retry (doctor)
 
 `failed` → `pending`, or `pending` → `pending` when `updated_at` is more than 10 minutes ago (a lost job: the
-queue was down when it was enqueued, or a worker was killed), in one conditional update that clears `error_code`
-and sets `updated_at`. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not
+queue was down when it was enqueued, or a worker was killed), in one conditional update that clears `error_code`,
+sets `llm_calls` back to 0 (the doctor starts a new round of at most 4 calls) and sets `updated_at`. If 1 row changed, enqueue the job again with the same summary id. If 0 rows changed, do not
 enqueue. No new row (BR-052). Code: `VisitSummary#retry!`.
 
 Allowed only for a `failed` summary, and only by the **doctor of the appointment**. The Pundit policy enforces both.
+
+### Enqueue again at boot (BR-052)
+
+When Sidekiq starts inside Puma (`SIDEKIQ_EMBED=1`, `config/puma.rb`), every summary `pending` with `updated_at`
+more than 10 minutes ago gets its job again: Key Value Free keeps no data across a restart (ADR-0008). Each one is
+claimed first by a conditional update (still `pending` and still stale → `updated_at` now), so two boots enqueue it
+once. `llm_calls` is kept: the job gets only the calls left. `ready` and `failed` summaries are never touched.
+Code: `VisitSummary.requeue_stale!`.
 
 ### Status flow
 

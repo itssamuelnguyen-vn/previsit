@@ -286,8 +286,8 @@
   | # | Must v1.0 | Size | Day |
   |---|---|---|---|
   | M6 | Public repository: gitleaks scan of the whole history (**done 2026-12-11: no leaks**, no key or `.env` file ever committed; `.gitleaks.toml`, `docs/release.md` "Secret scan"), the machine path out of `docs/design/README.md` | S | 11 |
-  | M1 | Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
-  | M2 | `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
+  | M1 | **Done in PR #62 (2026-12-11), waiting for merge.** Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
+  | M2 | **Done in PR #62.** `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
   | M3 | First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
   | M4 | Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
   | M5 | Nightly demo reset: deletes **everything**, visitors' own accounts too, then seeds again; a rake task run by a GitHub Actions schedule (no HTTP endpoint). Said on the sign-up page and the privacy page. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
@@ -321,10 +321,12 @@
 
 ## Next 3 tasks
 
-1. M1 + M2: production config for the free host and the rate limit on Redis (approach first, then the owner
-   chooses).
-2. M3: the first deploy to Render + Neon + Key Value (the owner creates the accounts and the domain first).
-3. M4 and M5: Resend email and the nightly demo reset.
+1. M3: the first deploy to Render + Neon + Key Value from `render.yaml` (the owner first buys the domain and
+   creates the Render, Neon and Resend accounts; secrets typed in the Render dashboard). Check there what PR #62
+   checked only locally: Sidekiq inside Puma, the boot requeue, the stop, HTTPS and `config.hosts`.
+2. M4: Resend through its HTTP API (look up the Action Mailer integration first); also replace the personal
+   address in `ApplicationMailer`'s default `from` with `MAILER_FROM`.
+3. M5: the nightly reset (rake task + GitHub Actions schedule, connecting to Neon's direct URL from the runner).
 
 ## Milestones
 

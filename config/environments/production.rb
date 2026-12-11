@@ -1,5 +1,9 @@
 require "active_support/core_ext/integer/time"
 
+# APP_URL (PRD F-08): the one public address of the app, for mailer links and the allowed Host header. Required,
+# except while the Docker image is built (assets:precompile runs with SECRET_KEY_BASE_DUMMY and no environment).
+APP_URL = URI(ENV.fetch("APP_URL") { ENV["SECRET_KEY_BASE_DUMMY"] ? "https://build.invalid" : raise(KeyError, "APP_URL is not set") })
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -24,14 +28,12 @@ Rails.application.configure do
   # Store uploaded files on the local file system (see config/storage.yml for options).
   config.active_storage.service = :local
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
+  # Render ends TLS in front of the app (ADR-0008): trust it, then send HTTPS only, with HSTS and secure cookies.
+  config.assume_ssl = true
+  config.force_ssl = true
 
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
+  # The host's health check calls /up over plain HTTP: no redirect for it.
+  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
@@ -46,15 +48,19 @@ Rails.application.configure do
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 
-  # Replace the default in-process memory cache store with a durable alternative.
-  config.cache_store = :solid_cache_store
+  # Redis, the same Key Value instance as Sidekiq (ADR-0008). Short timeouts, a pool per Puma thread, and a warning
+  # in the log when Redis fails: Rails then returns nil and every rate limit is open until Redis answers.
+  require_relative "../production_cache"
+  config.cache_store = :redis_cache_store, ProductionCache.options(
+    url: ENV["REDIS_URL"], threads: Integer(ENV.fetch("RAILS_MAX_THREADS", 3))
+  )
 
   # Ignore bad email addresses and do not raise email delivery errors.
   # Set this to true and configure the email server for immediate delivery to raise delivery errors.
   # config.action_mailer.raise_delivery_errors = false
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: "example.com" }
+  # Mailer links use APP_URL, never the request's Host header (PRD F-08). ApplicationMailer adds the locale.
+  config.action_mailer.default_url_options = { host: APP_URL.host, protocol: APP_URL.scheme }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   # config.action_mailer.smtp_settings = {
@@ -75,12 +81,8 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+  # Only APP_URL's host (PRD F-08): a request with another Host header is refused, so no link or redirect can be built
+  # from a host an attacker chose. The health check reaches /up through the host's own address: not checked.
+  config.hosts = [ APP_URL.host ]
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end
