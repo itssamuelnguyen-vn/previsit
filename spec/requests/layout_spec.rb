@@ -21,6 +21,19 @@ RSpec.describe "Layout", type: :request do
       expect(response.body).to include("PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.")
     end
 
+    it "has the fake clinic contact in the footer, the phone as a tel: link and the address marked Vietnamese",
+       :aggregate_failures do
+      get root_path(locale: :vi)
+      contact = Nokogiri::HTML(response.body).at_css("footer address")
+      expect(contact.text).to eq("[DEMO] Phòng khám PreVisit · 028 0000 0000 · 1 Đường Mẫu, Phường Sài Gòn, TP. Hồ Chí Minh")
+      expect(contact.at_css('a[href="tel:+842800000000"]').text).to eq("028 0000 0000")
+
+      get root_path(locale: :en)
+      contact = Nokogiri::HTML(response.body).at_css("footer address")
+      expect(contact.text).to start_with("[DEMO] PreVisit Clinic · 028 0000 0000 · ")
+      expect(contact.at_css('span[lang="vi"]').text).to eq("1 Đường Mẫu, Phường Sài Gòn, TP. Hồ Chí Minh")
+    end
+
     it "uses the self-hosted Be Vietnam Pro font, not Google Fonts", :aggregate_failures do
       get root_path
 
@@ -61,8 +74,8 @@ RSpec.describe "Layout", type: :request do
     context "when signed in" do
       # TEST FIXTURE ONLY — not a real secret
       before do
-        create(:user, email_address: "an.nguyen@example.com", password: "password123")
-        post session_path, params: { email_address: "an.nguyen@example.com", password: "password123" }
+        create(:user, email_address: "an.nguyen@example.com", password: "fixture-pass-123")
+        post session_path, params: { email_address: "an.nguyen@example.com", password: "fixture-pass-123" }
       end
 
       it "shows the account and puts Sign out in the phone menu too", :aggregate_failures do
@@ -86,8 +99,8 @@ RSpec.describe "Layout", type: :request do
     context "when a doctor is signed in" do
       # TEST FIXTURE ONLY — not a real secret
       before do
-        doctor = create(:user, :doctor, password: "password123")
-        post session_path, params: { email_address: doctor.email_address, password: "password123" }
+        doctor = create(:user, :doctor, password: "fixture-pass-123")
+        post session_path, params: { email_address: doctor.email_address, password: "fixture-pass-123" }
       end
 
       it "does not offer \"Book a visit\"" do
@@ -136,7 +149,7 @@ RSpec.describe "Layout", type: :request do
     # TEST FIXTURE ONLY — not a real secret
     def sign_up(locale, password_confirmation:, email: "new@example.com")
       post registration_path(locale: locale),
-           params: { user: { email_address: email, password: "password123", password_confirmation: password_confirmation } }
+           params: { user: { email_address: email, password: "fixture-pass-123", password_confirmation: password_confirmation } }
     end
 
     def error_for(attribute)
@@ -152,7 +165,7 @@ RSpec.describe "Layout", type: :request do
     end
 
     it "asks for the email when it is missing", :aggregate_failures do
-      sign_up(:vi, password_confirmation: "password123", email: "")
+      sign_up(:vi, password_confirmation: "fixture-pass-123", email: "")
       expect(error_for(:email_address)).to eq("Vui lòng nhập email.")
     end
 
@@ -175,12 +188,12 @@ RSpec.describe "Layout", type: :request do
   describe "account name in the header" do
     # TEST FIXTURE ONLY — not a real secret
     def sign_in_as(user)
-      post session_path, params: { email_address: user.email_address, password: "password123" }
+      post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
       get root_path
     end
 
     it "shows a doctor's name with the title from the locale, instead of the email", :aggregate_failures do
-      doctor = create(:user, :doctor, email_address: "doctor1@example.com", password: "password123")
+      doctor = create(:user, :doctor, email_address: "doctor1@example.com", password: "fixture-pass-123")
       create(:doctor_profile, user: doctor, display_name: "Lan Pham (demo)")
       sign_in_as(doctor)
 
@@ -192,7 +205,7 @@ RSpec.describe "Layout", type: :request do
     end
 
     it "shows a patient's email" do
-      sign_in_as(create(:user, email_address: "an.nguyen@example.com", password: "password123"))
+      sign_in_as(create(:user, email_address: "an.nguyen@example.com", password: "fixture-pass-123"))
 
       expect(Nokogiri::HTML(response.body).css("header").text).to include("an.nguyen@example.com")
     end

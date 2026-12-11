@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.9 |
-| **Date** | 2026-12-10 |
+| **Version** | 0.11 |
+| **Date** | 2026-12-11 |
 | **Related** | [PRD](product/PRD.md) |
 
 Each rule has an ID (`BR-xxx`). Code, tests, pull requests and issues refer to these IDs.
@@ -20,7 +20,7 @@ Every rule must have at least one automated test.
 | BR-003 | A patient can see and change only their **own** appointments and intake forms. |
 | BR-004 | A doctor can see only appointments booked **with them**, and the intake forms and summaries of those appointments. |
 | BR-005 | Patients **cannot** see the AI summary. The summary is for doctors only. |
-| BR-006 | Sign up needs a valid email address and a password of **at least 8 characters**. An email belongs to one account only (letter case does not matter); the database enforces this, and it is **never shown on screen** (BR-007). |
+| BR-006 | Sign up needs a valid email address and a password of **at least 8 characters**, not **only spaces**, and not one of about 20 **common passwords** (`User::COMMON_PASSWORDS`, letter case ignored). A password reset follows the same rules and says which one failed. An email belongs to one account only (letter case does not matter); the database enforces this, and it is **never shown on screen** (BR-007). |
 | BR-007 | Sign up shows the **same result** for a new and an existing email: same status, page and message ("check your email"). A new email gets a confirmation link, valid **24 hours** and usable once. An existing email gets a notice with links to sign in and to reset the password. At most **5 sign-up attempts per hour** for one email address. |
 | BR-008 | An unconfirmed account cannot sign in. With the correct password, the confirmation email is sent again and the "check your email" page is shown; otherwise the usual sign-in error is shown. A successful password reset also confirms the email. |
 
@@ -48,7 +48,7 @@ Every rule must have at least one automated test.
 
 | ID | Rule |
 |---|---|
-| BR-030 | A patient can cancel only if the visit starts in **2 hours or more**. If it is less than 2 hours, the app shows: "It is too late to cancel online. Please call the clinic." |
+| BR-030 | A patient can cancel only if the visit starts in **2 hours or more**. If it is less than 2 hours, the app shows: "It is too late to cancel online. Please call the clinic: 028 0000 0000." The number is the clinic's (fake, BR-060), a `tel:` link on the page. Because BR-021 lets a patient book 1 hour ahead, a time **1 to 2 hours away** can be booked but never cancelled online: when such a time is chosen, the booking page says so before Confirm: "This visit is less than 2 hours away, so it cannot be cancelled online." |
 | BR-031 | When an appointment is cancelled, its slot becomes free and other patients can book it. |
 | BR-032 | A cancelled appointment cannot be booked again. The patient makes a new booking. |
 
@@ -85,6 +85,7 @@ Every rule must have at least one automated test.
 | BR-060 | The app uses **fake data only**. Every page shows a banner: "Demo app — fake data only — not medical advice." |
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. Values in SQL logs are filtered only when prepared statements are on (the values are then binds, which `filter_attributes` filters); Query Log Tags turn prepared statements off, so they are off in every environment. Production logs at `info` and writes no SQL. |
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
+| BR-063 | Every visitor gets the Rails **session cookie on the first page**, signed in or not. It holds the page's Content-Security-Policy nonce, made once per session, so the importmap runs on a first visit. It is an essential cookie: no personal data, no tracking, encrypted, and it is not the sign-in cookie. |
 
 ## 8. Language
 
@@ -101,6 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; BR-030 gives the clinic's phone and warns before booking a time that cannot be cancelled online (advisor's finding, owner's option A); new BR-063, the session cookie on the first page for the CSP nonce |
 | 0.10 | 2026-12-11 | PR D (owner's choice B): BR-053 a digest line made by code plus 1 to 4 AI "•" points from the patient's own words, no LLM call without a story; BR-041 "in your own words"; BR-055 only the story is sent; BR-056 the label is on the AI points only |
 | 0.9 | 2026-12-10 | BR-056: the label says "not a diagnosis", in English and Vietnamese (owner's wording) |
 | 0.8 | 2026-12-10 | BR-052: at most 4 calls per summary, which errors fail at once, and Retry also for a summary pending more than 10 minutes (a lost job) |

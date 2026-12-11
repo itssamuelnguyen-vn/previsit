@@ -21,7 +21,7 @@
 | Feeling | Calm, rounded, airy |
 | Primary | Jade `#0a7c66` (clinic scrubs); dark theme `#3cc9a6` |
 | Fields | Mint `#dff3ec` |
-| Urgent | Coral `#d93a2b`, only for errors and red flags |
+| Urgent | Red `#b42318` on white or on `#fde8e5`, only for errors and red flags: one token for text, dots, borders and badges. It passes WCAG AA for text (5.59:1 on `#fde8e5`); the first red `#d93a2b` gave only 3.89:1 there (advisor, 2026-12-10) |
 | Type | **Be Vietnam Pro** 400/500/600/700, made for Vietnamese diacritics. **Self-hosted in the app** (`app/assets/fonts`, SIL Open Font License); only this mock loads it from Google Fonts |
 | Corners | 14px cards, 10px controls |
 

@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "Appointments (booking page)", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -21,7 +21,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     create(:doctor_profile, display_name: name, specialty: specialty).user
   end
 
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
   let(:lan) { doctor_named("Lan Pham (demo)", "general_practice") }
   let(:minh) { doctor_named("Minh Tran (demo)", "pediatrics") }
   let!(:hoa) { doctor_named("Hoa Vo (demo)", "dermatology") } # no slots
@@ -45,7 +45,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     end
 
     it "does not let a doctor in", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       get book_path
 
       expect(response).to redirect_to(root_path)
@@ -119,6 +119,37 @@ RSpec.describe "Appointments (booking page)", type: :request do
         expect(confirm.at_css("form")["data-turbo-frame"]).to eq("_top") # booking leaves the frame
         expect(confirm.at_css('input[name="appointment[availability_slot_id]"]')["value"]).to eq(lan_nine_thirty.id.to_s)
         expect(confirm.at_css("button[type=submit], input[type=submit]")["disabled"]).to be_nil
+      end
+
+      describe "BR-021 / BR-030: a time that can be booked but not cancelled online" do
+        let!(:in_ninety_minutes) { create(:availability_slot, doctor: lan, starts_at: at(8, 11, 30)) }
+        let!(:in_two_hours) { create(:availability_slot, doctor: lan, starts_at: at(8, 12)) }
+
+        def notice = html.at_css("#booking-confirm #cancel-notice")
+
+        it "says so before Confirm when the time is less than 2 hours away, tied to the button", :aggregate_failures do
+          get book_path(doctor: lan.id, day: "2026-12-08", slot: in_ninety_minutes.id)
+
+          expect(notice.text).to eq("This visit is less than 2 hours away, so it cannot be cancelled online.")
+          expect(html.at_css("#booking-confirm input[type=submit]")["aria-describedby"]).to eq("cancel-notice")
+          # Before Confirm: the notice comes first in the page (an XPath union keeps document order).
+          expect(html.xpath("//*[@id='booking-confirm']//*[@id='cancel-notice' or self::form]").map(&:name)).to eq(%w[p form])
+        end
+
+        it "says it in Vietnamese under /vi" do
+          get book_path(locale: :vi, doctor: lan.id, day: "2026-12-08", slot: in_ninety_minutes.id)
+
+          expect(notice.text).to eq("Lịch khám này còn chưa đến 2 tiếng nữa, nên không thể huỷ trực tuyến.")
+        end
+
+        it "says nothing from exactly 2 hours away, the first time that can be cancelled online", :aggregate_failures do
+          [ in_two_hours, lan_nine_thirty ].each do |slot|
+            get book_path(doctor: lan.id, day: slot.starts_at.to_date.iso8601, slot: slot.id)
+            expect(html.at_css("#booking-confirm form")).to be_present
+            expect(notice).to be_nil
+            expect(html.at_css("#booking-confirm input[type=submit]")["aria-describedby"]).to be_nil
+          end
+        end
       end
 
       it "says how many more appointments the patient can book (BR-022)" do
@@ -266,7 +297,7 @@ RSpec.describe "Appointments (booking page)", type: :request do
     end
 
     it "does not let a doctor book", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
 
       expect { book(lan_nine) }.not_to change(Appointment, :count)
       expect(response).to redirect_to(root_path)

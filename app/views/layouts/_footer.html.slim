@@ -1,4 +1,6 @@
 footer class="border-t border-line bg-surface"
   div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap gap-x-6 gap-y-1 justify-between text-sm text-muted"
     p = t("layout.footer_note")
+    / Fake demo contact (ClinicContact). <address>: the contact of the site's owner.
+    address class="not-italic" = t("layout.clinic_contact_html", phone: clinic_phone_link, address: tag.span(ClinicContact::ADDRESS, lang: "vi"))
     p = "© #{Date.current.year} PreVisit"

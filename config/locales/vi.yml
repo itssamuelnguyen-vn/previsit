@@ -33,6 +33,7 @@ vi:
     book: Đặt lịch khám
     my_appointments: Lịch hẹn của tôi
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
+    clinic_contact_html: "[DEMO] Phòng khám PreVisit · %{phone} · %{address}"
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
   home:
@@ -111,7 +112,6 @@ vi:
       submit: Lưu mật khẩu mới
     update:
       success: Đã đổi mật khẩu. Bạn hãy đăng nhập lại.
-      mismatch: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.
   registrations_mailer:
     confirmation:
       subject: Xác nhận tài khoản PreVisit
@@ -233,12 +233,13 @@ vi:
       choose_time: Hãy chọn một giờ để đặt lịch.
       submit: Xác nhận đặt lịch
       form_reminder: Sau khi đặt, bạn nhớ điền phiếu khám trước giờ hẹn.
+      cannot_cancel_online: Lịch khám này còn chưa đến %{hours} tiếng nữa, nên không thể huỷ trực tuyến.
     create:
       booked: "Bạn đã đặt lịch hẹn lúc %{time} với %{doctor}."
     cancel:
       cancelled: "Đã huỷ lịch hẹn lúc %{time}."
       already_cancelled: Lịch hẹn này đã được huỷ trước đó.
-      too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
+      too_late_html: "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám: %{phone}."
   intake_forms:
     digest:
       symptom_start: "bắt đầu: %{value}"
@@ -417,5 +418,7 @@ vi:
               blank: Vui lòng nhập mật khẩu.
               too_short: Mật khẩu cần ít nhất %{count} ký tự.
               password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
+              only_spaces: Mật khẩu không thể chỉ có khoảng trắng.
+              too_common: Mật khẩu này quá phổ biến, rất dễ bị đoán. Bạn hãy chọn mật khẩu khác.
             password_confirmation:
               confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

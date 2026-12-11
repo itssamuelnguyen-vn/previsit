@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe "Sessions", type: :request do
   describe "POST /session" do
     # TEST FIXTURE ONLY — not a real secret
-    let(:password) { "password123" }
+    let(:password) { "fixture-pass-123" }
 
     def sign_in(email, pass = password)
       post session_path, params: { email_address: email, password: pass }
@@ -64,7 +64,7 @@ RSpec.describe "Sessions", type: :request do
 
   describe "where signing in leads" do
     # TEST FIXTURE ONLY — not a real secret
-    let(:password) { "password123" }
+    let(:password) { "fixture-pass-123" }
     let(:doctor) { create(:user, :doctor, password: password) }
 
     def sign_in_as(user, locale: :en)

@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe "My appointments", type: :request do
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -13,7 +13,7 @@ RSpec.describe "My appointments", type: :request do
 
   def at(day, hour, min = 0) = Time.zone.local(2026, 12, day, hour, min)
 
-  let(:patient) { create(:user, password: "password123") }
+  let(:patient) { create(:user, password: "fixture-pass-123") }
   let(:lan) { create(:doctor_profile, display_name: "Lan Pham (demo)", specialty: "general_practice").user }
 
   def appointment_at(starts_at, *traits, patient: self.patient)
@@ -42,7 +42,7 @@ RSpec.describe "My appointments", type: :request do
     end
 
     it "does not let a doctor in" do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       get appointments_path
 
       expect(response).to redirect_to(root_path)
@@ -67,7 +67,8 @@ RSpec.describe "My appointments", type: :request do
 
         soon_item, tomorrow_item = html.css("#upcoming-appointments > li")
         expect(soon_item.at_css("form")).to be_nil
-        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic.")
+        expect(soon_item.text).to include("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
+        expect(soon_item.at_css('a[href="tel:+842800000000"]').text).to eq("028 0000 0000")
 
         form = tomorrow_item.at_css("form")
         expect(form["action"]).to eq(cancel_appointment_path(tomorrow))
@@ -167,7 +168,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(html.at_css("h1").text).to eq("Lịch hẹn của tôi")
         expect(html.at_css("#upcoming-appointments").text).to include("BS. Lan Pham (demo)", "Đa khoa",
-                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.")
+                                                                      "Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám: 028 0000 0000.")
       end
     end
   end
@@ -196,7 +197,7 @@ RSpec.describe "My appointments", type: :request do
 
         expect(soon.reload).to be_booked
         follow_redirect!
-        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic.")
+        expect(html.at_css("#flash-alert").text).to eq("It is too late to cancel online. Please call the clinic: 028 0000 0000.")
       end
 
       it "BR-003: gives 404 for another patient's appointment and leaves it booked", :aggregate_failures do
@@ -242,7 +243,7 @@ RSpec.describe "My appointments", type: :request do
     end
 
     it "gives 404 to a doctor and leaves the appointment booked", :aggregate_failures do
-      sign_in_as(create(:user, :doctor, password: "password123"))
+      sign_in_as(create(:user, :doctor, password: "fixture-pass-123"))
       patch cancel_appointment_path(tomorrow)
 
       expect(response).to have_http_status(:not_found)

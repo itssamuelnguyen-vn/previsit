@@ -8,6 +8,10 @@ html lang=I18n.locale
     meta name="mobile-web-app-capable" content="yes"
     = csrf_meta_tags
     = csp_meta_tag
+    / Signed in: Turbo keeps no snapshot of the page, so a page with health data cannot come back from Turbo's
+    / cache after sign out (ApplicationController#keep_out_of_caches does the same for the browser's cache).
+    - if Current.session
+      = turbo_exempts_page_from_cache_tag
 
     = yield :head
 

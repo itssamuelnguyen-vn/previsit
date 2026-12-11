@@ -33,6 +33,7 @@ en:
     book: Book a visit
     my_appointments: My appointments
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
+    clinic_contact_html: "[DEMO] PreVisit Clinic · %{phone} · %{address}"
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
@@ -111,7 +112,6 @@ en:
       submit: Save new password
     update:
       success: Your password is changed. Please sign in.
-      mismatch: Passwords don't match. Please enter both again.
   registrations_mailer:
     confirmation:
       subject: Confirm your PreVisit account
@@ -233,12 +233,13 @@ en:
       choose_time: Choose a time to book it.
       submit: Confirm booking
       form_reminder: After booking, please fill in the form before the visit.
+      cannot_cancel_online: This visit is less than %{hours} hours away, so it cannot be cancelled online.
     create:
       booked: "Your appointment is booked: %{time} with %{doctor}."
     cancel:
       cancelled: "Your appointment on %{time} is cancelled."
       already_cancelled: This appointment was already cancelled.
-      too_late: It is too late to cancel online. Please call the clinic.
+      too_late_html: "It is too late to cancel online. Please call the clinic: %{phone}."
   intake_forms:
     digest:
       symptom_start: "started: %{value}"
@@ -417,5 +418,7 @@ en:
               blank: Please enter a password.
               too_short: Your password needs at least %{count} characters.
               password_too_long: Your password is too long. Please use a shorter one.
+              only_spaces: Your password cannot be only spaces.
+              too_common: This password is too common and easy to guess. Please choose another one.
             password_confirmation:
               confirmation: Passwords don't match. Please enter both again.

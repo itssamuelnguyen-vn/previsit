@@ -7,7 +7,7 @@ RSpec.describe "Doctor appointments", type: :request do
 
   # TEST FIXTURE ONLY — not a real secret
   def sign_in_as(user)
-    post session_path, params: { email_address: user.email_address, password: "password123" }
+    post session_path, params: { email_address: user.email_address, password: "fixture-pass-123" }
   end
 
   def html = Nokogiri::HTML(response.body)
@@ -16,9 +16,9 @@ RSpec.describe "Doctor appointments", type: :request do
   # Tuesday 8 Dec 2026, 10:00 in Vietnam.
   before { travel_to at(8, 10) }
 
-  let(:lan) { create(:doctor_profile, display_name: "Lan Pham (demo)", specialty: "general_practice").user.tap { it.update!(password: "password123") } }
-  let(:minh) { create(:doctor_profile, display_name: "Minh Tran (demo)").user.tap { it.update!(password: "password123") } }
-  let(:patient) { create(:user, email_address: "an.nguyen@example.com", password: "password123") }
+  let(:lan) { create(:doctor_profile, display_name: "Lan Pham (demo)", specialty: "general_practice").user.tap { it.update!(password: "fixture-pass-123") } }
+  let(:minh) { create(:doctor_profile, display_name: "Minh Tran (demo)").user.tap { it.update!(password: "fixture-pass-123") } }
+  let(:patient) { create(:user, email_address: "an.nguyen@example.com", password: "fixture-pass-123") }
   let(:appointment) { create(:appointment, patient: patient, availability_slot: create(:availability_slot, doctor: lan, starts_at: at(9, 9, 30))) }
 
   def form_for(appointment, **answers)

@@ -4,7 +4,7 @@ RSpec.describe User, type: :model do
   describe "BR-001: roles" do
     context "when a user is created without a role" do
       # TEST FIXTURE ONLY — not a real secret
-      let(:user) { described_class.create!(email_address: "new@example.com", password: "password") }
+      let(:user) { described_class.create!(email_address: "new@example.com", password: "fixture-pass-123") }
 
       it "is a patient by default" do
         expect(user.reload.role).to eq("patient")
@@ -44,6 +44,34 @@ RSpec.describe User, type: :model do
       it "is still rejected by the unique index" do
         expect { user.save! }.to raise_error(ActiveRecord::RecordNotUnique, /index_users_on_email_address/)
       end
+    end
+  end
+
+  describe "BR-006: password rules" do
+    # The error types, not the text (the text is in config/locales).
+    def errors_for(password) = build(:user, password: password).tap(&:validate).errors.details[:password].pluck(:error)
+
+    it "refuses the common passwords, whatever their letter case", :aggregate_failures do
+      expect(errors_for("12345678")).to eq([ :too_common ])
+      expect(errors_for("PASSWORD")).to eq([ :too_common ])
+      expect(errors_for("Password123")).to eq([ :too_common ])
+    end
+
+    it "keeps every common password long enough for the length rule to let it through" do
+      expect(described_class::COMMON_PASSWORDS.map(&:length)).to all(be >= 8)
+    end
+
+    it "refuses a password of only spaces, Unicode spaces too", :aggregate_failures do
+      expect(errors_for(" " * 8)).to eq([ :only_spaces ])
+      expect(errors_for("\u00A0" * 4 + "\t" * 4)).to eq([ :only_spaces ])
+    end
+
+    it "gives a short password only the length message" do
+      expect(errors_for("   ")).to eq([ :too_short ])
+    end
+
+    it "accepts a password with spaces inside, and one that only contains a common word" do
+      expect([ errors_for("my cat sleeps"), errors_for("password-for-the-clinic") ]).to eq([ [], [] ])
     end
   end
 
