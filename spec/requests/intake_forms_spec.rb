@@ -196,6 +196,7 @@ RSpec.describe "Intake forms", type: :request do
 
       answers = html.at_css("dl#intake-answers").text.squish
       expect(answers).to include("Dry cough at night", "4–7 days ago", "4 / 10", "Penicillin")
+      expect(html.css("dl#intake-answers dt").map { it.text.strip }).to include("In your own words") # the doctor's label differs
       expect(html.css("form input:not([type=hidden]), form textarea")).to be_empty
       expect(html.at_css("main").text).to include("A sent form cannot be changed.")
     end

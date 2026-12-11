@@ -97,6 +97,20 @@ RSpec.describe "Doctor appointments", type: :request do
           expect(html.at_css(".badge-warn").text).to eq("Late")
         end
 
+        # Advisor's check of PR D: the patient's form says "In your own words"; the doctor reads the patient's words.
+        it "names the story \"Patient's own words\" for the doctor, in English and Vietnamese", :aggregate_failures do
+          form_for(appointment, other_notes: "dem nam ho nhieu")
+          labels = -> { html.css("dl#intake-answers dt").map { it.text.strip } }
+
+          get schedule_appointment_path(appointment)
+          expect(labels.call).to include("Patient's own words")
+          expect(labels.call).not_to include("In your own words")
+
+          get schedule_appointment_path(appointment, locale: :vi)
+          expect(labels.call).to include("Lời kể của bệnh nhân")
+          expect(labels.call).not_to include("Kể thêm bằng lời của bạn")
+        end
+
         it "says when the patient has not sent it yet" do
           get schedule_appointment_path(appointment)
 

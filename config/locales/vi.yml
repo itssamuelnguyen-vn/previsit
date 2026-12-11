@@ -288,6 +288,7 @@ vi:
       urgent: có thể có triệu chứng khẩn cấp
   doctor_appointments:
     show:
+      story_label: "Lời kể của bệnh nhân"
       title: "Lịch hẹn lúc %{time}"
       heading: "%{day} · %{time}"
       cancelled: Đã huỷ

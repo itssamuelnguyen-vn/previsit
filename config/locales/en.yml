@@ -288,6 +288,7 @@ en:
       urgent: possible urgent symptoms
   doctor_appointments:
     show:
+      story_label: "Patient's own words"
       title: "Appointment at %{time}"
       heading: "%{day} · %{time}"
       cancelled: Cancelled
