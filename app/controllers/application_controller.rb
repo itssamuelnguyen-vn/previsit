@@ -16,7 +16,18 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # Pages seen while signed in hold health data (forms, summaries, appointments). An after_action, so it also sees
+  # a session resumed by a later before_action (the home page's).
+  after_action :keep_out_of_caches, if: -> { Current.session }
+
   private
+
+  # no-store: the browser and any proxy keep no copy, so "Back" after sign out asks the server again, which sends
+  # the sign-in page. The layout adds Turbo's own "no-cache" meta tag for the same pages (Turbo's snapshot cache is
+  # separate from the browser's).
+  def keep_out_of_caches
+    no_store
+  end
 
   # Pundit calls current_user by default; the Rails 8 authentication generator keeps the user in Current.
   def pundit_user = Current.user

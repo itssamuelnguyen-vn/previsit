@@ -59,4 +59,48 @@ RSpec.describe "Security headers", type: :request do
       expect(header_nonce("script-src")).not_to eq(first_nonce)
     end
   end
+
+  # Health data must not come back from a cache after sign out: "Back" must ask the server again.
+  describe "caching of signed-in pages" do
+    let(:doctor) { create(:doctor_profile).user }
+    let(:appointment) { create(:appointment, availability_slot: create(:availability_slot, doctor: doctor)) }
+
+    before { create(:intake_form, appointment: appointment) }
+
+    def sign_in_as(user)
+      post session_path, params: { email_address: user.email_address, password: "password" }
+    end
+
+    def turbo_no_cache? = page.at_css('meta[name="turbo-cache-control"][content="no-cache"]').present?
+
+    it "sends no-store and Turbo's no-cache on the patient's pages with health data", :aggregate_failures do
+      sign_in_as(appointment.patient)
+
+      [ appointments_path, appointment_intake_form_path(appointment), root_path ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok)
+        expect(response.headers["Cache-Control"]).to eq("no-store"), path
+        expect(turbo_no_cache?).to be(true), path
+      end
+    end
+
+    it "sends no-store and Turbo's no-cache on the doctor's pages", :aggregate_failures do
+      sign_in_as(doctor)
+
+      [ availability_slots_path, schedule_appointment_path(appointment) ].each do |path|
+        get path
+        expect(response).to have_http_status(:ok)
+        expect(response.headers["Cache-Control"]).to eq("no-store"), path
+        expect(turbo_no_cache?).to be(true), path
+      end
+    end
+
+    it "leaves public pages to the normal cache rules for a signed-out visitor", :aggregate_failures do
+      [ root_path, new_session_path ].each do |path|
+        get path
+        expect(response.headers["Cache-Control"]).not_to include("no-store"), path
+        expect(turbo_no_cache?).to be(false), path
+      end
+    end
+  end
 end
