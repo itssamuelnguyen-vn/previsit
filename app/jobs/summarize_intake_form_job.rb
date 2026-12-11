@@ -43,7 +43,12 @@ class SummarizeIntakeFormJob < ApplicationJob
     return logger.info("SummarizeIntakeFormJob: summary #{visit_summary_id} is not pending, skipped") unless summary&.pending?
 
     form = summary.intake_form
-    result = VisitSummaryWriter.new.call(answers: form.answers, locale: form.locale)
+    # BR-053 (owner's choice, 2026-12-11): the AI only turns the patient's own words into points; the digest line is
+    # made by code. No story: nothing for the AI to do, so the summary is ready with no AI text, and Gemini is never
+    # called. "" and not nil: visit_summaries_content_check wants content on every ready summary.
+    return finish_without_ai(summary) if form.story.empty?
+
+    result = VisitSummaryWriter.new.call(story: form.story, locale: form.locale)
     if summary.finish!(result.text)
       # The token count only: a number, never the summary (BR-061).
       logger.info("SummarizeIntakeFormJob: summary #{summary.id} ready, #{result.output_tokens || 'unknown'} output tokens")
@@ -51,6 +56,12 @@ class SummarizeIntakeFormJob < ApplicationJob
       # 0 rows changed: another run finished first. Its result stays; this one is thrown away (BR-057).
       logger.info("SummarizeIntakeFormJob: summary #{summary.id} changed meanwhile, result discarded")
     end
+  end
+
+  def finish_without_ai(summary)
+    return unless summary.finish!("")
+
+    logger.info("SummarizeIntakeFormJob: summary #{summary.id} ready, no story so no LLM call")
   end
 
   # The code, and the original ruby_llm error (its message is redacted: config/initializers/ruby_llm.rb). Never the

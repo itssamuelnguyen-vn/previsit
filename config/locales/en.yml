@@ -240,11 +240,19 @@ en:
       already_cancelled: This appointment was already cancelled.
       too_late: It is too late to cancel online. Please call the clinic.
   intake_forms:
+    digest:
+      symptom_start: "started: %{value}"
+      severity: "severity: %{value}/10"
+      current_medicines: "medicines: %{value}"
+      allergies: "allergies: %{value}"
+      not_given: not given
     visit: "%{doctor} · %{time}"
     answers:
       severity_value: "%{value} / 10"
       none: "—"
     new:
+      story_label: In your own words (optional)
+      story_hint: "What happened, what makes it better or worse, anything you want the doctor to know. Up to %{count} characters."
       title: Before your visit
       demo_notice: This is a demo. Do not enter real health information.
       late_notice: You are sending this less than 1 hour before the visit. It is still accepted, and the doctor sees a "late" mark.
@@ -293,11 +301,11 @@ en:
       form_deadline_passed: The patient did not send the form before the deadline.
       back: "‹ Back to the schedule"
     summary:
-      title: AI summary
+      title: Pre-visit summary
       label: AI summary, not a diagnosis. Please confirm with the patient.
       no_form: The summary is written once the patient sends the form.
       none: No summary.
-      pending: Preparing the summary. It is usually ready in under a minute.
+      pending: Preparing the points from the patient's own words. It usually takes under a minute.
       check_again: Check again
       stuck: The summary is still not ready after 10 minutes. You can try again.
       retry: Try again
@@ -337,7 +345,7 @@ en:
         severity: How bad is it (1–10)
         current_medicines: Current medicines
         allergies: Allergies
-        other_notes: Other notes
+        other_notes: In your own words
       appointment:
         availability_slot: Time slot
         patient: Patient

@@ -112,6 +112,22 @@ RSpec.describe IntakeForm, type: :model do
       expect(create(:intake_form, other_notes: "Chảy máu nhiều sau khi nhổ răng").red_flags).to eq([ "heavy_bleeding" ])
     end
 
+    # PR D: "In your own words" invites long stories, typed the way many patients type: no accents, rambling.
+    it "finds red flags in a long story typed without accents, anywhere in it", :aggregate_failures do
+      story = "hom truoc di lam ve leo 3 tang cau thang thi thay tuc nguc voi hoi kho tho, ngoi nghi tam 5 phut thi " \
+              "do. dem nam ho khan nhieu lam, ngu khong ngon. me toi bi benh tim nen toi hoi lo, hom nay da do hon " \
+              "nhung van con met, an uong binh thuong, khong sot. con co mot lan suyt nua thi xiu o cho lam"
+      form = create(:intake_form, main_symptom: "Ho khan", other_notes: story)
+
+      expect(form.red_flags).to contain_exactly("chest_pain", "trouble_breathing", "fainting")
+    end
+
+    it "finds nothing in a long story with no red flag" do
+      story = "hom qua di mua ve bi uot mua, sang nay thuc day thay dau hong, so mui, hat hoi lien tuc. " \
+              "toi da uong nuoc am voi mat ong nhung chua do, van di lam binh thuong"
+      expect(create(:intake_form, main_symptom: "Đau họng", other_notes: story).red_flags).to eq([])
+    end
+
     describe "in an English form" do
       it "finds whole English words and phrases", :aggregate_failures do
         expect(flags_for("Mild chest pain when climbing stairs", locale: "en")).to eq([ "chest_pain" ])
@@ -125,6 +141,40 @@ RSpec.describe IntakeForm, type: :model do
         expect(flags_for("Chest x-ray was fine, no pain", locale: "en")).to eq([])
         expect(flags_for("Dry cough and a runny nose", locale: "en")).to eq([])
       end
+    end
+  end
+
+  # Owner's choice, 2026-12-11: the summary's first line is made by code, never by the AI.
+  describe "BR-053: #digest" do
+    let(:answers) do
+      { main_symptom: "Sore throat  and a\ndry cough", symptom_start: "1_3_days", severity: 3,
+        current_medicines: "Honey and warm water", allergies: "Penicillin" }
+    end
+
+    it "joins the structured answers with \" · \", in English" do
+      expect(build(:intake_form, locale: "en", **answers).digest)
+        .to eq("Sore throat and a dry cough · started: 1–3 days ago · severity: 3/10 · medicines: Honey and warm water · " \
+               "allergies: Penicillin")
+    end
+
+    it "joins them in Vietnamese" do
+      form = build(:intake_form, locale: "vi", **answers, main_symptom: "Đau họng và ho khan", symptom_start: "today")
+
+      expect(form.digest).to eq("Đau họng và ho khan · bắt đầu: hôm nay · mức độ: 3/10 · thuốc đang dùng: Honey and warm water · " \
+                                "dị ứng: Penicillin")
+    end
+
+    it "says \"not given\" for an empty answer, never leaves it out (EN and VI)", :aggregate_failures do
+      expect(build(:intake_form, locale: "en", **answers, current_medicines: "", allergies: " ").digest)
+        .to eq("Sore throat and a dry cough · started: 1–3 days ago · severity: 3/10 · medicines: not given · allergies: not given")
+      expect(build(:intake_form, locale: "vi", **answers, current_medicines: nil, allergies: nil).digest)
+        .to end_with("thuốc đang dùng: chưa ghi · dị ứng: chưa ghi")
+    end
+
+    it "uses the form's language, not the reader's (BR-073)" do
+      digest = I18n.with_locale(:en) { build(:intake_form, locale: "vi", **answers).digest }
+
+      expect(digest).to include("bắt đầu: 1–3 ngày trước")
     end
   end
 

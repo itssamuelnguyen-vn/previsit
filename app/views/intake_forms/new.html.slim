@@ -52,6 +52,16 @@ div.page-column
         p#severity_hint.hint = t(".severity_hint")
       = field_error(@form, :severity)
 
+    / "In your own words" (the other_notes answer): right after the severity, while the patient is thinking about the
+    / symptom (owner's choice, 2026-12-11). The only text the AI reads (BR-053, BR-055); red flags are checked in it too.
+    div
+      = form.label :other_notes, t(".story_label"), class: "label"
+      = form.text_area :other_notes, rows: 5, maxlength: 1000, class: "input",
+          **field_error_attributes(@form, :other_notes, hint_id: "other_notes_hint")
+      - if @form.errors[:other_notes].empty?
+        p#other_notes_hint.hint = t(".story_hint", count: 1000)
+      = field_error(@form, :other_notes)
+
     div class="grid gap-5 sm:grid-cols-2"
       div
         = form.label :current_medicines, IntakeForm.human_attribute_name(:current_medicines), class: "label"
@@ -61,14 +71,6 @@ div.page-column
         = form.label :allergies, IntakeForm.human_attribute_name(:allergies), class: "label"
         = form.text_field :allergies, maxlength: 500, class: "input", **field_error_attributes(@form, :allergies)
         = field_error(@form, :allergies)
-
-    div
-      = form.label :other_notes, IntakeForm.human_attribute_name(:other_notes), class: "label"
-      = form.text_area :other_notes, rows: 3, maxlength: 1000, class: "input",
-          **field_error_attributes(@form, :other_notes, hint_id: "other_notes_hint")
-      - if @form.errors[:other_notes].empty?
-        p#other_notes_hint.hint = t(".max_characters", count: 1000)
-      = field_error(@form, :other_notes)
 
     div class="grid gap-2"
       = form.submit t(".submit"), class: "btn btn-primary w-full"

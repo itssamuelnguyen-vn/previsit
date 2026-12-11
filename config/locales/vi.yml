@@ -240,11 +240,19 @@ vi:
       already_cancelled: Lịch hẹn này đã được huỷ trước đó.
       too_late: Đã quá giờ huỷ lịch trực tuyến. Vui lòng gọi cho phòng khám.
   intake_forms:
+    digest:
+      symptom_start: "bắt đầu: %{value}"
+      severity: "mức độ: %{value}/10"
+      current_medicines: "thuốc đang dùng: %{value}"
+      allergies: "dị ứng: %{value}"
+      not_given: chưa ghi
     visit: "%{doctor} · %{time}"
     answers:
       severity_value: "%{value} / 10"
       none: "—"
     new:
+      story_label: Kể thêm bằng lời của bạn (không bắt buộc)
+      story_hint: "Chuyện gì đã xảy ra, điều gì làm đỡ hay nặng hơn, điều bạn muốn bác sĩ biết. Tối đa %{count} ký tự."
       title: Phiếu khám trước
       demo_notice: Đây là bản demo. Đừng nhập thông tin sức khoẻ thật.
       late_notice: Bạn đang gửi phiếu khi chỉ còn chưa tới 1 giờ là đến giờ khám. Phiếu vẫn được nhận và bác sĩ sẽ thấy dấu "gửi muộn".
@@ -293,11 +301,11 @@ vi:
       form_deadline_passed: Bệnh nhân đã không gửi phiếu trước hạn.
       back: "‹ Về lịch làm việc"
     summary:
-      title: Tóm tắt bằng AI
+      title: Tóm tắt trước khám
       label: Tóm tắt bằng AI, không phải chẩn đoán. Vui lòng xác nhận lại với bệnh nhân.
       no_form: Bản tóm tắt sẽ được tạo khi bệnh nhân gửi phiếu.
       none: Không có bản tóm tắt.
-      pending: Đang tạo bản tóm tắt, thường xong trong chưa tới một phút.
+      pending: Đang tạo các ý từ lời kể của bệnh nhân, thường xong trong chưa tới một phút.
       check_again: Kiểm tra lại
       stuck: Sau 10 phút bản tóm tắt vẫn chưa xong. Bạn có thể thử lại.
       retry: Thử lại
@@ -337,7 +345,7 @@ vi:
         severity: Mức độ (1–10)
         current_medicines: Thuốc đang dùng
         allergies: Dị ứng
-        other_notes: Ghi chú khác
+        other_notes: Kể thêm bằng lời của bạn
       appointment:
         availability_slot: Khung giờ
         patient: Bệnh nhân

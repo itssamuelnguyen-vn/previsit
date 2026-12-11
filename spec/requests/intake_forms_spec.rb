@@ -47,6 +47,23 @@ RSpec.describe "Intake forms", type: :request do
         expect(html.css("#intake_form_symptom_start option").map { it["value"] }.compact_blank).to eq(IntakeForm::SYMPTOM_STARTS)
       end
 
+      # PR D (owner's choice, 2026-12-11): the story field comes right after the severity, before the medicines.
+      it "asks for the story \"In your own words (optional)\" right after the severity", :aggregate_failures do
+        get new_appointment_intake_form_path(appointment)
+
+        expect(html.at_css("label[for='intake_form_other_notes']").text).to eq("In your own words (optional)")
+        expect(html.at_css("#other_notes_hint").text).to include("what makes it better or worse", "1000 characters")
+        order = html.css("fieldset legend, label[for='intake_form_other_notes'], label[for='intake_form_current_medicines']")
+                    .map { it.text.strip }
+        expect(order).to eq([ "How bad is it (1–10) *", "In your own words (optional)", "Current medicines" ])
+      end
+
+      it "asks for the story in Vietnamese under /vi" do
+        get new_appointment_intake_form_path(appointment, locale: :vi)
+
+        expect(html.at_css("label[for='intake_form_other_notes']").text).to eq("Kể thêm bằng lời của bạn (không bắt buộc)")
+      end
+
       it "BR-062: warns that this is a demo and real health information must not be entered" do
         get new_appointment_intake_form_path(appointment)
 
@@ -122,6 +139,14 @@ RSpec.describe "Intake forms", type: :request do
         alert = html.at_css("#red-flag-alert")
         expect(alert["role"]).to eq("alert")
         expect(alert.text).to include("If this is an emergency, call 115 now.", "chest pain", "trouble breathing")
+      end
+
+      it "BR-054: shows the 115 alert when only the story, typed without accents, has a red flag", :aggregate_failures do
+        send_form(main_symptom: "Ho khan", other_notes: "toi di bo mot doan thi thay kho tho, phai ngoi nghi")
+        follow_redirect!
+
+        alert = html.at_css("#red-flag-alert")
+        expect(alert.text).to include("If this is an emergency, call 115 now.", "trouble breathing")
       end
 
       it "shows the form again with the errors for wrong answers", :aggregate_failures do
