@@ -298,7 +298,7 @@ If 0 rows change, someone else already changed the status: **stop** and do nothi
 
 1. Load the summary by id.
 2. If the summary is not `pending` (for example, the same job ran twice): write a log line and stop. No LLM call (BR-057).
-3. Send only the form answers to the LLM (BR-055), and ask for the summary in the form's `locale` (BR-073).
+3. No story (the form's `other_notes` is blank): change the status to `ready` with `content` `""` (conditional) and stop. No LLM call (BR-053). Otherwise send only the story to the LLM (BR-055), and ask for the points in the form's `locale` (BR-073). The digest line is not stored: the doctor's page makes it from the answers (`IntakeForm#digest`).
 4. Success: change the status to `ready` and save `content` (conditional). If 0 rows change, another run already finished: discard the result (BR-057).
 5. Retryable error (rate limit, timeout, outage): retry up to 3 times, waiting longer each time (`retry_on ...,
    attempts: 4, wait: :polynomially_longer`): at most 4 LLM calls, because ruby_llm's own retries are off. After

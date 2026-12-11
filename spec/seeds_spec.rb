@@ -34,18 +34,28 @@ RSpec.describe "db/seeds.rb" do
 
       ready = summaries.ready.includes(:intake_form)
       expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en")
-      expect(ready.find { it.intake_form.locale == "vi" }.intake_form.red_flags).to eq([ "chest_pain" ])
       expect(summaries.failed.pluck(:error_code)).to eq([ "rate_limited" ])
       expect(summaries.pending.sole).to be_retriable # waited more than 10 minutes: Try again is offered
     end
 
-    it "writes the ready summaries in the format of a real Gemini answer: one plain paragraph", :aggregate_failures do
+    # BR-053, v0.2 format: the digest line is made by code; the AI text is only "•" points from the patient's story.
+    it "writes the ready summaries in the v0.2 format: \"•\" points from the story, or no AI text without a story",
+       :aggregate_failures do
       load_seeds
 
-      summaries.ready.pluck(:content).each do |content|
-        expect(content.lines.count).to eq(1)
-        expect(content).not_to match(/[#*\-]\s|\n/) # no Markdown, no list
-      end
+      ready = summaries.ready.includes(:intake_form).index_by { it.intake_form.locale }
+      expect(ready["vi"].intake_form.story).to be_present
+      expect(ready["vi"].content.lines.map(&:strip)).to all(start_with("• "))
+      expect(ready["vi"].content.lines.count).to be_between(1, 4)
+      expect(ready["en"].intake_form.story).to be_empty
+      expect(ready["en"].content).to eq("")
+    end
+
+    it "gives the VI story the red flags a patient typed without accents (BR-054)" do
+      load_seeds
+
+      vi = summaries.ready.includes(:intake_form).find { it.intake_form.locale == "vi" }.intake_form
+      expect(vi.red_flags).to contain_exactly("chest_pain", "trouble_breathing")
     end
 
     it "is safe to run twice: nothing is duplicated" do

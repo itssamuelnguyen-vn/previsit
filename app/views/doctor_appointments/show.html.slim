@@ -35,7 +35,7 @@ div class="grid gap-5 md:grid-cols-2 md:items-start"
   section#intake-form class="card grid gap-3" aria-labelledby="intake-form-title"
     h2#intake-form-title class="text-lg font-semibold" = t(".answers_title")
     - if @form
-      = render "intake_forms/answers", form: @form
+      = render "intake_forms/answers", form: @form, story_label: t(".story_label")
       p.hint = t(".sent_at", time: l(@form.created_at, format: :slot))
     - elsif IntakeForm.open_for?(@appointment)
       p class="text-muted" = t(".form_not_sent_yet")

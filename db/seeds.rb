@@ -70,24 +70,30 @@ end
 # data only, gets the maximum of 3. Run
 # twice on one day, nothing is duplicated; run again days later, new days get new demo appointments.
 # Forms and summaries are created directly, not through IntakeForm.submit, so no job is enqueued and the LLM is
-# never called. Pressing "Try again" on one of them does call it, when a key is set. The summary texts copy the
-# format of real Gemini answers (one plain paragraph, the BR-053 order); the patients' answers are fake (BR-060).
+# never called. Pressing "Try again" on one of them does call it, when a key is set. Summaries have the v0.2 format
+# (BR-053): the digest line is made by code from the answers (IntakeForm#digest), and the AI writes only 1 to 4 "•"
+# points from the patient's own words (other_notes). The VI story is typed the way many patients type: no accents,
+# rambling, with red flags in it (BR-054). The EN form has no story, so its summary is ready with no AI text, as the
+# job leaves it. The patients' answers are fake (BR-060).
 DEMO_APPOINTMENTS = [
   { days: 2, time: "07:00", patient: "patient2@example.com", summary: :ready, locale: "vi",
     answers: { main_symptom: "Đau ngực nhẹ khi leo cầu thang, kèm ho khan về đêm", symptom_start: "4_7_days", severity: 5,
-               current_medicines: "Paracetamol", allergies: "Penicillin" },
-    content: "Triệu chứng chính là đau ngực nhẹ khi leo cầu thang, kèm ho khan về đêm. Tình trạng này bắt đầu từ bốn " \
-             "đến bảy ngày trước. Mức độ nghiêm trọng là năm trên mười. Thuốc hiện tại là Paracetamol. Dị ứng với " \
-             "penicillin. Các ghi chú khác là không có." },
+               current_medicines: "Paracetamol", allergies: "Penicillin",
+               other_notes: "hom truoc di lam ve leo 3 tang cau thang thi thay tuc nguc voi hoi kho tho, ngoi nghi tam " \
+                            "5 phut thi do. dem nam ho khan nhieu lam, ngu khong ngon. me toi bi benh tim nen toi hoi lo" },
+    content: "• Đi làm về, leo 3 tầng cầu thang thì thấy tức ngực và hơi khó thở; ngồi nghỉ khoảng 5 phút thì đỡ.\n" \
+             "• Đêm nằm ho khan nhiều, ngủ không ngon.\n" \
+             "• Mẹ của bệnh nhân bị bệnh tim nên bệnh nhân hơi lo." },
   { days: 2, time: "07:30", patient: "patient1@example.com", summary: :ready, locale: "en",
     answers: { main_symptom: "Sore throat and a dry cough", symptom_start: "1_3_days", severity: 3,
                current_medicines: "Honey and warm water", allergies: "" },
-    content: "The main symptom is a sore throat and a dry cough. It started 1–3 days ago. The severity is 3 out of 10. " \
-             "The current medicine is honey and warm water. There are no allergies. There are no other notes." },
+    content: "" },
   { days: 2, time: "08:00", patient: "patient2@example.com", summary: :pending, locale: "en",
-    answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4 } },
+    answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4,
+               other_notes: "It started after I changed my washing powder. It itches more at night." } },
   { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, locale: "vi",
-    answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6 } },
+    answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6,
+               other_notes: "Tôi làm việc với máy tính cả ngày, chiều nào cũng đau đầu, nghỉ một lúc thì đỡ." } },
   { days: 3, time: "07:30", patient: "patient1@example.com", summary: nil } # booked, no form yet
 ].freeze
 

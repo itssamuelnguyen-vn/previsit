@@ -79,12 +79,33 @@ class IntakeForm < ApplicationRecord
     false
   end
 
+  # BR-053: the first line of the pre-visit summary, made by code from the structured answers, never by the AI
+  # (owner's choice, 2026-12-11), so it is exact and costs nothing. "Sore throat · started: 1–3 days ago · severity:
+  # 3/10 · medicines: not given · allergies: penicillin". In the form's language (BR-073), whatever the reader's. An
+  # empty optional answer says "not given": leaving it out could read as "none".
+  def digest
+    I18n.with_locale(locale) do
+      [ main_symptom.to_s.squish,
+        digest_part(:symptom_start, I18n.t("symptom_starts.#{symptom_start}").downcase_first),
+        digest_part(:severity, severity),
+        digest_part(:current_medicines, current_medicines),
+        digest_part(:allergies, allergies) ].join(" · ")
+    end
+  end
+
+  # The patient's own words (the form's other_notes, "In your own words"), the only text the AI reads (BR-055).
+  def story = other_notes.to_s.strip
+
   # BR-042. Computed from two stored times, never stored.
   def late?
     created_at > appointment.availability_slot.starts_at - LATE_NOTICE
   end
 
   private
+
+  def digest_part(key, value)
+    I18n.t("intake_forms.digest.#{key}", value: value.to_s.squish.presence || I18n.t("intake_forms.digest.not_given"))
+  end
 
   def sendable?
     if appointment.cancelled?

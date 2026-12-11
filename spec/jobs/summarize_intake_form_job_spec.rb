@@ -5,7 +5,7 @@ require "rails_helper"
 RSpec.describe SummarizeIntakeFormJob, type: :job do
   include ActiveJob::TestHelper
 
-  let(:form) { create(:intake_form, locale: "vi", main_symptom: "Ho khan về đêm") }
+  let(:form) { create(:intake_form, locale: "vi", main_symptom: "Ho khan về đêm", other_notes: "  dem nam ho nhieu  ") }
   let(:summary) { create(:visit_summary, intake_form: form) }
   let(:writer) { instance_double(VisitSummaryWriter) }
 
@@ -15,12 +15,31 @@ RSpec.describe SummarizeIntakeFormJob, type: :job do
   def retryable(code) = VisitSummaryWriter::RetryableError.new(code)
   def written(text, output_tokens = 42) = VisitSummaryWriter::Result.new(text: text, output_tokens: output_tokens)
 
-  it "makes the summary ready, with only the answers and the form's locale sent (BR-055, BR-073)", :aggregate_failures do
-    allow(writer).to receive(:call).and_return(written("Ho khan về đêm, 4–7 ngày."))
+  it "makes the summary ready, calling the writer once with only the story and the form's locale (BR-055, BR-073)",
+     :aggregate_failures do
+    allow(writer).to receive(:call).and_return(written("• Ho nhiều về đêm."))
     run_job
 
-    expect(writer).to have_received(:call).with(answers: form.answers, locale: "vi")
-    expect(summary.reload).to have_attributes(status: "ready", content: "Ho khan về đêm, 4–7 ngày.", error_code: nil)
+    expect(writer).to have_received(:call).once.with(story: "dem nam ho nhieu", locale: "vi")
+    expect(summary.reload).to have_attributes(status: "ready", content: "• Ho nhiều về đêm.", error_code: nil)
+  end
+
+  # BR-053 (owner's choice, 2026-12-11): the digest line is made by code, the AI only reads the patient's story.
+  describe "BR-053: a form with no story" do
+    it "is ready at once with no AI text, and Gemini is never called", :aggregate_failures do
+      form.update_columns(answers: form.answers.merge("other_notes" => nil))
+      run_job
+
+      expect(VisitSummaryWriter).not_to have_received(:new)
+      expect(summary.reload).to have_attributes(status: "ready", content: "", error_code: nil)
+    end
+
+    it "treats a story of spaces and new lines as no story" do
+      form.update_columns(answers: form.answers.merge("other_notes" => " \n  "))
+      run_job
+
+      expect(VisitSummaryWriter).not_to have_received(:new)
+    end
   end
 
   it "logs the output token count at info level: a number, never the summary (BR-061)", :aggregate_failures do

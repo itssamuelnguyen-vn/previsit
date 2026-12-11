@@ -97,6 +97,20 @@ RSpec.describe "Doctor appointments", type: :request do
           expect(html.at_css(".badge-warn").text).to eq("Late")
         end
 
+        # Advisor's check of PR D: the patient's form says "In your own words"; the doctor reads the patient's words.
+        it "names the story \"Patient's own words\" for the doctor, in English and Vietnamese", :aggregate_failures do
+          form_for(appointment, other_notes: "dem nam ho nhieu")
+          labels = -> { html.css("dl#intake-answers dt").map { it.text.strip } }
+
+          get schedule_appointment_path(appointment)
+          expect(labels.call).to include("Patient's own words")
+          expect(labels.call).not_to include("In your own words")
+
+          get schedule_appointment_path(appointment, locale: :vi)
+          expect(labels.call).to include("Lời kể của bệnh nhân")
+          expect(labels.call).not_to include("Kể thêm bằng lời của bạn")
+        end
+
         it "says when the patient has not sent it yet" do
           get schedule_appointment_path(appointment)
 
@@ -112,14 +126,52 @@ RSpec.describe "Doctor appointments", type: :request do
       end
 
       describe "the AI summary" do
-        it "BR-056, BR-073: shows a ready summary as plain text, in the form's language, with the label", :aggregate_failures do
-          summary_for(appointment, :ready, content: "Triệu chứng chính là ho khan về đêm.\nCác ghi chú khác là không có.")
+        it "BR-056, BR-073: shows the AI points as plain text, in the form's language, with the label", :aggregate_failures do
+          summary_for(appointment, :ready, content: "• Ho khan nhiều về đêm.\n• Ngủ không ngon.")
           get schedule_appointment_path(appointment)
 
-          text = html.at_css("#summary-text")
-          expect(text.text).to eq("Triệu chứng chính là ho khan về đêm.\nCác ghi chú khác là không có.")
+          text = html.at_css("#summary-points #summary-text")
+          expect(text.text).to eq("• Ho khan nhiều về đêm.\n• Ngủ không ngon.")
           expect(text["lang"]).to eq("vi")
-          expect(html.at_css("#ai-summary").text).to include("AI summary, not a diagnosis. Please confirm with the patient.")
+          expect(html.at_css("#summary-points").text).to include("AI summary, not a diagnosis. Please confirm with the patient.")
+        end
+
+        # BR-053 (owner's choice, 2026-12-11): the first line is made by code from the answers, so it carries no AI label.
+        describe "BR-053: the digest line" do
+          let(:form) do
+            form_for(appointment, symptom_start: "1_3_days", severity: 3, current_medicines: "", allergies: "Penicillin",
+                                  other_notes: "dem nam ho nhieu")
+          end
+
+          it "comes first, word for word, in the form's language, outside the AI-labelled part", :aggregate_failures do
+            create(:visit_summary, :ready, intake_form: form, content: "• Ho nhiều về đêm.")
+            get schedule_appointment_path(appointment)
+
+            digest = html.at_css("#ai-summary #summary-digest")
+            expect(digest.text).to eq("Ho khan về đêm · bắt đầu: 1–3 ngày trước · mức độ: 3/10 · thuốc đang dùng: chưa ghi · dị ứng: Penicillin")
+            expect(digest["lang"]).to eq("vi")
+            expect(digest.ancestors("#summary-points")).to be_empty
+            expect(digest.text).not_to include("AI")
+          end
+
+          it "shows only the digest, with no AI label, when the patient wrote no story", :aggregate_failures do
+            create(:visit_summary, :ready, intake_form: form, content: "")
+            get schedule_appointment_path(appointment)
+
+            expect(html.at_css("#summary-digest")).to be_present
+            expect(html.at_css("#summary-points")).to be_nil
+            expect(html.at_css("#ai-summary").text).not_to include("AI summary, not a diagnosis")
+          end
+
+          it "is there while the AI points are pending or failed", :aggregate_failures do
+            summary = create(:visit_summary, intake_form: form)
+            get schedule_appointment_path(appointment)
+            expect(html.at_css("#summary-digest")).to be_present
+
+            summary.fail!("rate_limited")
+            get schedule_appointment_path(appointment)
+            expect(html.at_css("#summary-digest")).to be_present
+          end
         end
 
         it "BR-056: has the label in Vietnamese under /vi" do
@@ -175,7 +227,7 @@ RSpec.describe "Doctor appointments", type: :request do
           summary_for(appointment)
           get schedule_appointment_path(appointment)
 
-          expect(html.at_css("#ai-summary").text).to include("Preparing the summary")
+          expect(html.at_css("#ai-summary").text).to include("Preparing the points from the patient's own words")
           expect(html.at_css("#ai-summary a")["href"]).to eq(schedule_appointment_path(appointment))
           expect(html.at_css("#ai-summary form")).to be_nil
         end

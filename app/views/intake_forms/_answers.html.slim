@@ -1,4 +1,6 @@
 / The answers of a sent form (BR-041), read only. Shared by the patient's form page and the doctor's appointment page.
+/ story_label (optional): the doctor's page names the story "Patient's own words"; the patient's page keeps the form's
+/ "In your own words" (advisor's check of PR D).
 dl#intake-answers class="grid gap-3"
   - { main_symptom: form.main_symptom,
       symptom_start: t("symptom_starts.#{form.symptom_start}"),
@@ -7,6 +9,6 @@ dl#intake-answers class="grid gap-3"
       allergies: form.allergies,
       other_notes: form.other_notes }.each do |field, value|
     div
-      dt class="text-sm font-semibold text-muted" = IntakeForm.human_attribute_name(field)
+      dt class="text-sm font-semibold text-muted" = (field == :other_notes && local_assigns[:story_label]) || IntakeForm.human_attribute_name(field)
       / The patient's own words: escaped like any text, new lines kept by CSS.
       dd class="whitespace-pre-line break-words" lang=form.locale = value.presence || t("intake_forms.answers.none")
