@@ -201,6 +201,10 @@ Decided on 2026-12-08, so the work needs no new questions:
 - Clinic working hours as a server rule: limit the times a slot can be opened, per doctor and per weekday (v0.2 has a
   fixed 07:00–17:00 axis with a lunch band on the Schedule page, UI only; a slot can still start at any :00 or :30).
   Needs a new business rule
+- Schedule page: keep the keyboard focus on the cell's button for the whole request. Today Turbo disables the button
+  while it is sent (`data-turbo-submits-with`), so the focus is on `<body>` until the Turbo Stream comes back, and a
+  Tab pressed in that moment starts again at the top of the page. Option: `aria-disabled="true"` plus a "busy"
+  guard instead of `disabled`, so the button keeps the focus (advisor's note on PR #54)
 - Schedule page: fixed weekly hours that open themselves, "copy last week", and opening a whole morning or day in one
   click (needs an endpoint that opens many slots in one request)
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states

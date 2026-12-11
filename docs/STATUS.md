@@ -202,7 +202,9 @@
     a 7-day strip, morning / afternoon times, "Your appointment", "You can book N more", locked at 3) in a Turbo
     Frame; "Try as a patient" is the home page's main button while the demo is on; a spec that the rate limit's
     window is fixed (the advisor's "9 minutes" was a later retry, per the development log).
-  - **C, Schedule redesign: open (PR #54), waiting for CI and the advisor's browser check.** A 07:00–16:30 axis with
+  - **C, Schedule redesign: merged on 2026-12-11 (PR #54)**, after two browser checks by the advisor (Chromium; the
+    first found the focus on `<body>` after Enter, fixed with a small Stimulus controller, `schedule_focus_controller.js`;
+    Firefox and a real screen reader are not checked yet). A 07:00–16:30 axis with
     a lunch band (UI-only `ClinicHours`) and extra rows for other times with a slot; "View" / "Open and close times"
     (`?mode=edit`); one click opens or closes a time, morphed from a Turbo Stream, with a `role="status"` line on
     success and refusal; one id per cell and per button in every state (keyboard focus kept);
@@ -247,11 +249,10 @@
 
 ## Next 3 tasks
 
-1. 11 December: the advisor checks PR #54 (Schedule) in the browser, with the PR's "Manual checks pending" (Tab +
-   Enter on 3 cells in a row, the status line, 375px, booked cells not clickable). Then squash merge and its FYI.
-2. 11 December: PR D (summary), the owner's real-key test of two summaries (EN, VI), merged after the advisor's check.
-3. 12 December: PR E (hardening, with the BR-021 / BR-030 notice), merged the same day. 13 December: release
-   `v0.2.0` (`docs/release.md`); the rest of the day is kept free for problems.
+1. 11 December: PR D (summary): the owner approves the plan, then the code, the owner's real-key test of two
+   summaries (EN, VI), the advisor's check, squash merge and its FYI.
+2. 12 December: PR E (hardening, with the BR-021 / BR-030 notice), merged the same day.
+3. 13 December: release `v0.2.0` (`docs/release.md`); the rest of the day is kept free for problems.
 
 - Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
   description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
