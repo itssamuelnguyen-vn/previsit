@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.13 |
-| **Date** | 2026-12-11 |
+| **Version** | 0.14 |
+| **Date** | 2026-12-12 |
 | **Related** | [PRD](product/PRD.md) |
 
 Each rule has an ID (`BR-xxx`). Code, tests, pull requests and issues refer to these IDs.
@@ -102,6 +102,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14 | 2026-12-12 | BR-052, no new behavior: records that 0.13 (PR #62) **changed the rule**. Before 0.13, "at most 4 calls per summary in all" could be read as 4 calls for the life of the summary; since 0.13 it is 4 calls per round, and each Retry by the doctor starts a new round. The code already gave each Retry a new job with 4 attempts before #62; the rate limit on Retry (5 in 10 minutes per doctor) bounds the total |
 | 0.13 | 2026-12-11 | v1.0 free host (ADR-0008): BR-052 counts the LLM calls in the database (at most 4, so a lost retry gives no more), the doctor's Retry starts a new count, and a summary pending more than 10 minutes gets its job again when the job runner starts |
 | 0.12 | 2026-12-11 | Release polish: BR-053 the AI points are written in the third person ("The patient" / "Bệnh nhân"), never "I" / "tôi"; BR-060 says what the footer really shows (the text was a banner that was never built) |
 | 0.11 | 2026-12-11 | PR E, hardening: BR-006 refuses all-space and common passwords; BR-030 gives the clinic's phone and warns before booking a time that cannot be cancelled online (advisor's finding, owner's option A); new BR-063, the session cookie on the first page for the CSP nonce |
