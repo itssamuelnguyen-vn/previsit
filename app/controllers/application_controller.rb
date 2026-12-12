@@ -10,8 +10,10 @@ class ApplicationController < ActionController::Base
   after_action :verify_authorized, if: -> { Rails.env.test? }
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # No allow_browser (removed 2026-12-12, STATUS): its :modern set (Safari 17.2+, Chrome 120+) answered 406 to the
+  # browsers inside Messenger, Zalo or LinkedIn on an older phone, where recruiters open the link. The app works with
+  # plain HTML forms and needs no browser feature that blocking would protect; an old browser gets a plainer page,
+  # never a refusal. spec/requests/browsers_spec.rb opens the home page with in-app browsers' User-Agents.
 
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
