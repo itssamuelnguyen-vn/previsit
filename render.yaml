@@ -21,9 +21,10 @@ services:
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     # Puma straight on Render's PORT, without Thruster: Thruster listens on its own port and expects Puma on 3000,
-    # while Render routes to PORT. bin/docker-entrypoint runs db:prepare first, because the command ends with
-    # "./bin/rails server".
-    dockerCommand: ./bin/rails server
+    # while Render routes to PORT. The command names bin/docker-entrypoint itself: Render's dockerCommand replaces
+    # the image's ENTRYPOINT (first deploy, 2026-12-12: db:prepare and the seeds never ran). The script runs
+    # db:prepare and the seeds, then execs "./bin/rails server".
+    dockerCommand: ./bin/docker-entrypoint ./bin/rails server
     healthCheckPath: /up
     # No maxShutdownDelaySeconds: the Free plan refuses it ("max shutdown delay is not supported for free tier
     # services"), so Render's default applies: SIGTERM, then SIGKILL 30 s later. config/puma.rb's stop budget (at
@@ -44,6 +45,8 @@ services:
           property: connectionString
       - key: SIDEKIQ_EMBED # Sidekiq inside Puma (config/puma.rb): Render Free has no worker service
         value: "1"
+      - key: WEB_CONCURRENCY # Puma single mode (config/puma.rb also forces it): Sidekiq lives in the one process
+        value: "0"
       - key: SIDEKIQ_CONCURRENCY
         value: "1"
       - key: RAILS_MAX_THREADS
