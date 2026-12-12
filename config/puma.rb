@@ -45,8 +45,8 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 if ENV["SIDEKIQ_EMBED"] == "1"
   raise "SIDEKIQ_EMBED=1 needs Puma in single mode: leave WEB_CONCURRENCY unset or 1" if Integer(ENV.fetch("WEB_CONCURRENCY", 1)) > 1
 
-  # Stopping must end within Render's shutdown delay: SIGTERM, then SIGKILL 30 s later (render.yaml
-  # maxShutdownDelaySeconds). Budget: Puma gives open requests 5 s, then Sidekiq's running jobs get 15 s; the
+  # Stopping must end within Render's shutdown delay: SIGTERM, then SIGKILL 30 s later (Render's default; the Free
+  # plan cannot change it, see render.yaml). Budget: Puma gives open requests 5 s, then Sidekiq's running jobs get 15 s; the
   # join's 20 s also covers Sidekiq putting unfinished jobs back in Redis. At most 25 s. A job cut off here, or one
   # lost with Redis, is picked up by VisitSummary.requeue_stale! at the next boot (BR-052, ADR-0008).
   force_shutdown_after 5

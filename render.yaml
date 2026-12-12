@@ -25,9 +25,9 @@ services:
     # "./bin/rails server".
     dockerCommand: ./bin/rails server
     healthCheckPath: /up
-    # SIGTERM, then SIGKILL after this many seconds. Written out (30 is Render's default) because config/puma.rb's
-    # stop budget (at most 25 s) is sized to fit under it: change both together.
-    maxShutdownDelaySeconds: 30
+    # No maxShutdownDelaySeconds: the Free plan refuses it ("max shutdown delay is not supported for free tier
+    # services"), so Render's default applies: SIGTERM, then SIGKILL 30 s later. config/puma.rb's stop budget (at
+    # most 25 s) is sized to fit under those 30 s. On a paid plan the delay can be set here; change both together.
     envVars:
       # APP_URL is not declared here: unset, the app uses RENDER_EXTERNAL_URL (config/environments/production.rb).
       # With the owner's domain (M4), it is added in the dashboard: https://<the domain>, PRD F-08.

@@ -24,12 +24,12 @@ no data across a restart. Neon Free (PostgreSQL) gives 100 CU-hours a month per 
    (`Sidekiq.configure_embed` in Puma's `after_booted` hook, `config/puma.rb`). Puma runs in single mode, 3 threads;
    Sidekiq runs 1 thread (Sidekiq's advice: Puma threads + Sidekiq threads at most 5). In single mode Puma calls
    `after_stopped` inside its signal trap, where Ruby forbids `Mutex#synchronize`, so Sidekiq's `stop` runs in a
-   thread of its own. **Stopping fits in Render's shutdown delay** (SIGTERM, then SIGKILL after 30 s,
-   `maxShutdownDelaySeconds` in `render.yaml`): Puma gives open requests 5 s (`force_shutdown_after`), Sidekiq's
-   running jobs get 15 s (`config[:timeout]`), and the thread that stops Sidekiq is joined for at most 20 s, which
-   also covers Sidekiq putting unfinished jobs back in Redis. At most 25 s. If the stop hangs, a warning is logged
-   and the process exits anyway. Puma listens on Render's `PORT` directly (`dockerCommand: ./bin/rails server`): Thruster
-   would listen on its own port.
+   thread of its own. **Stopping fits in Render's shutdown delay**: SIGTERM, then SIGKILL after 30 s, Render's
+   default, which the Free plan cannot change (`maxShutdownDelaySeconds` is refused on free services). Puma gives
+   open requests 5 s (`force_shutdown_after`), Sidekiq's running jobs get 15 s (`config[:timeout]`), and the thread
+   that stops Sidekiq is joined for at most 20 s, which also covers Sidekiq putting unfinished jobs back in Redis.
+   At most 25 s. If the stop hangs, a warning is logged and the process exits anyway. Puma listens on Render's
+   `PORT` directly (`dockerCommand: ./bin/rails server`): Thruster would listen on its own port.
 3. **One database.** Solid Cache and Solid Cable each wanted a database of their own; both gems are removed. Action
    Cable uses `async` (nothing broadcasts yet), and `Rails.cache` moves to Redis.
 4. **Neon's direct connection for everything.** `DATABASE_URL` is the direct URL (no `-pooler`), with the database

@@ -230,6 +230,11 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
 - Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
   and the footer links
 - Automated accessibility checks in CI (`axe-core-rspec` on the main pages)
+- Validate `render.yaml` in CI. `render blueprints validate` (Render CLI) authenticates with a token, so CI would need
+  a `RENDER_API_KEY` secret; the offline JSON schema (`https://render.com/schema/render.yaml.json`) checks only the
+  structure and would not have caught a plan rule such as "max shutdown delay is not supported for free tier
+  services" (the first Blueprint's error, 2026-12-12: the file with that error passes the schema, checked by hand).
+  Not done in v1.0: no secret in CI for this
 - Booking page: a screen reader does not announce the "less than 2 hours away, cannot be cancelled online" notice
   (BR-030) when the "booking" Turbo Frame shows the chosen time. The Confirm button already points to it with
   `aria-describedby` (read when the button gets focus); what is missing is a live region (`role="status"`) so it is
