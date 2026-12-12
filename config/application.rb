@@ -18,6 +18,9 @@ require "action_cable/engine"
 # you've limited to :test, :development, or :production.
 Bundler.require(*Rails.groups)
 
+require_relative "cloudflare_ips"
+require_relative "forwarded_for_warning"
+
 module Previsit
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
@@ -63,6 +66,15 @@ module Previsit
     # BR-070, ADR-0004: the UI is in English and Vietnamese. Only these two locales are accepted.
     config.i18n.available_locales = %i[en vi]
     config.i18n.default_locale = :en
+
+    # request.remote_ip behind Render's proxy and Cloudflare (ADR-0008): Rails' own trusted proxies (private ranges,
+    # where Render's load balancer is) plus Cloudflare's edges. Rails reads X-Forwarded-For from the right and skips
+    # trusted addresses, so remote_ip is the address Cloudflare itself added, never one a client wrote further left.
+    # A request from an address outside these lists is not a proxy: its X-Forwarded-For is ignored.
+    config.action_dispatch.trusted_proxies = ActionDispatch::RemoteIp::TRUSTED_PROXIES + CloudflareIps::RANGES
+    # Rails believes X-Forwarded-For even from an address that is not a proxy; on Render no request can arrive that
+    # way. A warning in the log if one ever does (config/forwarded_for_warning.rb).
+    config.middleware.insert_before ActionDispatch::RemoteIp, ForwardedForWarning, config.action_dispatch.trusted_proxies
 
     # The app has no image uploads, and image_processing was removed in PR #16.
     # Without this, Rails tries the default :vips processor and logs a warning at boot.
