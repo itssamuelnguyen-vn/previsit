@@ -73,7 +73,28 @@ no data across a restart. Neon Free (PostgreSQL) gives 100 CU-hours a month per 
   reset, demo sign in and summary Retry are then not limited. A warning is logged each time
   (`ProductionCache: increment failed (...)`), with the error class only, because a rate limit key can hold an
   email address (BR-061). Accepted for a demo with fake data; the alternative, refusing every request while Redis
-  is down, would take the whole site down with it. With few, short-lived keys, 25 MB is far away.
+  is down, would take the whole site down with it. With few, short-lived keys, 25 MB is far away. **Not what
+  happened on 2026-12-12** (next point): no `ProductionCache` line was logged; Redis answered.
+- **The client's IP behind Cloudflare (found 2026-12-12).** Render puts Cloudflare in front of every web service.
+  Rails trusted only private proxy addresses, so `request.remote_ip` was the Cloudflare edge, not the visitor. The
+  advisor sent 13 wrong passwords in a few seconds, all answered 422, none limited: the log showed them arriving
+  "for" `162.158.162.146` and `.147` in turn, so each edge had its own count and neither passed 10. It also put
+  every visitor behind one edge into one count. Found by searching the Render log for `ProductionCache` (nothing:
+  Redis was fine) and `Started POST "/en/session"` (the IP after "for" changed between tries). **Fix:** Cloudflare's
+  published ranges (`config/cloudflare_ips.rb`, with the source and the date fetched) are **added** to Rails'
+  trusted proxies, which keep the private ranges where Render's load balancer is. Rails reads `X-Forwarded-For`
+  from the right and skips trusted addresses, so `remote_ip` is the address Cloudflare added itself; an entry a
+  client writes further left is never reached. `spec/requests/rate_limits_spec.rb` sends 11 tries through two
+  edges to each limited form; `script/check_rate_limits.sh` does the same against production (`docs/release.md`).
+  - **An outdated list fails safe.** Requests through a Cloudflare range missing from the list count per edge, as
+    before the fix (limits too loose, and shared by the visitors behind that edge); a missing range never lets a
+    visitor choose their IP. The list is checked again before every release.
+  - **Rails believes `X-Forwarded-For` from anyone.** It does not check that `REMOTE_ADDR` is a proxy, so a request
+    that reached Puma directly could name its own IP. On Render none can: every request crosses Render's load
+    balancer and Cloudflare, which adds the real address on the right. A warning is logged if such a request ever
+    arrives (`ForwardedForWarning:`, `config/forwarded_for_warning.rb`, the event only, never an IP). Dropping
+    `X-Forwarded-For` from such requests is in the PRD "Later" list: when that warning appears, or before moving to
+    another host (Hetzner).
 - **Neon's quota.** 100 CU-hours a month is about 400 hours at 0.25 CU. Scale to zero keeps the demo well under
   it; Rails closes idle connections after 5 minutes, so they do not keep the compute awake. If the quota runs out,
   the database stops until the next month.
