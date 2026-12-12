@@ -13,7 +13,7 @@ RSpec.describe RegistrationsMailer, type: :mailer do
 
     it "goes to the new account from the PreVisit address", :aggregate_failures do
       expect(mail.to).to eq([ "new@example.com" ])
-      expect(mail.from).to eq([ "itssamuelnguyen@gmail.com" ])
+      expect(mail.from).to eq([ "no-reply@mail.previsit.io.vn" ]) # ADR-0009: the sending subdomain, never a personal address
     end
 
     it "has the subject in Vietnamese, then English" do
