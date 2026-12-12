@@ -45,12 +45,21 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 if ENV["SIDEKIQ_EMBED"] == "1"
   raise "SIDEKIQ_EMBED=1 needs Puma in single mode: leave WEB_CONCURRENCY unset or 1" if Integer(ENV.fetch("WEB_CONCURRENCY", 1)) > 1
 
+  # Stopping must end within Render's shutdown delay: SIGTERM, then SIGKILL 30 s later (render.yaml
+  # maxShutdownDelaySeconds). Budget: Puma gives open requests 5 s, then Sidekiq's running jobs get 15 s; the
+  # join's 20 s also covers Sidekiq putting unfinished jobs back in Redis. At most 25 s. A job cut off here, or one
+  # lost with Redis, is picked up by VisitSummary.requeue_stale! at the next boot (BR-052, ADR-0008).
+  force_shutdown_after 5
+  sidekiq_timeout = 15
+  stop_join_timeout = 20
+
   sidekiq = nil
 
   after_booted do
     sidekiq = Sidekiq.configure_embed do |config|
       config.queues = %w[default] # every job and deliver_later use Active Job's default queue
       config.concurrency = Integer(ENV.fetch("SIDEKIQ_CONCURRENCY", 1))
+      config[:timeout] = sidekiq_timeout
     end
     sidekiq.run
 
@@ -63,8 +72,16 @@ if ENV["SIDEKIQ_EMBED"] == "1"
     end
   end
 
-  # Waits for the running jobs (up to Sidekiq's timeout, 25 s) and puts back the unfinished ones. In single mode Puma
-  # runs this hook inside its signal trap, where Ruby forbids Mutex#synchronize (ThreadError "can't be called from
-  # trap context"), and Sidekiq's stop takes locks: so it runs in a thread of its own, joined.
-  after_stopped { Thread.new { sidekiq&.stop }.join }
+  # Waits for the running jobs (up to sidekiq_timeout) and puts back the unfinished ones. In single mode Puma runs
+  # this hook inside its signal trap, where Ruby forbids Mutex#synchronize (ThreadError "can't be called from trap
+  # context"), and Sidekiq's stop and the logger take locks: so the work runs in a thread of its own. The inner
+  # join has a time limit: a stop that hangs is logged and left behind, and the process exits before SIGKILL.
+  after_stopped do
+    Thread.new do
+      stopper = Thread.new { sidekiq&.stop }
+      next if stopper.join(stop_join_timeout)
+
+      Rails.logger.warn("Sidekiq did not stop within #{stop_join_timeout} s; exiting anyway (requeue_stale! recovers lost summaries at boot)")
+    end.join
+  end
 end

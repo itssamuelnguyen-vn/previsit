@@ -323,6 +323,37 @@ RSpec.describe "Doctor appointments", type: :request do
         expect(SummarizeIntakeFormJob).to have_been_enqueued.once
       end
 
+      # BR-052 (v0.13): all 4 calls used is not a dead end. Retry starts a new count, so the job really calls the LLM
+      # again instead of failing at once with "unavailable" (SummarizeIntakeFormJob#out_of_calls).
+      context "when all 4 LLM calls of the summary are used" do
+        let(:writer) { instance_double(VisitSummaryWriter, call: VisitSummaryWriter::Result.new(text: "• The patient coughs at night.", output_tokens: 9)) }
+
+        before { allow(VisitSummaryWriter).to receive(:new).and_return(writer) }
+
+        def form_with_story = form_for(appointment, other_notes: "Ho nhiều về đêm")
+
+        it "BR-052: Retry on a failed summary starts a new count, and the job calls the LLM again", :aggregate_failures do
+          summary = create(:visit_summary, :failed, error_code: "rate_limited", llm_calls: 4, intake_form: form_with_story)
+
+          perform_enqueued_jobs { retry_summary }
+
+          expect(writer).to have_received(:call).once
+          expect(summary.reload).to have_attributes(status: "ready", llm_calls: 1, error_code: nil)
+        end
+
+        it "BR-052: offers Retry on a summary stuck pending with no call left (its job was lost), and Retry works", :aggregate_failures do
+          summary = create(:visit_summary, llm_calls: 4, intake_form: form_with_story)
+          travel 11.minutes
+          get schedule_appointment_path(appointment)
+          expect(html.at_css("#ai-summary form")).to be_present
+
+          perform_enqueued_jobs { retry_summary }
+
+          expect(writer).to have_received(:call).once
+          expect(summary.reload).to have_attributes(status: "ready", llm_calls: 1)
+        end
+      end
+
       # 2) Two tabs: Try again pressed in an old tab after the summary became ready. The notice says what is true now.
       it "leaves a ready summary alone and says it is already there (EN, VI)", :aggregate_failures do
         summary_for(appointment, :ready)
