@@ -1,8 +1,14 @@
 require "active_support/core_ext/integer/time"
 
-# APP_URL (PRD F-08): the one public address of the app, for mailer links and the allowed Host header. Required,
-# except while the Docker image is built (assets:precompile runs with SECRET_KEY_BASE_DUMMY and no environment).
-APP_URL = URI(ENV.fetch("APP_URL") { ENV["SECRET_KEY_BASE_DUMMY"] ? "https://build.invalid" : raise(KeyError, "APP_URL is not set") })
+# APP_URL (PRD F-08): the one public address of the app, for mailer links and the allowed Host header. When it is not
+# set, Render's own address (RENDER_EXTERNAL_URL, https://<service>.onrender.com, set by Render on every web
+# service): the first deploy needs no guess of that address, and the owner's domain later is APP_URL (M4). Only one
+# of them is ever allowed, never both. Required, except while the Docker image is built (assets:precompile runs with
+# SECRET_KEY_BASE_DUMMY and no environment).
+APP_URL = URI(
+  ENV["APP_URL"].presence || ENV["RENDER_EXTERNAL_URL"].presence ||
+    (ENV["SECRET_KEY_BASE_DUMMY"] ? "https://build.invalid" : raise(KeyError, "APP_URL is not set (nor RENDER_EXTERNAL_URL)"))
+)
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
