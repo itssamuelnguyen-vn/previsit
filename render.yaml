@@ -23,6 +23,9 @@ services:
     # "./bin/rails server".
     dockerCommand: ./bin/rails server
     healthCheckPath: /up
+    # SIGTERM, then SIGKILL after this many seconds. Written out (30 is Render's default) because config/puma.rb's
+    # stop budget (at most 25 s) is sized to fit under it: change both together.
+    maxShutdownDelaySeconds: 30
     envVars:
       - key: APP_URL # https://<the owner's domain>, PRD F-08
         sync: false
