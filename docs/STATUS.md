@@ -286,7 +286,7 @@
   | # | Must v1.0 | Size | Day |
   |---|---|---|---|
   | M6 | Public repository: gitleaks scan of the whole history (**done 2026-12-11: no leaks**, no key or `.env` file ever committed; `.gitleaks.toml`, `docs/release.md` "Secret scan"), the machine path out of `docs/design/README.md` | S | 11 |
-  | M1 | **Done in PR #62 (merged 2026-12-11).** Stop budget for Render's 30 s shutdown delay added on 2026-12-12 (PR after #62). Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
+  | M1 | **Done in PR #62 (merged 2026-12-11).** Stop budget for Render's 30 s shutdown delay added in PR #63 (2026-12-12). Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
   | M2 | **Done in PR #62 (merged 2026-12-11).** `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
   | M3 | First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
   | M4 | Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
