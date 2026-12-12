@@ -230,6 +230,12 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
 - Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
   and the footer links
 - Automated accessibility checks in CI (`axe-core-rspec` on the main pages)
+- Drop `X-Forwarded-For` from a request whose `REMOTE_ADDR` is not a trusted proxy (a middleware before
+  `ActionDispatch::RemoteIp`; Rails believes the header from anyone). Not needed on Render, where every request
+  crosses Cloudflare (ADR-0008). Do it when the `ForwardedForWarning` line appears in the log, or before moving to
+  another host (Hetzner)
+- A sign-in rate limit per email address, on top of the one per IP. Left out on purpose (owner, 2026-12-12): anyone
+  could then lock another person out by typing wrong passwords for their address
 - Validate `render.yaml` in CI. `render blueprints validate` (Render CLI) authenticates with a token, so CI would need
   a `RENDER_API_KEY` secret; the offline JSON schema (`https://render.com/schema/render.yaml.json`) checks only the
   structure and would not have caught a plan rule such as "max shutdown delay is not supported for free tier

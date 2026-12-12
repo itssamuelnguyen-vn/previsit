@@ -53,6 +53,19 @@ A merge commit keeps the commits of `develop` as they are, and the merge commit 
    `git cat-file -t v0.2.0` prints `tag`, and `git rev-list -n1 v0.2.0` is the merge commit.
 6. Update `STATUS.md` (Done: the release) in the next PR to `develop`.
 
+## Production checks
+
+Run before every release and after any change to proxies, the cache or the host (ADR-0008):
+
+1. **Cloudflare's ranges.** Compare `config/cloudflare_ips.rb` with https://www.cloudflare.com/ips-v4 and
+   https://www.cloudflare.com/ips-v6; on a difference, update the list and `FETCHED_ON` in a PR.
+2. **Rate limits.** From your own machine (afterwards your IP is refused on these forms for 3 minutes):
+   `script/check_rate_limits.sh https://previsit-18hg.onrender.com`. It sends 11 tries to sign in, sign up,
+   password reset and demo sign in; each line must say `PASS` (the 11th try refused, none of the first 10). It needs
+   no secret and creates no account.
+3. **The Render log** for the time of the check: no `ProductionCache` line (the cache failed and the limits were
+   open) and no `ForwardedForWarning` line (a request named its own IP).
+
 ## Credentials
 
 API keys never go to Git, **not even encrypted**: the repository will be public. (Owner's rule, 2026-12-10.)
