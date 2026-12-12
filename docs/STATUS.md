@@ -288,7 +288,7 @@
   | M6 | Public repository: gitleaks scan of the whole history (**done 2026-12-11: no leaks**, no key or `.env` file ever committed; `.gitleaks.toml`, `docs/release.md` "Secret scan"), the machine path out of `docs/design/README.md` | S | 11 |
   | M1 | **Done in PR #62 (merged 2026-12-11).** Stop budget for Render's 30 s shutdown delay added in PR #63 (2026-12-12). Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
   | M2 | **Done in PR #62 (merged 2026-12-11).** `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
-  | M3 | **Live on 2026-12-12: https://previsit-18hg.onrender.com, checked by the advisor on 2026-12-12:** patient → intake form → AI summary (Sidekiq inside Puma + Gemini) → doctor passes; Schedule, VI/EN, `/sidekiq` 404 pass. **Failed: the sign-in rate limit does not work in production** (13 wrong passwords in a few seconds, all 422, none limited); fixed before M4. PRs #64 (render.yaml from `develop`, CI-gated deploys, seeds at boot), #65 (Free refuses `maxShutdownDelaySeconds`), #66 (Render's `dockerCommand` replaces the ENTRYPOINT; Render sets `WEB_CONCURRENCY=1`, forced back to single mode). First boot: entrypoint 14 s (seeds 2.8 s), then Puma listening about 8 s later. First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
+  | M3 | **Live on 2026-12-12: https://previsit-18hg.onrender.com, checked by the advisor on 2026-12-12:** patient → intake form → AI summary (Sidekiq inside Puma + Gemini) → doctor passes; Schedule, VI/EN, `/sidekiq` 404 pass. The sign-in rate limit failed that check (13 wrong passwords, none limited): `remote_ip` was Cloudflare's edge. **Fixed in PR #68** (Cloudflare's ranges as trusted proxies, ADR-0008); `script/check_rate_limits.sh` gave 4 PASS on production, and the advisor confirmed it on 2026-12-12 (tries 1-10: 422, tries 11-12: "Too many tries"). PRs #64 (render.yaml from `develop`, CI-gated deploys, seeds at boot), #65 (Free refuses `maxShutdownDelaySeconds`), #66 (Render's `dockerCommand` replaces the ENTRYPOINT; Render sets `WEB_CONCURRENCY=1`, forced back to single mode). First boot: entrypoint 14 s (seeds 2.8 s), then Puma listening about 8 s later. First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
   | M4 | Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
   | M5 | Nightly demo reset: deletes **everything**, visitors' own accounts too, then seeds again; a rake task run by a GitHub Actions schedule (no HTTP endpoint). Said on the sign-up page and the privacy page. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
   | M8 | PRD F-08, trimmed (owner, 2026-12-11): `noindex` by default with the allowlist, title and description, basic Open Graph with `public/icon.png` | S–M | 14 |
@@ -321,14 +321,13 @@
 
 ## Next 3 tasks
 
-1. **High priority, before M4:** the rate limits do not work in production (advisor, 2026-12-12: 13 sign-in
-   attempts with a wrong password, none limited). Find the cause (cache fail-open, `REDIS_URL`, or the IP key behind
-   Render's proxy), fix it, check every limited action (sign in, sign up, password reset, demo sign in), and add a
-   check that can be run again on production (`docs/release.md`).
-2. M4: Resend through its HTTP API with the owner's domain; then `APP_URL` = the domain in the Render dashboard (it
-   replaces `RENDER_EXTERNAL_URL`, so the onrender.com address stops answering). Also `MAILER_FROM`.
-3. M5: the nightly reset (rake task + GitHub Actions schedule, Neon's direct URL as a GitHub secret). Changing
+1. M4: Resend through its HTTP API (code first; the owner then buys the domain on Cloudflare, adds it to Resend and
+   Render, and types `RESEND_API_KEY` and `APP_URL` in the Render dashboard). Then `APP_URL` = the domain: it
+   replaces `RENDER_EXTERNAL_URL`, so the onrender.com address stops answering. Also `MAILER_FROM`.
+2. M5: the nightly reset (rake task + GitHub Actions schedule, Neon's direct URL as a GitHub secret). Changing
    `DEMO_PASSWORD` needs it: the seeds never update an existing account.
+3. M8 (F-08 trimmed) and M9 (privacy page). Before the release: `docs/release.md` "Production checks" (Cloudflare's
+   ranges, `script/check_rate_limits.sh`, the two log lines).
 
 ## Milestones
 
