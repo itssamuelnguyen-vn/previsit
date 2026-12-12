@@ -16,7 +16,9 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: main # deploys come from released code only (docs/release.md)
+    # develop until v1.0.0, then main (docs/release.md, "Deploys"). Deploys only after the commit's GitHub checks pass.
+    branch: develop
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     # Puma straight on Render's PORT, without Thruster: Thruster listens on its own port and expects Puma on 3000,
     # while Render routes to PORT. bin/docker-entrypoint runs db:prepare first, because the command ends with
@@ -27,8 +29,8 @@ services:
     # stop budget (at most 25 s) is sized to fit under it: change both together.
     maxShutdownDelaySeconds: 30
     envVars:
-      - key: APP_URL # https://<the owner's domain>, PRD F-08
-        sync: false
+      # APP_URL is not declared here: unset, the app uses RENDER_EXTERNAL_URL (config/environments/production.rb).
+      # With the owner's domain (M4), it is added in the dashboard: https://<the domain>, PRD F-08.
       - key: DATABASE_URL # Neon's direct connection string, with the database name (config/database.yml)
         sync: false
       - key: GEMINI_API_KEY # optional: without it every summary fails with not_configured (BR-052)
@@ -48,3 +50,7 @@ services:
         value: "3"
       - key: DEMO_LOGIN # "Try as a patient / doctor" on the public demo with fake data (BR-060)
         value: "1"
+      - key: SEED_DEMO # db/seeds.rb at every boot: adds missing demo data, never deletes (bin/docker-entrypoint)
+        value: "1"
+      - key: DEMO_PASSWORD # the seeded demo accounts' password; not previsit-demo-2026, which is in this public repository
+        sync: false
