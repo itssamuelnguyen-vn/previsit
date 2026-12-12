@@ -1,6 +1,9 @@
 # Fake demo data (BR-002: doctor accounts come only from this script in v1.0).
 # Safe to run many times: records are found by email first and created only when missing.
-# Existing records are not updated, so changing a value here does not change rows that already exist.
+# Existing records are not updated, so changing a value here does not change rows that already exist. Nothing is
+# ever deleted. In production it runs at every boot (bin/docker-entrypoint, SEED_DEMO=1).
+# A new DEMO_PASSWORD therefore reaches only accounts created after it: the existing demo accounts keep the old one
+# until the data is reset (M5, the nightly reset).
 #
 # Production runs only on purpose: SEED_DEMO=1 DEMO_PASSWORD=... bin/rails db:seed
 
@@ -8,6 +11,8 @@ if Rails.env.production? && ENV["SEED_DEMO"] != "1"
   puts "Seeds skipped in production. Set SEED_DEMO=1 (and DEMO_PASSWORD) to load demo data."
   return
 end
+
+seeds_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
 DEMO_PASSWORD =
   if Rails.env.production?
@@ -121,4 +126,4 @@ ActiveRecord::Base.transaction do
 end
 
 puts "Seeds: #{User.doctor.count} doctors (#{DoctorProfile.count} profiles), #{User.patient.count} patients, " \
-     "#{VisitSummary.count} AI summaries."
+     "#{VisitSummary.count} AI summaries, in #{(Process.clock_gettime(Process::CLOCK_MONOTONIC) - seeds_started).round(2)} s."
