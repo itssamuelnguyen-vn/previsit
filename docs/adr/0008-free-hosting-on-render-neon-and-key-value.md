@@ -29,7 +29,11 @@ no data across a restart. Neon Free (PostgreSQL) gives 100 CU-hours a month per 
    open requests 5 s (`force_shutdown_after`), Sidekiq's running jobs get 15 s (`config[:timeout]`), and the thread
    that stops Sidekiq is joined for at most 20 s, which also covers Sidekiq putting unfinished jobs back in Redis.
    At most 25 s. If the stop hangs, a warning is logged and the process exits anyway. Puma listens on Render's
-   `PORT` directly (`dockerCommand: ./bin/rails server`): Thruster would listen on its own port.
+   `PORT` directly (`dockerCommand: ./bin/docker-entrypoint ./bin/rails server`): Thruster would listen on its own
+   port. The command names the entrypoint itself because Render's `dockerCommand` replaces the image's ENTRYPOINT
+   (first deploy, 2026-12-12: `db:prepare` and the seeds never ran). Single mode is forced (`workers 0` in
+   `config/puma.rb`, `WEB_CONCURRENCY=0` in `render.yaml`): Render sets `WEB_CONCURRENCY=1`, which Puma reads as
+   cluster mode with one worker, so Sidekiq ran in the master and requests in the worker (same deploy).
 3. **One database.** Solid Cache and Solid Cable each wanted a database of their own; both gems are removed. Action
    Cable uses `async` (nothing broadcasts yet), and `Rails.cache` moves to Redis.
 4. **Neon's direct connection for everything.** `DATABASE_URL` is the direct URL (no `-pooler`), with the database

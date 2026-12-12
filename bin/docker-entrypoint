@@ -1,7 +1,10 @@
 #!/bin/bash -e
 
 # If running the rails server then create or migrate existing database
-if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+# Render's dockerCommand replaces the image's ENTRYPOINT (seen on the first deploy: no line from this script), so
+# render.yaml calls this script itself. The guard keeps it to one run if both ever apply.
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ] && [ -z "${PREVISIT_DB_PREPARED}" ]; then
+  export PREVISIT_DB_PREPARED=1
   # SEED_DEMO=1 (render.yaml): the demo data is added at every boot, in the same Rails process as db:prepare (one
   # boot of Rails, not two). db/seeds.rb only adds what is missing and never deletes (find_or_create_by!), so a
   # visitor's bookings stay; the nightly reset (M5) is what deletes. Render Free boots at every wake-up, so the time

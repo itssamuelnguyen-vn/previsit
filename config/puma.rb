@@ -43,7 +43,12 @@ pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 # process with no workers: after_booted runs in that process, which serves requests too, and with workers it would
 # run in the parent, which serves nothing. Sidekiq's advice: Puma threads + Sidekiq threads at most 5.
 if ENV["SIDEKIQ_EMBED"] == "1"
-  raise "SIDEKIQ_EMBED=1 needs Puma in single mode: leave WEB_CONCURRENCY unset or 1" if Integer(ENV.fetch("WEB_CONCURRENCY", 1)) > 1
+  # Single mode on purpose, whatever the host sets. Puma takes WEB_CONCURRENCY as its number of workers, and 1 is
+  # cluster mode with one worker, not single mode: on Render, Sidekiq then ran in the master while requests ran in
+  # the worker. More than 1 is refused loudly: someone wants more processes, and this setup cannot give them.
+  raise "SIDEKIQ_EMBED=1 needs Puma in single mode: WEB_CONCURRENCY must be unset, 0 or 1" if Integer(ENV.fetch("WEB_CONCURRENCY", "").presence || 0) > 1
+
+  workers 0
 
   # Stopping must end within Render's shutdown delay: SIGTERM, then SIGKILL 30 s later (Render's default; the Free
   # plan cannot change it, see render.yaml). Budget: Puma gives open requests 5 s, then Sidekiq's running jobs get 15 s; the
