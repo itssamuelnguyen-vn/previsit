@@ -255,7 +255,7 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
     the doctor and the day lost)
   - Return after sign in by role: a page stored before sign in that the signed-in role cannot open (a doctor page
     for a patient, or the other way) should lead to the role's start page, not to an error
-  - The static 400 and 406 pages in both languages like 404, 422 and 500, and the right `lang` on every error page
+  - The static 400 page in both languages like 404, 422 and 500 (the 406 page was removed with `allow_browser`, 2026-12-12), and the right `lang` on every error page
   - The development error page, when Turbo shows it inside the current page (a Turbo visit or form that gets an
     error, Turbo's ErrorRenderer), keeps that page's CSP, which blocks its `onclick` buttons; opened directly it
     works. Development only. (The production error pages' inline styles are allowed by hash since the v0.2 release

@@ -268,6 +268,13 @@
   needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
   current medicines and allergies at 500 characters (they go to the LLM).
 
+- `allow_browser versions: :modern` removed (2026-12-12, owner's request after a 406 in Messenger on iOS): it blocks
+  every browser below Safari 17.2 / Chrome 120, so any phone on iOS 17.1 or older, or an Android WebView below
+  Chrome 120, got "Your browser is not supported", in-app browsers (Messenger, Zalo, LinkedIn, ...) and plain Safari
+  alike. In-app browsers report the iOS version (iOS) or the WebView's Chrome version (Android). The app needs no
+  feature the block protected (plain HTML forms); an old browser gets a plainer page instead (Tailwind 4 targets
+  Safari 16.4+, Chrome 111+). `spec/requests/browsers_spec.rb`: 17 User-Agents, 7 of them refused before.
+
 ## In progress
 
 - **v1.0, due 2026-12-20.** Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
