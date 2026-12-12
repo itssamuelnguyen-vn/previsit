@@ -1,6 +1,9 @@
 # Fake demo data (BR-002: doctor accounts come only from this script in v1.0).
 # Safe to run many times: records are found by email first and created only when missing.
-# Existing records are not updated, so changing a value here does not change rows that already exist.
+# Existing records are not updated, so changing a value here does not change rows that already exist. Nothing is
+# ever deleted. In production it runs at every boot (bin/docker-entrypoint, SEED_DEMO=1).
+# A new DEMO_PASSWORD therefore reaches only accounts created after it: the existing demo accounts keep the old one
+# until the data is reset (M5, the nightly reset).
 #
 # Production runs only on purpose: SEED_DEMO=1 DEMO_PASSWORD=... bin/rails db:seed
 
@@ -8,6 +11,8 @@ if Rails.env.production? && ENV["SEED_DEMO"] != "1"
   puts "Seeds skipped in production. Set SEED_DEMO=1 (and DEMO_PASSWORD) to load demo data."
   return
 end
+
+seeds_started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
 DEMO_PASSWORD =
   if Rails.env.production?
@@ -64,7 +69,7 @@ ActiveRecord::Base.transaction do
   end
 end
 
-# v0.2: demo appointments for Lan Pham's appointment page, in every summary state, so it can be shown with no API
+# v0.2: demo appointments for Lan Pham's appointment page, ready and failed, so it can be shown with no API
 # key. Times are counted from today (two and three days ahead, 07:00 to 08:30, apart from the free times). patient1,
 # the demo login, gets 2 upcoming appointments so a visitor can still book a third (BR-022); patient2, background
 # data only, gets the maximum of 3. Run
@@ -88,10 +93,10 @@ DEMO_APPOINTMENTS = [
     answers: { main_symptom: "Sore throat and a dry cough", symptom_start: "1_3_days", severity: 3,
                current_medicines: "Honey and warm water", allergies: "" },
     content: "" },
-  { days: 2, time: "08:00", patient: "patient2@example.com", summary: :pending, locale: "en",
+  { days: 2, time: "08:00", patient: "patient2@example.com", summary: :failed, error_code: "timeout", locale: "en",
     answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4,
                other_notes: "It started after I changed my washing powder. It itches more at night." } },
-  { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, locale: "vi",
+  { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, error_code: "rate_limited", locale: "vi",
     answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6,
                other_notes: "Tôi làm việc với máy tính cả ngày, chiều nào cũng đau đầu, nghỉ một lúc thì đỡ." } },
   { days: 3, time: "07:30", patient: "patient1@example.com", summary: nil } # booked, no form yet
@@ -112,13 +117,12 @@ ActiveRecord::Base.transaction do
     form = IntakeForm.create!(appointment: appointment, locale: demo[:locale], **demo[:answers])
     case demo[:summary]
     when :ready then VisitSummary.create!(intake_form: form, status: "ready", content: demo[:content])
-    when :failed then VisitSummary.create!(intake_form: form, status: "failed", error_code: "rate_limited")
-    when :pending
-      # Waiting for more than 10 minutes, as if its job was lost: the page offers "Try again" (BR-052).
-      VisitSummary.create!(intake_form: form).update_columns(updated_at: 15.minutes.ago)
+    # Failed after all 4 calls, so the page offers "Try again" (BR-052). Never pending: in production the seeds run
+    # at every boot, and VisitSummary.requeue_stale! would send a stale pending one to Gemini by itself.
+    when :failed then VisitSummary.create!(intake_form: form, status: "failed", error_code: demo[:error_code], llm_calls: 4)
     end
   end
 end
 
 puts "Seeds: #{User.doctor.count} doctors (#{DoctorProfile.count} profiles), #{User.patient.count} patients, " \
-     "#{VisitSummary.count} AI summaries."
+     "#{VisitSummary.count} AI summaries, in #{(Process.clock_gettime(Process::CLOCK_MONOTONIC) - seeds_started).round(2)} s."

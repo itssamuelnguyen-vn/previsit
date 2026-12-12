@@ -25,7 +25,7 @@ RSpec.describe "db/seeds.rb" do
 
     def summaries = VisitSummary.where(intake_form: IntakeForm.where(appointment: appointments))
 
-    it "creates 5 appointments with Lan Pham: summaries ready (VI with a red flag, EN), pending, failed, and one with no form",
+    it "creates 5 appointments with Lan Pham: summaries ready (VI with a red flag, EN), two failed, and one with no form",
        :aggregate_failures do
       load_seeds
 
@@ -34,8 +34,8 @@ RSpec.describe "db/seeds.rb" do
 
       ready = summaries.ready.includes(:intake_form)
       expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en")
-      expect(summaries.failed.pluck(:error_code)).to eq([ "rate_limited" ])
-      expect(summaries.pending.sole).to be_retriable # waited more than 10 minutes: Try again is offered
+      expect(summaries.failed.pluck(:error_code)).to contain_exactly("rate_limited", "timeout")
+      expect(summaries.failed).to all(be_retriable) # Try again is offered on the demo
     end
 
     # BR-053, v0.2 format: the digest line is made by code; the AI text is only "•" points from the patient's story.
@@ -66,6 +66,15 @@ RSpec.describe "db/seeds.rb" do
 
     it "enqueues no summary job, so it never calls the LLM" do
       expect { load_seeds }.not_to have_enqueued_job(SummarizeIntakeFormJob)
+    end
+
+    # Production runs the seeds at every boot (bin/docker-entrypoint), then requeue_stale! (config/puma.rb).
+    it "BR-052: leaves no pending summary, so the boot requeue never sends a seeded one to the LLM", :aggregate_failures do
+      load_seeds
+      travel 1.hour
+
+      expect(summaries.pending).to be_empty
+      expect { VisitSummary.requeue_stale! }.not_to have_enqueued_job(SummarizeIntakeFormJob)
     end
   end
 
