@@ -31,8 +31,11 @@ services:
     # most 25 s) is sized to fit under those 30 s. On a paid plan the delay can be set here; change both together.
     envVars:
       # APP_URL is not declared here: unset, the app uses RENDER_EXTERNAL_URL (config/environments/production.rb).
-      # With the owner's domain (M4), it is added in the dashboard: https://<the domain>, PRD F-08.
+      # With the owner's domain (M4) it is added in the dashboard, https://previsit.io.vn (PRD F-08); the
+      # onrender.com address then redirects there (config/canonical_host.rb).
       - key: DATABASE_URL # Neon's direct connection string, with the database name (config/database.yml)
+        sync: false
+      - key: RESEND_API_KEY # sending-only key for mail.previsit.io.vn (ADR-0009); without it emails are dropped, logged
         sync: false
       - key: GEMINI_API_KEY # optional: without it every summary fails with not_configured (BR-052)
         sync: false

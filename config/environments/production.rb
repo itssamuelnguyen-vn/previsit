@@ -68,14 +68,7 @@ Rails.application.configure do
   # Mailer links use APP_URL, never the request's Host header (PRD F-08). ApplicationMailer adds the locale.
   config.action_mailer.default_url_options = { host: APP_URL.host, protocol: APP_URL.scheme }
 
-  # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
-  # config.action_mailer.smtp_settings = {
-  #   user_name: Rails.application.credentials.dig(:smtp, :user_name),
-  #   password: Rails.application.credentials.dig(:smtp, :password),
-  #   address: "smtp.example.com",
-  #   port: 587,
-  #   authentication: :plain
-  # }
+  # No SMTP: Render Free blocks its ports. Email goes through Resend's HTTP API (delivery_method below, ADR-0009).
 
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
@@ -91,4 +84,14 @@ Rails.application.configure do
   # from a host an attacker chose. The health check reaches /up through the host's own address: not checked.
   config.hosts = [ APP_URL.host ]
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
+  # Render's own onrender.com address and www lead to APP_URL with a 301, before the host check refuses them
+  # (config/canonical_host.rb). With no custom domain yet, APP_URL is Render's address: only www is an alias.
+  require_relative "../canonical_host"
+  config.middleware.insert_before ActionDispatch::HostAuthorization, CanonicalHost,
+                                  canonical: APP_URL, aliases: CanonicalHost.aliases_for(APP_URL, ENV["RENDER_EXTERNAL_URL"])
+
+  # Email through Resend's HTTP API (ADR-0009, config/initializers/resend.rb). With no RESEND_API_KEY the app still
+  # runs: each email is dropped with a warning in the log.
+  config.action_mailer.delivery_method = ENV["RESEND_API_KEY"].present? ? :resend : :resend_not_configured
 end
