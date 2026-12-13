@@ -34,6 +34,37 @@ en:
     my_appointments: My appointments
     footer_note: PreVisit is a portfolio demo with fake data. The AI summary never gives a diagnosis.
     clinic_contact_html: "[DEMO] PreVisit Clinic · %{phone} · %{address}"
+    privacy: Privacy
+  privacy:
+    show:
+      title: Privacy
+      heading: Privacy
+      updated: "Last updated: 13 December 2026"
+      intro: PreVisit is a portfolio demo with fake data, not a real clinic. This page says what the demo stores, who processes it, and for how long. Please do not enter real personal or health information.
+      stored:
+        heading: What the demo stores
+        account: "Your account: your email address, and your password stored only as a bcrypt hash, never as written."
+        appointments: Your appointments, the answers in your intake forms, and the AI summaries made from them.
+        sessions: "For each sign-in: the name of your browser (user agent) and your IP address, kept with the session."
+        logs: "The host's logs: the IP address, page and time of each request, kept by Render for 7 days. Form answers, email addresses and passwords are never written to the logs."
+      processors:
+        heading: Who processes it
+        hosting: Render runs the app and Neon stores the database, both in Singapore. Requests reach Render through Cloudflare's network.
+        email: "Resend sends the app's emails (sign-up confirmation, password reset) from its Tokyo region. It receives your email address and the text of the email, and keeps a record of each email it sent for 30 days."
+        ai: "Google processes the AI summary, through the free tier of the Gemini API. It receives only what you write in \"In your own words\" on the intake form, and the form's language: never your name or email address. Google may use what it receives to improve its products."
+      cookies:
+        heading: Cookies
+        intro: "Two cookies, both needed for the site to work. No analytics, no advertising, no tracking."
+        session: Every visitor gets it on the first page. It holds a one-time code for the page's security policy (Content-Security-Policy) and short messages between pages. It is encrypted, holds no personal data, and is deleted when you close the browser.
+        sign_in: Set only when you sign in, so the site knows it is you. It stays until you sign out; after the nightly reset it no longer signs you in.
+      retention:
+        heading: How long it is kept
+        nightly: "Everything in the database, your account too, is deleted every night at about 3:00 (Vietnam time). Neon can still restore deleted data for up to 6 hours afterwards, from its history of changes."
+        rate_limits: "Counters that slow down repeated tries (sign in, sign up, password reset) are kept for at most 1 hour, by IP address, and on sign up also by email address."
+      contact:
+        heading: Questions
+        body: Ask on the project's GitHub page.
+        link: Open an issue on GitHub
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
