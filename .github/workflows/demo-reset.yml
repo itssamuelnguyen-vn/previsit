@@ -1,0 +1,58 @@
+name: Nightly demo reset
+
+# BR-064: every night, all data of the public demo is deleted, visitors' own accounts too, and the demo seeds are
+# loaded again, in one transaction (bin/rails demo:reset, app/services/demo_reset.rb).
+#
+# - 03:17 Vietnam time = 20:17 UTC (GitHub's cron is UTC). Off the hour on purpose: GitHub delays or drops many
+#   schedules at :00, when most of them start.
+# - "Run workflow" on the Actions tab runs it by hand.
+# - GitHub turns a scheduled workflow off after 60 days with no activity in the repository. Turn it on again on the
+#   Actions tab.
+# - Database only. The runner cannot reach Render's Key Value (ipAllowList: []), and the reset needs no Redis:
+#   REDIS_URL is not set. CI rehearses this run with Redis out of reach (ci.yml, job "test").
+# - Two secrets, typed by the owner on GitHub (docs/release.md, "Secrets"): DEMO_RESET_DATABASE_URL, Neon's direct
+#   connection (the same database as DATABASE_URL on Render), and DEMO_PASSWORD, the same value as on Render.
+on:
+  schedule:
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two resets at once; a second one waits for the first.
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      RAILS_ENV: production
+      BUNDLE_WITHOUT: development # as in the Dockerfile
+      # No cookie, token or encrypted value is made here, so no real secret key is needed, and no new secret is made.
+      SECRET_KEY_BASE_DUMMY: "1"
+      APP_URL: https://previsit.io.vn
+      SEED_DEMO: "1" # DemoReset refuses to run in production without it
+      DATABASE_URL: ${{ secrets.DEMO_RESET_DATABASE_URL }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+        with:
+          # The branch Render deploys, whatever branch "Run workflow" picks: main from v1.0.0 on (develop before),
+          # changed together with render.yaml (docs/release.md, "Deploys"). The schedule itself runs this file from
+          # the default branch, develop, so this line must be on develop.
+          ref: main
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Reset the demo database
+        run: bin/rails demo:reset

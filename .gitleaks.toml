@@ -1,0 +1,18 @@
+# gitleaks settings for this repository (docs/release.md, "Secret scan").
+# The default rules, plus one allowlist: the password that specs use for their test users.
+# It is not a real secret (CONVENTION.md 3.5, "TEST FIXTURE ONLY").
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Spec fixture password, not a real secret"
+condition = "AND"
+paths = ['''^spec/''']
+regexes = ['''^fixture-pass-123$''']
+
+[[allowlists]]
+description = "The wrong password the rate-limit check sends on purpose (docs/release.md, Production checks), not a secret"
+condition = "AND"
+paths = ['''^spec/requests/rate_limits_spec\.rb$''', '''^script/check_rate_limits\.sh$''']
+regexes = ['''^wrong-pass-123$''']

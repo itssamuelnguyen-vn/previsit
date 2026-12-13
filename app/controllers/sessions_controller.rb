@@ -13,7 +13,7 @@ class SessionsController < ApplicationController
         redirect_to after_authentication_url
       else
         # BR-008: only someone who knows the password gets here, so this reveals nothing to others.
-        RegistrationsMailer.confirmation(user).deliver_later
+        RegistrationsMailer.deliver_later_once(:confirmation, user)
         redirect_to check_email_registration_path, status: :see_other
       end
     else

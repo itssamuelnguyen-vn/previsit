@@ -9,7 +9,7 @@ class PasswordsController < ApplicationController
 
   def create
     if user = User.find_by(email_address: params[:email_address])
-      PasswordsMailer.reset(user).deliver_later
+      PasswordsMailer.deliver_later_once(:reset, user)
     end
 
     redirect_to new_session_path, notice: t(".sent")

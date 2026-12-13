@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-11
+**Last updated:** 2026-12-13
 
 ## Done
 
@@ -136,11 +136,12 @@
     `Appointment::AlreadyCancelled` and says "This appointment was already cancelled." instead of a second
     success (spec); on a phone the date block stays left of the text.
 
-## In progress
-
-- **v0.2: intake form, AI pre-visit summary, the doctor's appointment page.** Target 2026-12-13 (kept: when late,
-  cut scope, not time). Planned on 2026-12-10, right after the v0.1.0 release: 3 working days left
-  (11, 12, 13 December), one PR per day, release `v0.2.0` on 13 December after the owner's browser check.
+- **v0.2 released on 2026-12-11 as `v0.2.0`** (target 2026-12-13: 2 days early). Release PR #59 (merge commit
+  `62c40ab` on `main`), annotated tag `v0.2.0` (tag object `3f2e0ea`), GitHub release "v0.2.0: Intake form and AI
+  pre-visit summary", published 2026-12-11 06:52 UTC. Checked in the browser by the advisor on the owner's behalf,
+  in English and Vietnamese, on 2026-12-11 (`develop` against business rules v0.12). Known limitations in the
+  release notes: the Schedule page and "sign out, then Back" not checked in Firefox or with a real screen reader;
+  the Gemini free tier. How v0.2 went (plan of 2026-12-10: 3 working days, 11 to 13 December, one PR per day):
 
   | Day | PR | Content | Rules |
   |---|---|---|---|
@@ -267,37 +268,75 @@
   needed / sent / not sent" on "My appointments"; BR-061 log filtering added (it was missing). BR-041 now caps
   current medicines and allergies at 500 characters (they go to the LLM).
 
+- `allow_browser versions: :modern` removed (2026-12-12, owner's request after a 406 in Messenger on iOS): it blocks
+  every browser below Safari 17.2 / Chrome 120, so any phone on iOS 17.1 or older, or an Android WebView below
+  Chrome 120, got "Your browser is not supported", in-app browsers (Messenger, Zalo, LinkedIn, ...) and plain Safari
+  alike. In-app browsers report the iOS version (iOS) or the WebView's Chrome version (Android). The app needs no
+  feature the block protected (plain HTML forms); an old browser gets a plainer page instead (Tailwind 4 targets
+  Safari 16.4+, Chrome 111+). `spec/requests/browsers_spec.rb`: 17 User-Agents, 7 of them refused before.
+
+## In progress
+
+- **v1.0: release on 2026-12-15** (owner, 2026-12-13: M12, the patient's Account page, added to v1.0, so the release
+  moves from 2026-12-14 to 2026-12-15; earlier that day it was moved from 2026-12-20, to send CVs). Every Nice item moved to the PRD "Later" list; a show/hide password button added as Must
+  (M10). Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
+  changes: free hosting, Resend by HTTP API, a nightly reset of everything by a GitHub Actions schedule, F-08
+  trimmed, the /book overlap mark as Nice. Sizes: S = half a day or less, M = about one PR or one day, L = more.
+
+  **Host (owner's choice, 2026-12-11): free tier.** Render Free web service (Docker, Singapore) + Neon Free
+  (PostgreSQL, Singapore) + Render Key Value Free (Redis for Sidekiq and the cache). Hetzner + Kamal 2 is the
+  fallback: `config/deploy.yml` stays, not deleted. Sidekiq runs **embedded in Puma** (`Sidekiq.configure_embed`,
+  concurrency 1–2, Puma in single mode, 512 MB). **One database:** no separate Solid Cache and Solid Cable databases;
+  Action Cable on `async`, the cache on Redis. Known costs of free: the web service sleeps after 15 minutes (the
+  first visit can wait about a minute; the README says so), Neon's compute is capped at 0.25 CU, and Key Value Free
+  keeps no data across a restart, so a queued job can be lost (see M1). ADR-0008 records the choice and the upgrade
+  path (Render paid, or Hetzner + Kamal).
+
+  | # | Must v1.0 | Size | Day |
+  |---|---|---|---|
+  | M6 | Public repository: gitleaks scan of the whole history (**done 2026-12-11: no leaks**, no key or `.env` file ever committed; `.gitleaks.toml`, `docs/release.md` "Secret scan"), the machine path out of `docs/design/README.md` | S | 11 |
+  | M1 | **Done in PR #62 (merged 2026-12-11).** Stop budget for Render's 30 s shutdown delay added in PR #63 (2026-12-12). Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
+  | M2 | **Done in PR #62 (merged 2026-12-11).** `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
+  | M3 | **Live on 2026-12-12: https://previsit-18hg.onrender.com, checked by the advisor on 2026-12-12:** patient → intake form → AI summary (Sidekiq inside Puma + Gemini) → doctor passes; Schedule, VI/EN, `/sidekiq` 404 pass. The sign-in rate limit failed that check (13 wrong passwords, none limited): `remote_ip` was Cloudflare's edge. **Fixed in PR #68** (Cloudflare's ranges as trusted proxies, ADR-0008); `script/check_rate_limits.sh` gave 4 PASS on production, and the advisor confirmed it on 2026-12-12 (tries 1-10: 422, tries 11-12: "Too many tries"). PRs #64 (render.yaml from `develop`, CI-gated deploys, seeds at boot), #65 (Free refuses `maxShutdownDelaySeconds`), #66 (Render's `dockerCommand` replaces the ENTRYPOINT; Render sets `WEB_CONCURRENCY=1`, forced back to single mode). First boot: entrypoint 14 s (seeds 2.8 s), then Puma listening about 8 s later. First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
+  | M4 | **Done. Live on 2026-12-13, checked by the advisor and the owner:** sign up gives an email in Gmail's Primary tab at once, from `no-reply@mail.previsit.io.vn`, with links to `https://previsit.io.vn/vi/...`; confirm and sign in pass; forgot password gives an email and a new password works; Gmail shows SPF, DKIM and DMARC as PASS. `RESEND_API_KEY` set on Render, the domain Verified on Resend. Code in PR #69 (ADR-0009): the `resend` gem with HTTParty time limits, `ApplicationMailer.deliver_later_once` with an idempotency key, no crash without `RESEND_API_KEY`, onrender.com and www redirect to `APP_URL`. Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
+  | M5 | **Done: merged 2026-12-13 (PR #71), first run by hand on production at 07:45 Vietnam time: `users: 6 → 5, sessions: 5 → 0, appointments: 11 → 5`, in 108.8 s** (1.6 s on CI: every seed insert crosses from GitHub's runner to Neon in Singapore, and the TRUNCATE lock holds the tables meanwhile, at 03:17 when nobody is there; faster seeds are in the PRD "Later" list). `bin/rails demo:reset` (`DemoReset`): `TRUNCATE` of every table of the app (not `schema_migrations`, `ar_internal_metadata`; no `RESTART IDENTITY`, so an old sign-in cookie never matches a new session) and the seeds again, in one transaction; refused in production without `SEED_DEMO=1`; database only (no job, no email, no cache; CI rehearses it in production mode with no `REDIS_URL` and its Redis stopped); the log gives every table's row count before and after, numbers only (`users: 7 → 5, ...`). `.github/workflows/demo-reset.yml`: 03:17 Vietnam time (`17 20 * * *`), "Run workflow" by hand, `SECRET_KEY_BASE_DUMMY=1`, secrets `DEMO_RESET_DATABASE_URL` and `DEMO_PASSWORD`. An email for a deleted user is dropped (`ApplicationMailDeliveryJob`, `discard_on ActiveJob::DeserializationError`). The sign-up page says it. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
+  | M8 | **Done: merged 2026-12-13 (PR #76)**, after the advisor's check on localhost (the three pages in EN and VI with their title, description and Open Graph and no robots tag; privacy, forgot password, `/account`, `/book`, check your email with noindex and no Open Graph). PRD F-08 trimmed: `SearchIndexing::ALLOWLIST` (home, sign in, sign up; by `controller#action`), `noindex` on every other page from the layout (a page added later is hidden until listed), each listed page with its own title and description in EN and VI and basic Open Graph (`og:url` without the query string, `og:image` `public/icon.png` 512×512, `og:locale` `en_US`/`vi_VN`); absolute URLs from `config.x.app_url` (APP_URL in production), never the Host header (spec with a forged Host). `docs/release.md` "Before sharing a link": Render Free's waiting page and its disallow-all `robots.txt` while asleep, so wake the app and refresh the preview with LinkedIn Post Inspector | S–M | 13 |
+  | M9 | **Done: merged 2026-12-13 (PR #72)**, after the advisor's check (EN/VI, desktop and 375px) and four fixes so the page promises nothing more than the truth (answers filtered from the log by name too, with a spec reading the real log line; Render logs 7 days, Resend 30 days, Neon restore up to 6 hours, from their docs): `/en/privacy`, `/vi/privacy` (`PrivacyController`, public), linked from every footer. What is stored (the account, appointments and forms, the browser and IP address of each sign-in, the host's logs with no form answer, email or password), who processes it (Render and Neon in Singapore, through Cloudflare; Resend from Tokyo; Google for the AI summary, the story only), the two cookies by their real names (`_previsit_session`, BR-063; `session_id`), the nightly reset (BR-064), rate-limit counters at most 1 hour, questions on GitHub Issues. Owner's choices 2026-12-13: text in `en.yml` / `vi.yml`, GitHub Issues as the contact, the IP and browser kept and said | S | 13 |
+  | M10 | **Done: merged 2026-12-13 (PR #73)**, after the advisor's check in the browser (behavior, focus, caret, keyboard, padding, 375px) and two fixes: the icon is picked by CSS from `aria-pressed` (an `<svg>` has no `hidden` property, so JavaScript could not), and the confirmation field's button has its own name ("Show password confirmation" / "Hiện mật khẩu nhập lại"). a show/hide button on all 5 password fields (sign in, sign up ×2, new password ×2), `shared/_password_field.html.slim` and `password_toggle_controller.js`: a fixed label ("Show password" / "Hiện mật khẩu") and `aria-pressed` (advisor, 2026-12-13: not a label that changes too), hidden until the controller connects, the focus kept in the field on a click and on the button from the keyboard, the caret put back, `type="password"` again before sending and before Turbo's cache, spell check and auto-capitalization off, `pr-12` so the text stays clear of the 44px button, `autocomplete` unchanged. First system specs: `capybara` + `selenium-webdriver` (test group, owner's choice A), headless Chrome; pending outside CI when Chrome cannot start, failing on CI | S | 13 |
+  | M11 | **Done: merged 2026-12-13 (PR #74)**, after the advisor's check on localhost (Tab and focus ring, Esc returns the focus, click outside, the card over the content and inside narrow desktop widths, 375px, EN/VI, the doctor's header unchanged). The patient's header shows a circle with the first letter and a short name, which opens a card with the full email, Account (M12) and Sign out; the same block in the phone menu. `<details>` disclosure plus `disclosure_controller.js` (Esc, click outside, `turbo:before-cache`); `aria-label` with the full email (WCAG 2.5.3); the letter is a whole grapheme. The phone menu's own Esc stays in the PRD "Later" | S | 13 |
+  | M12 | **Done: merged 2026-12-13 (PR #75)**, added to v1.0 by the owner that day. `/:locale/account`: the email read-only, the display name (`users.display_name`, BR-065: NFC, Unicode trim, blank → NULL, at most 40 characters, no `\p{Cc}`/`\p{Cf}`, `users_display_name_check`), Save, the BR-064 notice. A doctor gets a 404 (`AccountPolicy::Scope`), a visitor signs in and comes back; strong params take only `display_name`; the shared demo patients (`DemoAccounts`, by exact email) are read-only. The header shows the name; the doctor's pages still show the email. The advisor's first check found "saved" with nothing stored: the dev server predated the migration (restart `bin/dev` after a migration); passed on the second check, 375px EN/VI too | M | 13 |
+  | M7 | **Done: merged 2026-12-13 (PR #77)**, after the advisor read the README rendered on GitHub. README for a one-minute read: the demo link, "the first visit may take up to a minute", "Try as a patient / doctor", features, 5 screenshots (4 EN at 1280×800, the booking page in VI at 375px; all "Demo data") taken by `script/screenshots.rb`, a Mermaid architecture, decisions with ADR links, security, run and test locally, known limitations, "How this was built". ADR-0006 (Sidekiq, not Solid Queue). Seeds: patient2's EN form now has a story and three hand-written AI points (the doctor screenshot); patient1's EN form keeps no story (BR-053); the failed `timeout` example is gone. Production checks run the same day: Cloudflare ranges unchanged, rate limits 4 PASS on `https://previsit.io.vn` (the onrender.com address now 301s, so `docs/release.md` moved to the domain), gitleaks no leaks after allowlisting `wrong-pass-123` | M | 13 |
+
+  **Nice items: all moved to the PRD "Later" list by the owner on 2026-12-13** (the `/book` overlap mark,
+  `request_authentication` with GET only, the language switch keeping URL parameters, the start page after sign in by
+  role, the Schedule's reason for a week past 30 days, mailer previews, the fixed "call 115" line, the `/book` live
+  region, 24×24 targets, a `/book` strip from today).
+
+  After v1.0: everything else in the PRD "Later" list. `/sidekiq` stays unmounted on the demo: "Try as a doctor"
+  makes any visitor a doctor, so "doctors only" would open the dashboard to everyone.
+
+  | Day | Work | Owner |
+  |---|---|---|
+  | 11 Dec | #60 STATUS, M6, M1+M2 | — |
+  | 12 Dec | M3 first deploy, M4 code, the 406 fix | Domain, Render, Neon, Resend |
+  | 13 Dec | M5 nightly reset, M9 privacy page, M10 show/hide password | GitHub secrets for the reset; first reset by hand |
+  | 13–14 Dec | M11 header, M12 Account page, M8 F-08 trimmed (in that order) | Reviews each PR; the advisor looks at each UI change on localhost:3000 before merge |
+  | **15 Dec** | M7 README with screenshots (the new header and Account page) and ADR-0006, STATUS; the advisor checks production in EN and VI; release `v1.0.0` | Approves the notes |
+
 ## Next 3 tasks
 
-**v0.2 is complete on `develop`: #53 to #57 are merged** (with #48 to #52 before them). The advisor's full check of
-`develop` against business rules v0.12 and of #57 (2026-12-11): **passed**. Manual checks of #50 (the doctor's
-appointment page) and #51 (the favicon): checked and passed by the advisor on 2026-12-11. #54's Firefox and real
-screen reader check: moved to the PRD "Later" list by the owner, a known limitation of v0.2.0. **Release polish
-(#57), merged on 2026-12-11:** CSP hashes for the error pages' inline styles, AI points in the third person (BR-053),
-BR-060 matches the footer, the advisor's findings in "Later"; business rules v0.12. **Release rule changed by the
-owner (2026-12-11):** the owner or the advisor on the owner's behalf checks the app in EN and VI before a release,
-and the notes say who and when; tags are annotated (`git tag -a`, then `gh release create --verify-tag`).
-
-1. Release `v0.2.0` (`docs/release.md`): release PR `develop` → `main` with a merge commit, annotated tag, notes
-   with who checked it, after the owner's "ok" on the notes and the command.
-2. After the release: STATUS "Done: v0.2.0" in the next PR to `develop`.
-3. v1.0, **due 2026-12-20**: plan it (deploy, PRD F-08, README, demo accounts; the paused F-08 scope cut below).
-
-- Scope cut for v1.0, **paused by the owner, to discuss later**: F-08 trimmed: keep `noindex`, title and
-  description, `APP_URL`, `config.hosts`, and maybe basic Open Graph tags with `public/icon.png` (a LinkedIn link
-  keeps its preview card); cut canonical, `hreflang` and the designed `og:image`.
-
-Later (not in v0.2):
-- v1.0, with the deploy: search engines and sharing (PRD F-08). All decisions are in the PRD: allowlist with
-  `noindex` by default, `x-default` to `/`, one `APP_URL` for absolute URLs and mailer links, `config.hosts` in
-  production, a 1200×630 `og:image` (`public/icon.png` until then).
-- Mount `/sidekiq` (Sidekiq::Web) again, only for a signed-in doctor (it was unmounted because nothing used it and
-  it had no authentication). Moved out of v0.2 on 2026-12-10 to fit the three days.
-- ADR-0006 Sidekiq instead of Solid Queue (ADR-0007, our own class around the LLM library, is written).
-- Check `rate_limit` on the production cache store (Solid Cache). Specs and development use `:memory_store`; the
-  advisor was locked out of the demo sign in for about 9 minutes in development, and the fixed-window spec does not
-  prove the same timing in production.
-- Generator bug: `request_authentication` stores the URL of any request (even DELETE) as the page to open after sign in. Store it only for GET.
+1. Production after the M7 merge: the new seeds reach the demo at the next nightly reset (the boot seeds only add
+   missing rows).
+2. The advisor checks production in EN and VI, the Render log for the rate-limit check (2026-12-13 02:57 UTC: no
+   `ProductionCache`, no `ForwardedForWarning`), the link preview (`docs/release.md`, "Before sharing a link"), and
+   that the nightly reset ran (Actions, 03:17).
+3. Release `v1.0.0` (by 2026-12-15) in the order of `docs/release.md`, "Switching to `main` at `v1.0.0`": Auto
+   Sync off on the Blueprint (the owner, in the dashboard); then merge the open PR `chore/deploy-from-main`
+   (`branch: main` in `render.yaml`, `ref: main` in `demo-reset.yml`; CI already runs on pushes to `main`); the
+   release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
+   dashboard, Manual sync, Auto Sync on. The default branch is `develop` (checked 2026-12-13), so the 03:17 reset
+   runs `develop`'s workflow file: it keeps running tonight, and `ref: main` must be committed on `develop`.
+   Release notes draft: `notes/release-v1.0.0-draft.md` (local).
 
 ## Milestones
 
@@ -305,8 +344,8 @@ Later (not in v0.2):
 |---|---|---|
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
-| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (in progress) |
-| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 |
+| v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (released 2026-12-11, `v0.2.0`) |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-15 (was 2026-12-20, then 2026-12-14) |
 
 ## Notes
 

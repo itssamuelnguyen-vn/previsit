@@ -1,0 +1,17 @@
+/ PRD F-08, trimmed (v1.0 M8): SearchIndexing lists the pages that may be indexed. Only they have a description and
+/ basic Open Graph tags (the image is public/icon.png until a designed one exists; canonical and hreflang links are
+/ in the PRD "Later" list). Every other page says noindex.
+- if (key = indexable_page_key)
+  meta name="description" content=t("seo.#{key}.description")
+  meta property="og:title" content=t("seo.#{key}.title")
+  meta property="og:description" content=t("seo.#{key}.description")
+  meta property="og:type" content="website"
+  meta property="og:site_name" content="PreVisit"
+  meta property="og:locale" content=SearchIndexing::OG_LOCALES.fetch(I18n.locale)
+  meta property="og:url" content=public_url(request.path)
+  meta property="og:image" content=public_url("/icon.png")
+  meta property="og:image:width" content="512"
+  meta property="og:image:height" content="512"
+  meta property="og:image:alt" content=t("seo.image_alt")
+- else
+  meta name="robots" content="noindex"

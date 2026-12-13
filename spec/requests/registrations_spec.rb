@@ -1,6 +1,22 @@
 require "rails_helper"
 
 RSpec.describe "Registrations", type: :request do
+  describe "BR-064: the sign-up page says the account is deleted by the nightly demo reset" do
+    it "says it in English" do
+      get new_registration_path
+
+      expect(Nokogiri::HTML(response.body).at_css("#demo-reset-notice").text)
+        .to eq("This is a demo: all data, including your account, is deleted every night at about 3:00 (Vietnam time).")
+    end
+
+    it "says it in Vietnamese" do
+      get new_registration_path(locale: :vi)
+
+      expect(Nokogiri::HTML(response.body).at_css("#demo-reset-notice").text)
+        .to eq("Đây là bản demo: mọi dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam).")
+    end
+  end
+
   describe "POST /registration" do
     # TEST FIXTURE ONLY — not a real secret
     let(:valid_user_params) do

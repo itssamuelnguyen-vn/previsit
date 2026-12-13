@@ -112,3 +112,31 @@ jobs:
       - name: Run RSpec
         run: bundle exec rspec
 
+      # System specs (spec/system) run a real headless Chrome, already on the runner. A failed one leaves a
+      # screenshot of the page in tmp/capybara (Capybara.save_path, where Rails' system tests write it).
+      - name: Keep screenshots from failed system specs
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: screenshots
+          path: ${{ github.workspace }}/tmp/capybara
+          if-no-files-found: ignore
+
+      # BR-064: the nightly reset runs on a runner with no REDIS_URL and no Redis (demo-reset.yml; Render's Key Value
+      # takes internal connections only). Rehearsed here the same way: production mode, no real secret, on a
+      # throwaway database, with this job's Redis service stopped and REDIS_URL removed (unset, Rails would reach
+      # the service on localhost:6379). A job enqueued by the reset would fail this step; the cache, which only logs
+      # a Redis error, is covered by spec/services/demo_reset_spec.rb. Last step of the job: nothing needs Redis after.
+      - name: Rehearse the nightly demo reset without Redis
+        env:
+          RAILS_ENV: production
+          SECRET_KEY_BASE_DUMMY: "1"
+          APP_URL: https://previsit.io.vn
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/previsit_reset_rehearsal
+          SEED_DEMO: "1"
+          DEMO_PASSWORD: ci-rehearsal-only # TEST FIXTURE ONLY — not a real secret
+        run: |
+          docker stop "${{ job.services.redis.id }}"
+          env -u REDIS_URL bin/rails db:prepare
+          env -u REDIS_URL bin/rails demo:reset
+

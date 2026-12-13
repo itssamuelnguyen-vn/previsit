@@ -20,16 +20,16 @@ class RegistrationsController < ApplicationController
     return render(:new, status: :unprocessable_content) unless @user.valid?
 
     if (existing_user = User.find_by(email_address: @user.email_address))
-      RegistrationsMailer.already_registered(existing_user).deliver_later
+      RegistrationsMailer.deliver_later_once(:already_registered, existing_user)
     else
       @user.save!
-      RegistrationsMailer.confirmation(@user).deliver_later
+      RegistrationsMailer.deliver_later_once(:confirmation, @user)
     end
 
     redirect_to check_email_registration_path, status: :see_other
   rescue ActiveRecord::RecordNotUnique
     # A parallel sign up created the account between find_by and save!: treat it as existing.
-    RegistrationsMailer.already_registered(User.find_by!(email_address: @user.email_address)).deliver_later
+    RegistrationsMailer.deliver_later_once(:already_registered, User.find_by!(email_address: @user.email_address))
     redirect_to check_email_registration_path, status: :see_other
   end
 

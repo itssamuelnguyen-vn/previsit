@@ -16,6 +16,16 @@ RSpec.describe "db/seeds.rb" do
     end
   end
 
+  describe "BR-065: the demo patients have a display name, so a visitor sees the feature at once" do
+    it "gives each patient in DemoAccounts its name, with Vietnamese accents", :aggregate_failures do
+      load_seeds
+
+      expect(User.patient.pluck(:email_address, :display_name))
+        .to contain_exactly([ "patient1@example.com", "Ngọc Anh (demo)" ], [ "patient2@example.com", "Minh Khôi (demo)" ])
+      expect(User.patient).to all(be_demo_account)
+    end
+  end
+
   # v0.2: the doctor's appointment page can be shown without an API key (owner's plan for PR 3).
   describe "demo appointments for the doctor's appointment page" do
     include ActiveJob::TestHelper
@@ -25,7 +35,7 @@ RSpec.describe "db/seeds.rb" do
 
     def summaries = VisitSummary.where(intake_form: IntakeForm.where(appointment: appointments))
 
-    it "creates 5 appointments with Lan Pham: summaries ready (VI with a red flag, EN), pending, failed, and one with no form",
+    it "creates 5 appointments with Lan Pham: three summaries ready (VI with a red flag, two EN), one failed, one with no form",
        :aggregate_failures do
       load_seeds
 
@@ -33,9 +43,9 @@ RSpec.describe "db/seeds.rb" do
       expect(appointments.left_joins(:intake_form).where(intake_forms: { id: nil }).count).to eq(1)
 
       ready = summaries.ready.includes(:intake_form)
-      expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en")
-      expect(summaries.failed.pluck(:error_code)).to eq([ "rate_limited" ])
-      expect(summaries.pending.sole).to be_retriable # waited more than 10 minutes: Try again is offered
+      expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en", "en")
+      expect(summaries.failed.pluck(:error_code)).to contain_exactly("rate_limited")
+      expect(summaries.failed).to all(be_retriable) # Try again is offered on the demo
     end
 
     # BR-053, v0.2 format: the digest line is made by code; the AI text is only "•" points from the patient's story.
@@ -43,12 +53,13 @@ RSpec.describe "db/seeds.rb" do
        :aggregate_failures do
       load_seeds
 
-      ready = summaries.ready.includes(:intake_form).index_by { it.intake_form.locale }
-      expect(ready["vi"].intake_form.story).to be_present
-      expect(ready["vi"].content.lines.map(&:strip)).to all(start_with("• "))
-      expect(ready["vi"].content.lines.count).to be_between(1, 4)
-      expect(ready["en"].intake_form.story).to be_empty
-      expect(ready["en"].content).to eq("")
+      with_story, without_story = summaries.ready.includes(:intake_form).partition { it.intake_form.story.present? }
+      # One in each language with AI points (the README's doctor screenshot uses the English one).
+      expect(with_story.map { it.intake_form.locale }).to contain_exactly("vi", "en")
+      expect(with_story.flat_map { it.content.lines.map(&:strip) }).to all(start_with("• "))
+      expect(with_story.map { it.content.lines.count }).to all(be_between(1, 4))
+      # BR-053: no story, no LLM call, so a ready summary with no AI text. One stays in the demo to show it.
+      expect(without_story.map { [ it.intake_form.locale, it.content ] }).to eq([ [ "en", "" ] ])
     end
 
     it "gives the VI story the red flags a patient typed without accents (BR-054)" do
@@ -66,6 +77,15 @@ RSpec.describe "db/seeds.rb" do
 
     it "enqueues no summary job, so it never calls the LLM" do
       expect { load_seeds }.not_to have_enqueued_job(SummarizeIntakeFormJob)
+    end
+
+    # Production runs the seeds at every boot (bin/docker-entrypoint), then requeue_stale! (config/puma.rb).
+    it "BR-052: leaves no pending summary, so the boot requeue never sends a seeded one to the LLM", :aggregate_failures do
+      load_seeds
+      travel 1.hour
+
+      expect(summaries.pending).to be_empty
+      expect { VisitSummary.requeue_stale! }.not_to have_enqueued_job(SummarizeIntakeFormJob)
     end
   end
 

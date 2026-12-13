@@ -42,6 +42,12 @@ Rails.application.routes.draw do
       post "demo_login/:role", to: "demo_sessions#create", as: :demo_login, constraints: { role: /patient|doctor/ }
     end
 
+    # The patient's Account page (M12, BR-065): GET shows it, PATCH changes the display name. Patients only.
+    resource :account, only: %i[ show update ]
+
+    # The short privacy page (M9): public, linked from the footer of every page.
+    get "privacy", to: "privacy#show", as: :privacy
+
     root "home#index"
   end
 end

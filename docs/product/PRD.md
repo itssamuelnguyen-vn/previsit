@@ -59,7 +59,7 @@ There is **no clinic admin** in v1.0. Doctor accounts are created by a seed scri
 | F-05 | AI pre-visit summary | A background job sends the form to an LLM and saves a short summary. |
 | F-06 | Doctor schedule | A doctor sees upcoming appointments and opens each summary. |
 | F-07 | English and Vietnamese | Every page and email is available in English and Vietnamese. The language is in the URL (`/en`, `/vi`) and can be switched on every page (ADR-0004). |
-| F-08 | Search engines and sharing | The public pages have their own title, description, language links and share card; every other page is hidden from search engines. Built with the deploy (v1.0). |
+| F-08 | Search engines and sharing | The public pages have their own title, description and a basic share card; every other page is hidden from search engines. Built with the deploy (v1.0), trimmed on 2026-12-11. |
 
 The exact rules for each feature are in [`business-rules.md`](../business-rules.md).
 
@@ -74,6 +74,28 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 - A user cannot choose the doctor role when signing up. (BR-002)
 
 **US-02** As a user, I want to log in and log out, so that my data is safe.
+
+- Every password field (sign in, sign up, new password) has a button to show or hide what I typed, so I can check it
+  before I send it. Its label stays "Show password" / "Hiện mật khẩu" ("Show password confirmation" / "Hiện mật khẩu
+  nhập lại" on the field that repeats it); screen readers hear whether it is pressed.
+  Without JavaScript the button is not shown. (v1.0 M10, owner, 2026-12-13)
+- As a patient, the header does not print my full email: a circle with my first letter and a short name open a menu
+  with my full email and Sign out, on a computer and in the phone menu. A screen reader hears the full email. The
+  menu closes on Esc and on a click outside it. The doctor's header does not change. (v1.0 M11, owner, 2026-12-13)
+
+**US-12** As a patient, I want an Account page where I set a display name, so that the header shows the name I
+choose. (v1.0 M12, **moved from "Later" (v1.1) into v1.0 by the owner on 2026-12-13**)
+
+- Given I am a signed-in patient, when I open "Account" from the account menu, then I see my email (read-only), a
+  "Display name" field, Save, and the notice that demo data, my account too, is deleted every night. (BR-064, BR-065)
+- When I save a name, I see "Your display name is saved." and the header shows that name and its first letter. A
+  Vietnamese name keeps its accents. An empty name goes back to the part of my email before "@". (BR-065)
+- A name over 40 characters, or with a line break or an invisible character, is refused with the reason next to the
+  field, and nothing is saved. (BR-065)
+- My doctor still sees my email, never my display name. The name is never sent to the AI. (BR-055, BR-065)
+- A doctor who opens the page gets "not found"; a visitor who is not signed in is asked to sign in first. (BR-065)
+- The shared demo patients ("Try as a patient") already have a name; their field is locked with a sentence that
+  says why, and the server refuses a change. (BR-065)
 
 ### F-02 Doctor availability
 
@@ -127,7 +149,15 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 ### F-08 Search engines and sharing (v1.0, with the deploy)
 
-Decided on 2026-12-08, so the work needs no new questions:
+Decided on 2026-12-08, so the work needs no new questions. **Trimmed by the owner on 2026-12-11** for the v1.0
+date: v1.0 builds the allowlist, the title and description, `APP_URL` with `config.hosts`, and basic Open Graph tags
+(`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:locale`) with `public/icon.png` as the image.
+The canonical link, the `hreflang` links and the designed `og:image` are in "Later" (section 11).
+
+**Built in v1.0 M8 (2026-12-13):** `SearchIndexing::ALLOWLIST` (`home#index`, `sessions#new`, `registrations#new`)
+in `app/models/search_indexing.rb`, the tags in `app/views/layouts/_search_and_sharing.html.slim`, the texts under
+`seo` in the locale files, and `config.x.app_url` for the absolute URLs. Sharing the link while the free host sleeps:
+`docs/release.md`, "Before sharing a link".
 
 - **Allowlist.** Only the home page, sign in and sign up may be indexed. Every other page has
   `<meta name="robots" content="noindex">` by default: pages that need sign in, forgot password, check your email,
@@ -210,29 +240,34 @@ Decided on 2026-12-08, so the work needs no new questions:
 - UI: dark mode (tokens are ready in `docs/design/`), illustrations, motion beyond loading states
 - Remove Active Storage completely if the app still has no upload feature (today only `variant_processor = :disabled` is set)
 - Session expiry: sign out after a period of inactivity (idle timeout), and a session cookie that is not `permanent` (the Rails 8 authentication generator uses a permanent cookie and sessions never expire: `cookies.signed.permanent[:session_id]` in `app/controllers/concerns/authentication.rb`; advisor's site review, 2026-12-10)
-- Reset the demo data every night on the deployed demo: visitors share `patient1` (one-click demo sign in) and will reach
-  the limit of 3 upcoming appointments (BR-022)
 - One date format across the app (today a few pages spell dates differently)
-- A separate free-text field for the patient's own story, apart from "other notes"
 - The AI summary in the doctor's language, not the language of the form (today BR-073)
 - Live updates of the doctor's appointment page when a summary is ready (Turbo Streams broadcast from the job, which
   needs Action Cable with Redis in production); v0.2 has a "Check again" link instead
 - Booking page: a strip of the 7 days from today, instead of the Monday-to-Sunday calendar week (today the strip uses
   `ScheduleWeek`, shared with the doctor's Schedule page, so early in the week it shows past days greyed out)
-- Check that `rate_limit` (sign in, sign up, password reset, demo sign in, summary retry) keeps its fixed window on
-  the production cache store (Solid Cache): specs run on `:memory_store`, and the advisor was locked out of the demo
-  sign in for about 9 minutes in development (2026-12-10)
 - Privacy (advisor's site review, 2026-12-10; needed before any real data, under Vietnam's 2025 Law on Personal Data
-  Protection): a privacy page, and the patient's consent before the intake form is sent (health data is sensitive
+  Protection): a full privacy notice (v1.0 has a short page, 2026-12-11), and the patient's consent before the intake form is sent (health data is sensitive
   personal data). The page must name the cookies: the sign-in cookie, and the Rails session cookie every visitor gets
   on the first page to keep the Content-Security-Policy nonce (BR-063: essential, no personal data, no tracking)
-- Account page: change the password, delete the account (BR-024 keeps appointments for history, so deleting needs a
-  rule first)
+- Account page (v1.0 has the display name, M12): change the email, change the password, delete the account (BR-024
+  keeps appointments for history, so deleting needs a rule first)
 - An email that reminds the patient to fill in the form before the deadline (BR-043)
 - Intake form: a fixed line "In an emergency, call 115" on every form, not only when a red flag is found (BR-054)
 - Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
   and the footer links
 - Automated accessibility checks in CI (`axe-core-rspec` on the main pages)
+- Drop `X-Forwarded-For` from a request whose `REMOTE_ADDR` is not a trusted proxy (a middleware before
+  `ActionDispatch::RemoteIp`; Rails believes the header from anyone). Not needed on Render, where every request
+  crosses Cloudflare (ADR-0008). Do it when the `ForwardedForWarning` line appears in the log, or before moving to
+  another host (Hetzner)
+- A sign-in rate limit per email address, on top of the one per IP. Left out on purpose (owner, 2026-12-12): anyone
+  could then lock another person out by typing wrong passwords for their address
+- Validate `render.yaml` in CI. `render blueprints validate` (Render CLI) authenticates with a token, so CI would need
+  a `RENDER_API_KEY` secret; the offline JSON schema (`https://render.com/schema/render.yaml.json`) checks only the
+  structure and would not have caught a plan rule such as "max shutdown delay is not supported for free tier
+  services" (the first Blueprint's error, 2026-12-12: the file with that error passes the schema, checked by hand).
+  Not done in v1.0: no secret in CI for this
 - Booking page: a screen reader does not announce the "less than 2 hours away, cannot be cancelled online" notice
   (BR-030) when the "booking" Turbo Frame shows the chosen time. The Confirm button already points to it with
   `aria-describedby` (read when the button gets focus); what is missing is a live region (`role="status"`) so it is
@@ -247,7 +282,7 @@ Decided on 2026-12-08, so the work needs no new questions:
     the doctor and the day lost)
   - Return after sign in by role: a page stored before sign in that the signed-in role cannot open (a doctor page
     for a patient, or the other way) should lead to the role's start page, not to an error
-  - The static 400 and 406 pages in both languages like 404, 422 and 500, and the right `lang` on every error page
+  - The static 400 page in both languages like 404, 422 and 500 (the 406 page was removed with `allow_browser`, 2026-12-12), and the right `lang` on every error page
   - The development error page, when Turbo shows it inside the current page (a Turbo visit or form that gets an
     error, Turbo's ErrorRenderer), keeps that page's CSP, which blocks its `onclick` buttons; opened directly it
     works. Development only. (The production error pages' inline styles are allowed by hash since the v0.2 release
@@ -257,6 +292,23 @@ Decided on 2026-12-08, so the work needs no new questions:
   - Schedule page in "Open and close times": say why a week more than 30 days ahead cannot be opened (BR-011)
   - Mailer previews (`ActionMailer::Preview`) for the bilingual emails (BR-072), so their wording can be read in
     the browser
+- `request_authentication` stores only GET URLs to return to after sign in (moved here from the v1.0 Nice list by
+  the owner, 2026-12-13, with the other Nice items already in this list)
+- The running commit on `/up` (or a header), from Render's `RENDER_GIT_COMMIT`, to see which commit production runs
+  without guessing from behavior (owner, 2026-12-13)
+- The sender's logo in Gmail (BIMI): needs DMARC at `quarantine` or `reject` (today `p=none`) and a paid VMC or CMC
+  certificate (owner, 2026-12-13)
+- The phone menu closes on Esc and on a click outside it, like the account menu of M11 (owner's choice for M11,
+  2026-12-13: `<details>` with a small Stimulus controller)
+- A faster nightly reset: the first run took 108.8 s on production (1.6 s on CI), because every seed insert crosses
+  from GitHub's runner to Neon in Singapore while the TRUNCATE lock holds the tables. Insert the demo slots with
+  `insert_all` (one statement), or run the reset closer to the database
+- F-08 parts cut on 2026-12-11: a canonical link per page and locale, `hreflang` links for `en`, `vi` and
+  `x-default` (to `/`), and a 1200×630 `og:image` designed for PreVisit (`public/icon.png` until then)
+- Mount `/sidekiq` (Sidekiq::Web) again for staff. Not on the public demo: "Try as a doctor" makes any visitor a
+  doctor, so a "doctors only" check would open the dashboard to everyone
+- A paid host when the free tier is not enough (the web service sleeps after 15 minutes, Key Value Free keeps no
+  data across a restart): Render paid, or Hetzner + Kamal 2 with `config/deploy.yml` (ADR-0008)
 - **Before any real use (real patients): move the LLM to a paid tier.** The free tier may use what is sent to
   improve the provider's products; check the provider's data terms first. Until then the app is a demo with fake
   data only (BR-060, BR-062)

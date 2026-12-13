@@ -31,10 +31,6 @@ gem "bcrypt", "~> 3.1.7"
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
-# Use the database-backed adapters for Rails.cache, Active Job, and Action Cable
-gem "solid_cache"
-gem "solid_cable"
-
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
@@ -61,6 +57,13 @@ group :development, :test do
   gem "factory_bot_rails"
 end
 
+# System specs (spec/system): a real headless Chrome through Selenium, the Rails default for system tests. Selenium
+# Manager fetches Chrome for Testing and chromedriver when they are missing; CI's runner has Chrome already.
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver"
+end
+
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
@@ -68,6 +71,12 @@ end
 
 gem "sidekiq", "~> 8.1"
 
+# The production Rails.cache (rate limits) on the same Redis as Sidekiq, which uses only redis-client (ADR-0008)
+gem "redis", "~> 5.4"
+
 gem "pundit", "~> 2.5"
 
 gem "ruby_llm", "~> 2.2"
+
+# Email in production through Resend's HTTP API: Render Free blocks the SMTP ports (ADR-0009)
+gem "resend", "~> 1.23"

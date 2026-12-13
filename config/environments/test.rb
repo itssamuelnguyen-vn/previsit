@@ -54,4 +54,8 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.active_job.queue_adapter = :test
+
+  # PRD F-08: the host Rails integration tests send by default. spec/requests/search_and_sharing_spec.rb sends another
+  # Host header and checks that the share tags still use this one.
+  config.x.app_url = URI("http://www.example.com")
 end
