@@ -6,6 +6,10 @@
 # - anywhere else (a machine without Chrome's libraries, such as the owner's WSL) the spec is pending, with the
 #   reason printed. To run them there once: sudo apt-get install -y libnss3 libasound2t64 libxcomposite1
 #   libxdamage1 libxrandr2 (Selenium Manager downloads Chrome for Testing and chromedriver by itself).
+# Find buttons and fields by their aria-label too, as a screen reader does: an icon-only button (the show/hide
+# password button) has no other name. Off by default in Capybara.
+Capybara.enable_aria_label = true
+
 RSpec.configure do |config|
   config.before(type: :system) do
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 800 ]

@@ -67,6 +67,7 @@ RSpec.describe "Show password", type: :system do
     # A password manager offers to save what was in a type="password" field. A listener added after the controller's
     # runs after it, records the type, and stops the sending so the page stays to be read.
     it "turns the field back to type password before the form is sent" do
+      fill_in "Email", with: "an.nguyen@example.com" # required: an empty field stops the sending before submit
       field.fill_in(with: "fixture-pass-123")
       button.click
       page.execute_script(<<~JS)

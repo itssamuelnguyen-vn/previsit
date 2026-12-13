@@ -113,13 +113,13 @@ jobs:
         run: bundle exec rspec
 
       # System specs (spec/system) run a real headless Chrome, already on the runner. A failed one leaves a
-      # screenshot of the page in tmp/screenshots (Rails' system tests).
+      # screenshot of the page in tmp/capybara (Capybara.save_path, where Rails' system tests write it).
       - name: Keep screenshots from failed system specs
         uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: screenshots
-          path: ${{ github.workspace }}/tmp/screenshots
+          path: ${{ github.workspace }}/tmp/capybara
           if-no-files-found: ignore
 
       # BR-064: the nightly reset runs on a runner with no REDIS_URL and no Redis (demo-reset.yml; Render's Key Value
