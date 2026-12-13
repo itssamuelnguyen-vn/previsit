@@ -3,20 +3,20 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "3b881a687187284b2ee6bdaf37a81c2ef64a9e72c9f82bb37b13e8b7366fe94a",
+      "fingerprint": "7ddbc3596be3b6fe93b0c0ff59c5bb22f10969e0b63081efed31a3614d953f35",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/services/demo_reset.rb",
-      "line": 34,
+      "line": 43,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "ActiveRecord::Base.connection.execute(\"TRUNCATE TABLE #{(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")}\")",
+      "code": "ActiveRecord::Base.connection.execute(\"TRUNCATE TABLE #{(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).sort.map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")}\")",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "DemoReset",
         "method": "call"
       },
-      "user_input": "(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")",
+      "user_input": "(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).sort.map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")",
       "confidence": "Medium",
       "cwe_id": [
         89

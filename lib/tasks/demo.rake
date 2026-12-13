@@ -4,8 +4,10 @@ namespace :demo do
   desc "Delete all data, visitors' accounts too, and load the demo seeds again (production: SEED_DEMO=1)"
   task reset: :environment do
     started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    tables = DemoReset.call
-    puts "demo:reset: #{tables.size} tables emptied and seeded again in " \
+    result = DemoReset.call
+    # Row counts before → after, numbers only (BR-061), e.g. "users: 7 → 5, appointments: 9 → 5, ...".
+    puts "demo:reset: #{result}"
+    puts "demo:reset: #{result.tables.size} tables emptied and seeded again in " \
          "#{(Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(2)} s"
   end
 end

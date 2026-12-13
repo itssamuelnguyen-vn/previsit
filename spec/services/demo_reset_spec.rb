@@ -29,11 +29,22 @@ RSpec.describe DemoReset do
 
     it "empties every table of the app, and keeps Rails' own tables, so the database still looks migrated",
        :aggregate_failures do
-      tables = reset
+      tables = reset.tables
 
       expect(tables).to include("users", "sessions", "appointments", "intake_forms", "visit_summaries")
       expect(tables).not_to include("schema_migrations", "ar_internal_metadata")
       expect(ActiveRecord::Base.connection.select_value("SELECT count(*) FROM schema_migrations")).to be_positive
+    end
+
+    it "reports the row count of every table before and after, numbers only, for the workflow's log",
+       :aggregate_failures do
+      users_before = User.count
+      result = reset
+
+      expect(result.counts["users"]).to eq([ users_before, 5 ])
+      expect(result.counts["appointments"].last).to eq(Appointment.count)
+      expect(result.to_s).to include("users: #{users_before} → 5")
+      expect(result.to_s).not_to include("@") # no email address, nor any other value from a row
     end
 
     it "never gives a new session the id of an old one, so an old sign-in cookie can never match it" do

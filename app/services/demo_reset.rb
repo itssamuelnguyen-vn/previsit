@@ -14,6 +14,13 @@ class DemoReset
   # Rails' own bookkeeping tables: emptied, the database would look unmigrated.
   KEPT_TABLES = %w[schema_migrations ar_internal_metadata].freeze
 
+  # What the reset did: the row count of every table before and after, for the workflow's log
+  # ("users: 7 → 5, ..."), so the log alone shows that the reset ran. Numbers only: no email, no other data (BR-061).
+  Result = Data.define(:counts) do
+    def tables = counts.keys
+    def to_s = counts.map { |table, (before, after)| "#{table}: #{before} → #{after}" }.join(", ")
+  end
+
   def self.call(...) = new(...).call
 
   # env: Rails.env, given so the guard can be tested. seed: what loads the demo data again.
@@ -25,19 +32,27 @@ class DemoReset
   def call
     guard!
     connection = ActiveRecord::Base.connection
-    tables = connection.tables - KEPT_TABLES
+    tables = (connection.tables - KEPT_TABLES).sort
+    counts = nil
 
     ActiveRecord::Base.transaction do
+      before = tables.index_with { row_count(connection, it) }
       # No RESTART IDENTITY, on purpose: ids keep growing after the reset. A sign-in cookie holds a session id, so a
       # visitor's old cookie could otherwise match a session that someone else opens after the reset, and sign them
       # in as that person. No CASCADE: every table with a foreign key is in the same statement.
       connection.execute("TRUNCATE TABLE #{tables.map { connection.quote_table_name(it) }.join(', ')}")
       @seed.call
+      counts = tables.index_with { [ before[it], row_count(connection, it) ] }
     end
-    tables
+    Result.new(counts:)
   end
 
   private
+
+  # SELECT count(*) FROM "users", built with Arel: the table name is quoted by Arel, not put into a string by us.
+  def row_count(connection, table)
+    connection.select_value(Arel::Table.new(table).project(Arel.star.count)).to_i
+  end
 
   # Production holds the public demo only when SEED_DEMO=1 (render.yaml, db/seeds.rb). Without it, this could be a
   # real database: refuse.
