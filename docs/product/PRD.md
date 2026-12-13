@@ -280,6 +280,9 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
   data, the account too, is deleted every night (BR-064). Never sent to the LLM (BR-055)
 - The account menu and the phone menu close on Esc and on a click outside them (today both are `<details>`, which
   stay open until their button is pressed again), if M11 uses `<details>`
+- A faster nightly reset: the first run took 108.8 s on production (1.6 s on CI), because every seed insert crosses
+  from GitHub's runner to Neon in Singapore while the TRUNCATE lock holds the tables. Insert the demo slots with
+  `insert_all` (one statement), or run the reset closer to the database
 - F-08 parts cut on 2026-12-11: a canonical link per page and locale, `hreflang` links for `en`, `vi` and
   `x-default` (to `/`), and a 1200×630 `og:image` designed for PreVisit (`public/icon.png` until then)
 - Mount `/sidekiq` (Sidekiq::Web) again for staff. Not on the public demo: "Try as a doctor" makes any visitor a
