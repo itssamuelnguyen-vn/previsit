@@ -329,9 +329,12 @@
 2. The advisor checks production in EN and VI, the Render log for the rate-limit check (2026-12-13 02:57 UTC: no
    `ProductionCache`, no `ForwardedForWarning`), the link preview (`docs/release.md`, "Before sharing a link"), and
    that the nightly reset ran (Actions, 03:17).
-3. Release `v1.0.0` (by 2026-12-15): the release PR sets `branch: main` in `render.yaml` and `ref: main` in
-   `demo-reset.yml`; after the merge, check Render's "Branch" setting; release notes with "Checked by" and
-   "Known limitations".
+3. Release `v1.0.0` (by 2026-12-15) in the order of `docs/release.md`, "Switching to `main` at `v1.0.0`": Auto
+   Sync off on the Blueprint; a PR into `develop` with `branch: main` (`render.yaml`) and `ref: main`
+   (`demo-reset.yml`); the release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
+   dashboard, Manual sync, Auto Sync on. The default branch is `develop` (checked 2026-12-13), so the 03:17 reset
+   runs `develop`'s workflow file: it keeps running tonight, and `ref: main` must be committed on `develop`.
+   Release notes draft: `notes/release-v1.0.0-draft.md` (local).
 
 ## Milestones
 
