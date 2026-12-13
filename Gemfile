@@ -57,6 +57,13 @@ group :development, :test do
   gem "factory_bot_rails"
 end
 
+# System specs (spec/system): a real headless Chrome through Selenium, the Rails default for system tests. Selenium
+# Manager fetches Chrome for Testing and chromedriver when they are missing; CI's runner has Chrome already.
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver"
+end
+
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"

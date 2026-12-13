@@ -65,6 +65,9 @@ vi:
         heading: Câu hỏi
         body: Hãy hỏi trên trang GitHub của dự án.
         link: Tạo issue trên GitHub
+  password_field:
+    show: Hiện mật khẩu
+    show_confirmation: Hiện mật khẩu nhập lại
   rate_limit:
     try_again_later: Bạn đã thử quá nhiều lần. Vui lòng đợi vài phút rồi thử lại.
   home:
