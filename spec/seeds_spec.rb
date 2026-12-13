@@ -16,6 +16,16 @@ RSpec.describe "db/seeds.rb" do
     end
   end
 
+  describe "BR-065: the demo patients have a display name, so a visitor sees the feature at once" do
+    it "gives each patient in DemoAccounts its name, with Vietnamese accents", :aggregate_failures do
+      load_seeds
+
+      expect(User.patient.pluck(:email_address, :display_name))
+        .to contain_exactly([ "patient1@example.com", "Ngọc Anh (demo)" ], [ "patient2@example.com", "Minh Khôi (demo)" ])
+      expect(User.patient).to all(be_demo_account)
+    end
+  end
+
   # v0.2: the doctor's appointment page can be shown without an API key (owner's plan for PR 3).
   describe "demo appointments for the doctor's appointment page" do
     include ActiveJob::TestHelper

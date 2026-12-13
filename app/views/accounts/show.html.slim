@@ -1,0 +1,32 @@
+- content_for :title, t(".title")
+
+/ BR-065 (M12): the patient's Account page. Only the display name can be changed here.
+div class="page-column"
+  h1.page-title = t(".heading")
+  = render_flash_once
+  / BR-064: the account is deleted by the nightly demo reset, the name with it.
+  p#demo-reset-notice class="flash flash-info" role="note" = t(".demo_reset_notice")
+
+  - if @account.errors.any?
+    div class="flash flash-alert" role="alert" = t(".errors_heading")
+
+  = form_with model: @account, url: account_path, method: :patch, class: "card grid gap-4" do |form|
+    / The email is shown, not a field: it cannot be changed here (PRD "Later").
+    dl
+      dt class="label" = t(".email")
+      dd class="break-all text-ink" = @account.email_address
+    div
+      = form.label :display_name, class: "label"
+      - if @account.demo_account?
+        / A shared demo patient: the name is locked, and the sentence under it says why (AccountPolicy#update?).
+        = form.text_field :display_name, disabled: true, class: "input", aria: { describedby: "display_name_locked" }
+        p#display_name_locked.hint = t(".demo_locked")
+      - else
+        / No maxlength: the browser counts UTF-16 units and cuts a pasted name without a word; the server says why.
+        = form.text_field :display_name, autocomplete: "nickname", class: "input",
+            **field_error_attributes(@account, :display_name, hint_id: "user_display_name_hint")
+        - if @account.errors[:display_name].empty?
+          p#user_display_name_hint.hint = t(".display_name_hint")
+        = field_error(@account, :display_name)
+    - unless @account.demo_account?
+      = form.submit t(".submit"), class: "btn btn-primary w-full"

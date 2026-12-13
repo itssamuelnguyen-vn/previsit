@@ -163,6 +163,13 @@
     border-radius: var(--radius-control);
   }
 
+  /* A locked field (a shared demo account's name, BR-065): the sunk background says it cannot be changed; the text
+     keeps the ink colour, so it is still easy to read. */
+  .input:disabled {
+    background: var(--color-sunk);
+    cursor: not-allowed;
+  }
+
   .input[aria-invalid="true"] {
     border-color: var(--color-urgent);
     box-shadow: 0 0 0 3px var(--color-urgent-soft);

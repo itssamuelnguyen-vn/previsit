@@ -84,8 +84,18 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
   menu closes on Esc and on a click outside it. The doctor's header does not change. (v1.0 M11, owner, 2026-12-13)
 
 **US-12** As a patient, I want an Account page where I set a display name, so that the header shows the name I
-choose. (v1.0 M12, **moved from "Later" (v1.1) into v1.0 by the owner on 2026-12-13**; the acceptance criteria and
-BR-065 come with M12)
+choose. (v1.0 M12, **moved from "Later" (v1.1) into v1.0 by the owner on 2026-12-13**)
+
+- Given I am a signed-in patient, when I open "Account" from the account menu, then I see my email (read-only), a
+  "Display name" field, Save, and the notice that demo data, my account too, is deleted every night. (BR-064, BR-065)
+- When I save a name, I see "Your display name is saved." and the header shows that name and its first letter. A
+  Vietnamese name keeps its accents. An empty name goes back to the part of my email before "@". (BR-065)
+- A name over 40 characters, or with a line break or an invisible character, is refused with the reason next to the
+  field, and nothing is saved. (BR-065)
+- My doctor still sees my email, never my display name. The name is never sent to the AI. (BR-055, BR-065)
+- A doctor who opens the page gets "not found"; a visitor who is not signed in is asked to sign in first. (BR-065)
+- The shared demo patients ("Try as a patient") already have a name; their field is locked with a sentence that
+  says why, and the server refuses a change. (BR-065)
 
 ### F-02 Doctor availability
 

@@ -268,6 +268,26 @@ RSpec.describe "Layout", type: :request do
       expect(count(%(header details.phone-menu form[action="#{session_path(locale: :vi)}"]))).to eq(1)
     end
 
+    it "BR-065: shows the display name instead, with its first letter, and names it in the accessible name",
+       :aggregate_failures do
+      sign_in_as("an.nguyen@example.com")
+      User.find_by!(email_address: "an.nguyen@example.com").update!(display_name: "Ánh <b>")
+      get root_path(locale: :vi)
+
+      expect(summary.text.squish).to eq("Á Ánh <b>") # escaped: the text, not a tag
+      expect(summary["aria-label"]).to eq("Menu tài khoản: Ánh <b> (an.nguyen@example.com)")
+      expect(header.at_css(".account-block").text).to include("Ánh <b>", "an.nguyen@example.com")
+    end
+
+    it "M12: links to the Account page from both menus, marked as the current page there", :aggregate_failures do
+      sign_in_as("an.nguyen@example.com")
+      expect(count(%(header a[href="#{account_path(locale: :en)}"]))).to eq(2)
+      expect(header.at_css(%(details.account-menu a[href="#{account_path(locale: :en)}"])).text).to eq("Account")
+
+      get account_path(locale: :en)
+      expect(count(%(header a[href="#{account_path(locale: :en)}"][aria-current="page"]))).to eq(2)
+    end
+
     it "takes the first letter or digit, as a capital, after any punctuation" do
       sign_in_as("_minh.le@example.com")
 

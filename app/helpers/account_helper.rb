@@ -1,8 +1,19 @@
 module AccountHelper
-  # M11: the short name on a patient's account button: the part of the email before "@", so the header never prints
-  # the full email. The full email is in the menu and in the button's accessible name.
+  # M11, BR-065: the name on a patient's account button: the display name when it is set, otherwise the part of the
+  # email before "@", so the header never prints the full email. The full email is in the menu and in the button's
+  # accessible name. Slim escapes it, as everything shown with "=".
   def patient_short_name(user)
-    user.email_address.split("@").first
+    user.display_name.presence || user.email_address.split("@").first
+  end
+
+  # The account button's accessible name. It holds the full email, and the visible name (WCAG 2.5.3): the part before
+  # "@" is already inside the email; a display name is added in front of it.
+  def account_menu_label(user)
+    if user.display_name.present?
+      t("layout.account_menu_named", name: user.display_name, email: user.email_address)
+    else
+      t("layout.account_menu", email: user.email_address)
+    end
   end
 
   # M11: the letter in the account circle. The first letter or digit, skipping punctuation ("_minh" -> "M"), taken as a

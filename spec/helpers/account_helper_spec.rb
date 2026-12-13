@@ -25,8 +25,12 @@ RSpec.describe AccountHelper, type: :helper do
   end
 
   describe "#patient_short_name" do
-    it "is the part of the email before \"@\"" do
+    it "is the part of the email before \"@\" when no display name is set" do
       expect(helper.patient_short_name(build(:user, email_address: "an.nguyen@example.com"))).to eq("an.nguyen")
+    end
+
+    it "BR-065: is the display name when one is set" do
+      expect(helper.patient_short_name(build(:user, display_name: "Ngọc Anh"))).to eq("Ngọc Anh")
     end
   end
 end
