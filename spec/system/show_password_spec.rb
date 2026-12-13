@@ -26,6 +26,20 @@ RSpec.describe "Show password", type: :system do
       expect(button["aria-pressed"]).to eq("false")
     end
 
+    # CSS picks the icon from aria-pressed: an <svg> has no `hidden` property, so JavaScript could not (advisor).
+    it "shows the open eye while hidden and the crossed-out eye while shown", :aggregate_failures do
+      expect(button).to have_css("svg[data-icon='show']", visible: :visible)
+      expect(button).to have_css("svg[data-icon='hide']", visible: :hidden)
+
+      button.click
+      expect(button).to have_css("svg[data-icon='hide']", visible: :visible)
+      expect(button).to have_css("svg[data-icon='show']", visible: :hidden)
+
+      button.click
+      expect(button).to have_css("svg[data-icon='show']", visible: :visible)
+      expect(button).to have_css("svg[data-icon='hide']", visible: :hidden)
+    end
+
     it "keeps the focus in the field and the caret where it was, when clicked while typing", :aggregate_failures do
       field.fill_in(with: "fixture-pass-123")
       page.execute_script("document.getElementById('password').setSelectionRange(3, 3)")
@@ -84,15 +98,16 @@ RSpec.describe "Show password", type: :system do
   end
 
   describe "every password field of sign up" do
-    it "has its own button, each one showing only its own field", :aggregate_failures do
+    it "has its own button, with its own name, each one showing only its own field", :aggregate_failures do
       visit new_registration_path(locale: :en)
       password, confirmation = find_field("Password"), find_field("Repeat password")
-      buttons = all("button[aria-label='Show password']")
-      expect(buttons.size).to eq(2)
 
-      buttons.last.click
+      find_button("Show password confirmation").click
       expect(confirmation[:type]).to eq("text")
       expect(password[:type]).to eq("password")
+
+      find_button("Show password", exact: true).click
+      expect(password[:type]).to eq("text")
     end
   end
 end

@@ -76,7 +76,8 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 **US-02** As a user, I want to log in and log out, so that my data is safe.
 
 - Every password field (sign in, sign up, new password) has a button to show or hide what I typed, so I can check it
-  before I send it. Its label stays "Show password" / "Hiện mật khẩu"; screen readers hear whether it is pressed.
+  before I send it. Its label stays "Show password" / "Hiện mật khẩu" ("Show password confirmation" / "Hiện mật khẩu
+  nhập lại" on the field that repeats it); screen readers hear whether it is pressed.
   Without JavaScript the button is not shown. (v1.0 M10, owner, 2026-12-13)
 
 ### F-02 Doctor availability
@@ -278,8 +279,8 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
 - An "Account" page (v1.1, owner, 2026-12-13): the patient sets a display name, shown in the header instead of the
   part of the email before "@" (M11); the doctor's pages still show the patient's email. The page says that demo
   data, the account too, is deleted every night (BR-064). Never sent to the LLM (BR-055)
-- The account menu and the phone menu close on Esc and on a click outside them (today both are `<details>`, which
-  stay open until their button is pressed again), if M11 uses `<details>`
+- The phone menu closes on Esc and on a click outside it, like the account menu of M11 (owner's choice for M11,
+  2026-12-13: `<details>` with a small Stimulus controller)
 - A faster nightly reset: the first run took 108.8 s on production (1.6 s on CI), because every seed insert crosses
   from GitHub's runner to Neon in Singapore while the TRUNCATE lock holds the tables. Insert the demo slots with
   `insert_all` (one statement), or run the reset closer to the database

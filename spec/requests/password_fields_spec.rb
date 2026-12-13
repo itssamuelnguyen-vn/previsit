@@ -29,7 +29,8 @@ RSpec.describe "Password fields", type: :request do
         expect(input["autocomplete"]).to eq(autocomplete), "#{name}: #{id} keeps its autocomplete"
         expect(input["class"]).to include("pr-12"), "#{name}: #{id} keeps its text clear of the button"
         expect(button["type"]).to eq("button"), "#{name}: the button never sends the form"
-        expect(button["aria-label"]).to eq("Show password")
+        label = id.end_with?("_confirmation") ? "Show password confirmation" : "Show password"
+        expect(button["aria-label"]).to eq(label), "#{name}: #{id} has its own name"
         expect(button["aria-pressed"]).to eq("false")
         expect(button).to have_attribute("hidden"), "#{name}: no dead button without JavaScript"
       end
@@ -49,6 +50,21 @@ RSpec.describe "Password fields", type: :request do
     get new_session_path(locale: :vi)
 
     expect(html.at_css("button[aria-controls='password']")["aria-label"]).to eq("Hiện mật khẩu")
+  end
+
+  # Two buttons named the same on one page cannot be told apart by a screen reader (advisor's check of #73).
+  it "never gives two buttons on one page the same name, in English and Vietnamese", :aggregate_failures do
+    [ :en, :vi ].each do |locale|
+      [ new_registration_path(locale:), edit_password_path(user.password_reset_token, locale:) ].each do |path|
+        get path
+        names = html.css("button[aria-controls]").map { it["aria-label"] }
+        expect(names.size).to eq(2), path
+        expect(names.uniq.size).to eq(2), "#{path}: #{names.inspect}"
+      end
+    end
+
+    get new_registration_path(locale: :vi)
+    expect(html.at_css("button[aria-controls='user_password_confirmation']")["aria-label"]).to eq("Hiện mật khẩu nhập lại")
   end
 
   it "keeps the sign-up error linked to its field" do

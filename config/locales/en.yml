@@ -67,6 +67,7 @@ en:
         link: Open an issue on GitHub
   password_field:
     show: Show password
+    show_confirmation: Show password confirmation
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:
