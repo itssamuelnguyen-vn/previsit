@@ -277,8 +277,8 @@
 
 ## In progress
 
-- **v1.0: release on 2026-12-14, 2026-12-15 at the latest** (owner, 2026-12-13: done early, to send CVs; the due
-  date was 2026-12-20). Every Nice item moved to the PRD "Later" list; a show/hide password button added as Must
+- **v1.0: release on 2026-12-15** (owner, 2026-12-13: M12, the patient's Account page, added to v1.0, so the release
+  moves from 2026-12-14 to 2026-12-15; earlier that day it was moved from 2026-12-20, to send CVs). Every Nice item moved to the PRD "Later" list; a show/hide password button added as Must
   (M10). Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
   changes: free hosting, Resend by HTTP API, a nightly reset of everything by a GitHub Actions schedule, F-08
   trimmed, the /book overlap mark as Nice. Sizes: S = half a day or less, M = about one PR or one day, L = more.
@@ -304,6 +304,7 @@
   | M9 | **Done: merged 2026-12-13 (PR #72)**, after the advisor's check (EN/VI, desktop and 375px) and four fixes so the page promises nothing more than the truth (answers filtered from the log by name too, with a spec reading the real log line; Render logs 7 days, Resend 30 days, Neon restore up to 6 hours, from their docs): `/en/privacy`, `/vi/privacy` (`PrivacyController`, public), linked from every footer. What is stored (the account, appointments and forms, the browser and IP address of each sign-in, the host's logs with no form answer, email or password), who processes it (Render and Neon in Singapore, through Cloudflare; Resend from Tokyo; Google for the AI summary, the story only), the two cookies by their real names (`_previsit_session`, BR-063; `session_id`), the nightly reset (BR-064), rate-limit counters at most 1 hour, questions on GitHub Issues. Owner's choices 2026-12-13: text in `en.yml` / `vi.yml`, GitHub Issues as the contact, the IP and browser kept and said | S | 13 |
   | M10 | **Done: merged 2026-12-13 (PR #73)**, after the advisor's check in the browser (behavior, focus, caret, keyboard, padding, 375px) and two fixes: the icon is picked by CSS from `aria-pressed` (an `<svg>` has no `hidden` property, so JavaScript could not), and the confirmation field's button has its own name ("Show password confirmation" / "Hiện mật khẩu nhập lại"). a show/hide button on all 5 password fields (sign in, sign up ×2, new password ×2), `shared/_password_field.html.slim` and `password_toggle_controller.js`: a fixed label ("Show password" / "Hiện mật khẩu") and `aria-pressed` (advisor, 2026-12-13: not a label that changes too), hidden until the controller connects, the focus kept in the field on a click and on the button from the keyboard, the caret put back, `type="password"` again before sending and before Turbo's cache, spell check and auto-capitalization off, `pr-12` so the text stays clear of the 44px button, `autocomplete` unchanged. First system specs: `capybara` + `selenium-webdriver` (test group, owner's choice A), headless Chrome; pending outside CI when Chrome cannot start, failing on CI | S | 13 |
   | M11 | The patient's header shows no full email (owner, 2026-12-13): a circle with the first letter and the part before "@", cut short, that opens a menu with the full email and Sign out; desktop and the phone menu; an accessible name with the full email; EN/VI; specs. The doctor's header stays as it is. Owner's choice on 2026-12-13: A, `<details>` / `<summary>` like the phone menu, plus a small Stimulus controller that closes it on Esc, on a click outside, and before `turbo:before-cache` | S | 14 |
+  | M12 | **Added to v1.0 by the owner on 2026-12-13** (was in the PRD "Later" list for v1.1): an "Account" page, `/:locale/account`, for patients only (a doctor or a visitor gets a 404). The patient sets a display name (`users.display_name`, optional, trimmed, blank becomes `nil`, at most 40 characters, no control characters, Vietnamese accents kept, always escaped); the email is read-only; the page says the demo data is deleted every night. The M11 header shows the display name, or the part before "@" when there is none, and the M11 menu gets the "Account" link. The doctor's pages still show the patient's email. Seeds give the demo patients a display name. New BR-065. Not in M12: changing the email or the password, deleting the account (PRD "Later") | M | 14 |
   | M7 | README: screenshots, the demo link, a short architecture, how to run it, "the first visit can wait about a minute"; ADR-0006 (Sidekiq) and ADR-0008 (free host) | M | 15 |
 
   **Nice items: all moved to the PRD "Later" list by the owner on 2026-12-13** (the `/book` overlap mark,
@@ -319,13 +320,12 @@
   | 11 Dec | #60 STATUS, M6, M1+M2 | — |
   | 12 Dec | M3 first deploy, M4 code, the 406 fix | Domain, Render, Neon, Resend |
   | 13 Dec | M5 nightly reset, M9 privacy page, M10 show/hide password | GitHub secrets for the reset; first reset by hand |
-  | 14 Dec | M11 header, M8 F-08 trimmed, M7 README with screenshots and ADR-0006, STATUS; the advisor checks production in EN and VI; release `v1.0.0` if it passes | Approves the notes |
-  | **15 Dec** | **Latest release date**: fixes from the advisor's check, then `v1.0.0` | — |
+  | 13–14 Dec | M11 header, M12 Account page, M8 F-08 trimmed (in that order) | Reviews each PR; the advisor looks at each UI change on localhost:3000 before merge |
+  | **15 Dec** | M7 README with screenshots (the new header and Account page) and ADR-0006, STATUS; the advisor checks production in EN and VI; release `v1.0.0` | Approves the notes |
 
 ## Next 3 tasks
 
-1. Next session: M11, the patient's header without the full email (option A with the small Stimulus controller),
-   then M8 (F-08 trimmed).
+1. This session (2026-12-13): M11 the patient's account menu, M12 the Account page, M8 (F-08 trimmed).
 2. M7 (README with screenshots, the demo link, "the first visit can wait about a minute", ADR-0006), STATUS.
 3. The advisor checks everything on production in EN and VI; release `v1.0.0` (`render.yaml` and `demo-reset.yml`
    move to `main` together, `docs/release.md`). Check that the first scheduled reset ran (Actions, 03:17).
@@ -337,7 +337,7 @@
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (released 2026-12-11, `v0.2.0`) |
-| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-14, 2026-12-15 at the latest (was 2026-12-20) |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-15 (was 2026-12-20, then 2026-12-14) |
 
 ## Notes
 

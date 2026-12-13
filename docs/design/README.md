@@ -76,8 +76,10 @@ The owner's plan of 2026-12-10, with the advisor's rules of 2026-12-11. It repla
 | Doctor: pre-visit summary | Patient's answers beside the summary; pending, ready, stale, failed + Retry, no form yet; urgent mark; "AI-generated" label | BR-051 to BR-059 |
 | Errors and notices | Success, info, warning, error flashes; 404 page | BR-071 |
 
-Header variants: signed out (language, sign in, sign up), patient (Book a visit, My appointments),
-doctor (Schedule, Today). On a phone everything moves into the ☰ menu, Sign out included. Every page has the footer line "fake data, the AI summary never gives a diagnosis".
+Header variants: signed out (language, sign in, sign up), patient (Book a visit, My appointments,
+and the account menu: a circle with the first letter and the part of the email before "@", which opens a card with
+the full email and Sign out; M11), doctor (Schedule, Today, the doctor's name). On a phone everything moves into the ☰
+menu, Sign out included; for a patient, an account block with the same letter, short name and full email. Every page has the footer line "fake data, the AI summary never gives a diagnosis".
 
 ## What is built (UI foundation, 2026-12-07)
 

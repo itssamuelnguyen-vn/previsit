@@ -25,6 +25,7 @@ en:
     skip_to_content: Skip to main content
     menu: Menu
     language: Language
+    account_menu: "Account menu: %{email}"
     signed_in_as: Signed in as
     sign_in: Sign in
     sign_up: Sign up

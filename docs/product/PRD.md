@@ -79,6 +79,13 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
   before I send it. Its label stays "Show password" / "Hiện mật khẩu" ("Show password confirmation" / "Hiện mật khẩu
   nhập lại" on the field that repeats it); screen readers hear whether it is pressed.
   Without JavaScript the button is not shown. (v1.0 M10, owner, 2026-12-13)
+- As a patient, the header does not print my full email: a circle with my first letter and a short name open a menu
+  with my full email and Sign out, on a computer and in the phone menu. A screen reader hears the full email. The
+  menu closes on Esc and on a click outside it. The doctor's header does not change. (v1.0 M11, owner, 2026-12-13)
+
+**US-12** As a patient, I want an Account page where I set a display name, so that the header shows the name I
+choose. (v1.0 M12, **moved from "Later" (v1.1) into v1.0 by the owner on 2026-12-13**; the acceptance criteria and
+BR-065 come with M12)
 
 ### F-02 Doctor availability
 
@@ -228,8 +235,8 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
   Protection): a full privacy notice (v1.0 has a short page, 2026-12-11), and the patient's consent before the intake form is sent (health data is sensitive
   personal data). The page must name the cookies: the sign-in cookie, and the Rails session cookie every visitor gets
   on the first page to keep the Content-Security-Policy nonce (BR-063: essential, no personal data, no tracking)
-- Account page: change the password, delete the account (BR-024 keeps appointments for history, so deleting needs a
-  rule first)
+- Account page (v1.0 has the display name, M12): change the email, change the password, delete the account (BR-024
+  keeps appointments for history, so deleting needs a rule first)
 - An email that reminds the patient to fill in the form before the deadline (BR-043)
 - Intake form: a fixed line "In an emergency, call 115" on every form, not only when a red flag is found (BR-054)
 - Small links: make every link and button at least 24×24 px (WCAG 2.2 target size), for example the language switch
@@ -276,9 +283,6 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
   without guessing from behavior (owner, 2026-12-13)
 - The sender's logo in Gmail (BIMI): needs DMARC at `quarantine` or `reject` (today `p=none`) and a paid VMC or CMC
   certificate (owner, 2026-12-13)
-- An "Account" page (v1.1, owner, 2026-12-13): the patient sets a display name, shown in the header instead of the
-  part of the email before "@" (M11); the doctor's pages still show the patient's email. The page says that demo
-  data, the account too, is deleted every night (BR-064). Never sent to the LLM (BR-055)
 - The phone menu closes on Esc and on a click outside it, like the account menu of M11 (owner's choice for M11,
   2026-12-13: `<details>` with a small Stimulus controller)
 - A faster nightly reset: the first run took 108.8 s on production (1.6 s on CI), because every seed insert crosses

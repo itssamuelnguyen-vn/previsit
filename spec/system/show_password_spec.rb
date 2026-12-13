@@ -75,7 +75,7 @@ RSpec.describe "Show password", type: :system do
 
       click_button "Sign in"
 
-      expect(page).to have_text("Signed in as")
+      expect(page).to have_css("details.account-menu") # the patient's account menu (M11)
     end
 
     # A password manager offers to save what was in a type="password" field. A listener added after the controller's

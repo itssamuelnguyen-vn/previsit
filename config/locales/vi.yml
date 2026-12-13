@@ -25,6 +25,7 @@ vi:
     skip_to_content: Chuyển đến nội dung chính
     menu: Menu
     language: Ngôn ngữ
+    account_menu: "Menu tài khoản: %{email}"
     signed_in_as: 'Đang đăng nhập:'
     sign_in: Đăng nhập
     sign_up: Đăng ký
