@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-12
+**Last updated:** 2026-12-13
 
 ## Done
 
@@ -277,7 +277,9 @@
 
 ## In progress
 
-- **v1.0, due 2026-12-20.** Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
+- **v1.0: release on 2026-12-14, 2026-12-15 at the latest** (owner, 2026-12-13: done early, to send CVs; the due
+  date was 2026-12-20). Every Nice item moved to the PRD "Later" list; a show/hide password button added as Must
+  (M10). Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
   changes: free hosting, Resend by HTTP API, a nightly reset of everything by a GitHub Actions schedule, F-08
   trimmed, the /book overlap mark as Nice. Sizes: S = half a day or less, M = about one PR or one day, L = more.
 
@@ -296,45 +298,36 @@
   | M1 | **Done in PR #62 (merged 2026-12-11).** Stop budget for Render's 30 s shutdown delay added in PR #63 (2026-12-12). Production config for the free host: SSL, `config.hosts`, `APP_URL` (mailer links too), the Gemini key from ENV, one database (Neon: pooled vs direct connection, prepared statements, migrations), Cable `async`, Sidekiq embedded in Puma; what happens to a `pending` summary whose job is lost, and how it recovers | M | 11 |
   | M2 | **Done in PR #62 (merged 2026-12-11).** `rate_limit` on the Redis cache store: the fixed window checked on that store (with M1) | S | 11 |
   | M3 | **Live on 2026-12-12: https://previsit-18hg.onrender.com, checked by the advisor on 2026-12-12:** patient → intake form → AI summary (Sidekiq inside Puma + Gemini) → doctor passes; Schedule, VI/EN, `/sidekiq` 404 pass. The sign-in rate limit failed that check (13 wrong passwords, none limited): `remote_ip` was Cloudflare's edge. **Fixed in PR #68** (Cloudflare's ranges as trusted proxies, ADR-0008); `script/check_rate_limits.sh` gave 4 PASS on production, and the advisor confirmed it on 2026-12-12 (tries 1-10: 422, tries 11-12: "Too many tries"). PRs #64 (render.yaml from `develop`, CI-gated deploys, seeds at boot), #65 (Free refuses `maxShutdownDelaySeconds`), #66 (Render's `dockerCommand` replaces the ENTRYPOINT; Render sets `WEB_CONCURRENCY=1`, forced back to single mode). First boot: entrypoint 14 s (seeds 2.8 s), then Puma listening about 8 s later. First deploy: Render service from the Dockerfile, Neon, Key Value, env vars, demo seeds, `DEMO_LOGIN=1`, a new `DEMO_PASSWORD` (not `previsit-demo-2026`, which is in the public repository) | L | 12 |
-  | M4 | **Code done 2026-12-12 (ADR-0009), waiting for the owner's DNS and keys:** the `resend` gem with HTTParty time limits, `ApplicationMailer.deliver_later_once` with an idempotency key, no crash without `RESEND_API_KEY`, onrender.com and www redirect to `APP_URL`. Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
-  | M5 | Nightly demo reset: deletes **everything**, visitors' own accounts too, then seeds again; a rake task run by a GitHub Actions schedule (no HTTP endpoint). Said on the sign-up page and the privacy page. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
+  | M4 | **Done. Live on 2026-12-13, checked by the advisor and the owner:** sign up gives an email in Gmail's Primary tab at once, from `no-reply@mail.previsit.io.vn`, with links to `https://previsit.io.vn/vi/...`; confirm and sign in pass; forgot password gives an email and a new password works; Gmail shows SPF, DKIM and DMARC as PASS. `RESEND_API_KEY` set on Render, the domain Verified on Resend. Code in PR #69 (ADR-0009): the `resend` gem with HTTParty time limits, `ApplicationMailer.deliver_later_once` with an idempotency key, no crash without `RESEND_API_KEY`, onrender.com and www redirect to `APP_URL`. Email in production: Resend through its HTTP API (Render Free blocks SMTP ports 25, 465, 587), the owner's domain with its DNS records; the owner enters the API key in their own terminal | M | 13 |
+  | M5 | **Code done 2026-12-13 (BR-064), waiting for the owner's two GitHub secrets and a first run by hand:** `bin/rails demo:reset` (`DemoReset`): `TRUNCATE` of every table of the app (not `schema_migrations`, `ar_internal_metadata`; no `RESTART IDENTITY`, so an old sign-in cookie never matches a new session) and the seeds again, in one transaction; refused in production without `SEED_DEMO=1`; database only (no job, no email, no cache; CI rehearses it in production mode with no `REDIS_URL` and its Redis stopped); the log gives every table's row count before and after, numbers only (`users: 7 → 5, ...`). `.github/workflows/demo-reset.yml`: 03:17 Vietnam time (`17 20 * * *`), "Run workflow" by hand, `SECRET_KEY_BASE_DUMMY=1`, secrets `DEMO_RESET_DATABASE_URL` and `DEMO_PASSWORD`. An email for a deleted user is dropped (`ApplicationMailDeliveryJob`, `discard_on ActiveJob::DeserializationError`). The sign-up page says it. Note: GitHub turns scheduled workflows off after 60 days with no activity in the repository | M | 13 |
   | M8 | PRD F-08, trimmed (owner, 2026-12-11): `noindex` by default with the allowlist, title and description, basic Open Graph with `public/icon.png` | S–M | 14 |
   | M9 | A short privacy page (EN, VI, footer link): cookies (BR-063), the sign-up email, the Gemini free tier, the nightly reset | S | 14 |
+  | M10 | A show/hide button on every password field (sign in, sign up, new password): a Stimulus controller, `aria-pressed` and an `aria-label` that follows the state, focus and caret kept, `autocomplete` unchanged (owner, 2026-12-13) | S | 13 |
   | M7 | README: screenshots, the demo link, a short architecture, how to run it, "the first visit can wait about a minute"; ADR-0006 (Sidekiq) and ADR-0008 (free host) | M | 15 |
 
-  | Nice (if a day is left) | Size |
-  |---|---|
-  | `/book`: mark the times that overlap the patient's own appointment (BR-023), before Confirm (owner agreed: Nice, the server already refuses) | S–M |
-  | `request_authentication` stores only GET URLs | S |
-  | The language switch keeps URL parameters; after sign in, a page the role cannot open leads to the role's start page; the Schedule says why a week more than 30 days ahead cannot be opened | S each |
-  | Mailer previews for the bilingual emails (BR-072) | S |
-  | A fixed "call 115" line on every intake form; a live region for the /book notice; links and buttons at least 24×24 px | S each |
-  | `/book`: a 7-day strip from today | S |
+  **Nice items: all moved to the PRD "Later" list by the owner on 2026-12-13** (the `/book` overlap mark,
+  `request_authentication` with GET only, the language switch keeping URL parameters, the start page after sign in by
+  role, the Schedule's reason for a week past 30 days, mailer previews, the fixed "call 115" line, the `/book` live
+  region, 24×24 targets, a `/book` strip from today).
 
   After v1.0: everything else in the PRD "Later" list. `/sidekiq` stays unmounted on the demo: "Try as a doctor"
   makes any visitor a doctor, so "doctors only" would open the dashboard to everyone.
 
   | Day | Work | Owner |
   |---|---|---|
-  | 11 Dec | #60 STATUS (merged), M6, M1+M2 | — |
-  | 12 Dec | M3 first deploy | Buy the domain; Render, Neon and Resend accounts; secrets typed in their own terminal or the host's dashboard |
-  | 13 Dec | M4 Resend, M5 nightly reset | DNS records for Resend; GitHub secrets for the reset |
-  | 14 Dec | M8 F-08 trimmed, M9 privacy page | — |
-  | 15 Dec | M7 README with screenshots, ADR-0006, ADR-0008 | — |
-  | 16–17 Dec | Nice items, in the order above | — |
-  | 18 Dec | The advisor checks production in EN and VI; fixes | — |
-  | **19 Dec** | **Spare day** | — |
-  | 20 Dec | Release `v1.0.0` (release PR, annotated tag, notes with who checked it) | Approves the notes |
+  | 11 Dec | #60 STATUS, M6, M1+M2 | — |
+  | 12 Dec | M3 first deploy, M4 code, the 406 fix | Domain, Render, Neon, Resend |
+  | 13 Dec | M5 nightly reset, M9 privacy page, M10 show/hide password | GitHub secrets for the reset; first reset by hand |
+  | 14 Dec | M8 F-08 trimmed, M7 README with screenshots and ADR-0006, STATUS; the advisor checks production in EN and VI; release `v1.0.0` if it passes | Approves the notes |
+  | **15 Dec** | **Latest release date**: fixes from the advisor's check, then `v1.0.0` | — |
 
 ## Next 3 tasks
 
-1. M4: Resend through its HTTP API (code first; the owner then buys the domain on Cloudflare, adds it to Resend and
-   Render, and types `RESEND_API_KEY` and `APP_URL` in the Render dashboard). Then `APP_URL` = the domain: it
-   replaces `RENDER_EXTERNAL_URL`, so the onrender.com address stops answering. Also `MAILER_FROM`.
-2. M5: the nightly reset (rake task + GitHub Actions schedule, Neon's direct URL as a GitHub secret). Changing
-   `DEMO_PASSWORD` needs it: the seeds never update an existing account.
-3. M8 (F-08 trimmed) and M9 (privacy page). Before the release: `docs/release.md` "Production checks" (Cloudflare's
-   ranges, `script/check_rate_limits.sh`, the two log lines).
+1. M5: the owner adds the GitHub secrets `DEMO_RESET_DATABASE_URL` and `DEMO_PASSWORD` (the same value as on
+   Render), runs "Nightly demo reset" by hand once, then checks the next scheduled run (03:17 Vietnam time).
+2. M9 privacy page and M10 show/hide password (this session's PRs ② and ③).
+3. Next session: M8, M7 (README, ADR-0006), STATUS; the advisor checks everything; release `v1.0.0`
+   (`render.yaml` and `demo-reset.yml` move to `main` together, `docs/release.md`).
 
 ## Milestones
 
@@ -343,7 +336,7 @@
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (released 2026-12-11, `v0.2.0`) |
-| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-20 (planning) |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-14, 2026-12-15 at the latest (was 2026-12-20) |
 
 ## Notes
 

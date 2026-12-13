@@ -21,8 +21,25 @@ RSpec.describe "Email delivery" do
 
     it "sends in a job, not inside the request" do
       expect { RegistrationsMailer.deliver_later_once(:confirmation, user) }
-        .to have_enqueued_job(ActionMailer::MailDeliveryJob)
+        .to have_enqueued_job(ApplicationMailDeliveryJob)
       expect(ActionMailer::Base.deliveries).to be_empty
+    end
+  end
+
+  # The nightly reset (BR-064) deletes every account, perhaps while a confirmation or reset email still waits in
+  # Sidekiq. The job cannot load its user any more (ActiveJob::DeserializationError): it is dropped, not retried.
+  describe "an email whose user was deleted before it was sent (BR-064)" do
+    it "is dropped by the delivery job, with no error and no retry", :aggregate_failures do
+      RegistrationsMailer.deliver_later_once(:confirmation, user)
+      user.delete
+
+      expect { perform_enqueued_jobs }.not_to raise_error
+      expect(ActionMailer::Base.deliveries).to be_empty
+      expect(enqueued_jobs).to be_empty # a retry would be enqueued again
+    end
+
+    it "is the job every mailer uses, including the ones that send to users" do
+      expect([ RegistrationsMailer, PasswordsMailer ].map(&:delivery_job)).to all(eq(ApplicationMailDeliveryJob))
     end
   end
 
@@ -38,7 +55,7 @@ RSpec.describe "Email delivery" do
     it "is the same when the job runs again (a retry), so Resend sends the email once" do
       RegistrationsMailer.deliver_later_once(:confirmation, user)
       job = enqueued_jobs.sole
-      2.times { ActionMailer::MailDeliveryJob.perform_now(*ActiveJob::Arguments.deserialize(job[:args])) }
+      2.times { ApplicationMailDeliveryJob.perform_now(*ActiveJob::Arguments.deserialize(job[:args])) }
 
       expect(ActionMailer::Base.deliveries.map { key_of(it) }.uniq.size).to eq(1)
     end
@@ -117,7 +134,7 @@ RSpec.describe "Email delivery" do
 
     perform_enqueued_jobs { RegistrationsMailer.deliver_later_once(:confirmation, user) }
 
-    expect(output.string).to include("Performed ActionMailer::MailDeliveryJob")
+    expect(output.string).to include("Performed ApplicationMailDeliveryJob")
     expect(output.string).not_to include("an.nguyen@example.com")
   ensure
     loggers&.each { |klass, original| klass.logger = original }

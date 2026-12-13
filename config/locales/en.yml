@@ -74,6 +74,7 @@ en:
       invalid: Email or password is incorrect. Please try again.
   registrations:
     new:
+      demo_reset_notice: "This is a demo: all data, including your account, is deleted every night at about 3:00 (Vietnam time)."
       title: Sign up
       heading: Create a patient account
       errors_heading: Please check the details below.

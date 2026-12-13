@@ -6,6 +6,8 @@ class ApplicationMailer < ActionMailer::Base
   # its reputation stays apart from the web domain. MAILER_FROM on the host overrides it.
   default from: -> { ENV.fetch("MAILER_FROM", "PreVisit <no-reply@mail.previsit.io.vn>") }
   layout "mailer"
+  # Drops an email whose user was deleted (the nightly reset, BR-064) instead of retrying it.
+  self.delivery_job = ApplicationMailDeliveryJob
 
   after_action :label_and_key_the_message
 

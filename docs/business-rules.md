@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.14 |
-| **Date** | 2026-12-12 |
+| **Version** | 0.15 |
+| **Date** | 2026-12-13 |
 | **Related** | [PRD](product/PRD.md) |
 
 Each rule has an ID (`BR-xxx`). Code, tests, pull requests and issues refer to these IDs.
@@ -86,6 +86,7 @@ Every rule must have at least one automated test.
 | BR-061 | Sensitive fields (form content, summary, password) are filtered from logs and error reports. Values in SQL logs are filtered only when prepared statements are on (the values are then binds, which `filter_attributes` filters); Query Log Tags turn prepared statements off, so they are off in every environment. Production logs at `info` and writes no SQL. |
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
 | BR-063 | Every visitor gets the Rails **session cookie on the first page**, signed in or not. It holds the page's Content-Security-Policy nonce, made once per session, so the importmap runs on a first visit. It is an essential cookie: no personal data, no tracking, encrypted, and it is not the sign-in cookie. |
+| BR-064 | **Nightly demo reset.** Every night at about 03:00 Vietnam time (03:17, GitHub Actions schedule), all data of the public demo is deleted, **visitors' own accounts too**, and the demo data is loaded again. One transaction: if loading the demo data fails, nothing is deleted. Ids are not restarted, so an old sign-in cookie can never match a session made after the reset; it leads to the sign-in page. An email still waiting for a deleted account is dropped, not retried. The sign-up page says it before the visitor signs up: "This is a demo: all data, including your account, is deleted every night at about 3:00 (Vietnam time)." / "Đây là bản demo: mọi dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam)." In production it runs only on the demo database (`SEED_DEMO=1`). |
 
 ## 8. Language
 
@@ -102,6 +103,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.15 | 2026-12-13 | v1.0 M5: new BR-064, the nightly demo reset (everything deleted, visitors' accounts too; one transaction; no id restart; told on the sign-up page) |
 | 0.14 | 2026-12-12 | BR-052, no new behavior: records that 0.13 (PR #62) **changed the rule**. Before 0.13, "at most 4 calls per summary in all" could be read as 4 calls for the life of the summary; since 0.13 it is 4 calls per round, and each Retry by the doctor starts a new round. The code already gave each Retry a new job with 4 attempts before #62; the rate limit on Retry (5 in 10 minutes per doctor) bounds the total |
 | 0.13 | 2026-12-11 | v1.0 free host (ADR-0008): BR-052 counts the LLM calls in the database (at most 4, so a lost retry gives no more), the doctor's Retry starts a new count, and a summary pending more than 10 minutes gets its job again when the job runner starts |
 | 0.12 | 2026-12-11 | Release polish: BR-053 the AI points are written in the third person ("The patient" / "Bệnh nhân"), never "I" / "tôi"; BR-060 says what the footer really shows (the text was a banner that was never built) |

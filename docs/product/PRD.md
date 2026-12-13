@@ -265,6 +265,12 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
   - Schedule page in "Open and close times": say why a week more than 30 days ahead cannot be opened (BR-011)
   - Mailer previews (`ActionMailer::Preview`) for the bilingual emails (BR-072), so their wording can be read in
     the browser
+- `request_authentication` stores only GET URLs to return to after sign in (moved here from the v1.0 Nice list by
+  the owner, 2026-12-13, with the other Nice items already in this list)
+- The running commit on `/up` (or a header), from Render's `RENDER_GIT_COMMIT`, to see which commit production runs
+  without guessing from behavior (owner, 2026-12-13)
+- The sender's logo in Gmail (BIMI): needs DMARC at `quarantine` or `reject` (today `p=none`) and a paid VMC or CMC
+  certificate (owner, 2026-12-13)
 - F-08 parts cut on 2026-12-11: a canonical link per page and locale, `hreflang` links for `en`, `vi` and
   `x-default` (to `/`), and a 1200×630 `og:image` designed for PreVisit (`public/icon.png` until then)
 - Mount `/sidekiq` (Sidekiq::Web) again for staff. Not on the public demo: "Try as a doctor" makes any visitor a
