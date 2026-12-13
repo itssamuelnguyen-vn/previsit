@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Version** | 0.15 |
+| **Version** | 0.16 |
 | **Date** | 2026-12-13 |
 | **Related** | [PRD](product/PRD.md) |
 
@@ -87,6 +87,7 @@ Every rule must have at least one automated test.
 | BR-062 | The intake form shows a notice above its fields, in the page's language: "This is a demo. Do not enter real health information." / "Đây là bản demo. Đừng nhập thông tin sức khoẻ thật." Reason: the summary uses the Gemini **free tier**, which may use what is sent to improve Google's products. |
 | BR-063 | Every visitor gets the Rails **session cookie on the first page**, signed in or not. It holds the page's Content-Security-Policy nonce, made once per session, so the importmap runs on a first visit. It is an essential cookie: no personal data, no tracking, encrypted, and it is not the sign-in cookie. |
 | BR-064 | **Nightly demo reset.** Every night at about 03:00 Vietnam time (03:17, GitHub Actions schedule), all data of the public demo is deleted, **visitors' own accounts too**, and the demo data is loaded again. One transaction: if loading the demo data fails, nothing is deleted. Ids are not restarted, so an old sign-in cookie can never match a session made after the reset; it leads to the sign-in page. An email still waiting for a deleted account is dropped, not retried. The sign-up page says it before the visitor signs up: "This is a demo: all data, including your account, is deleted every night at about 3:00 (Vietnam time)." / "Đây là bản demo: mọi dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam)." In production it runs only on the demo database (`SEED_DEMO=1`). |
+| BR-065 | **Display name (Account page).** A patient can set a display name on their Account page (`/en/account`, `/vi/account`). It is optional. Before it is checked: Unicode NFC (a name typed with combining accents is stored like the same name typed precomposed), spaces trimmed at both ends (Unicode spaces too), and a blank name becomes "not set" (`NULL`). Then: at most **40 characters** (counted after NFC), and no control characters (`\p{Cc}`, such as a line break or a tab) and no invisible format characters (`\p{Cf}`, such as a zero-width space or U+202E, which reverses the text after it). So emoji joined with U+200D (ZWJ), such as a family emoji, are refused; a single emoji is accepted. Vietnamese letters are kept as typed. PostgreSQL checks the length too (`users_display_name_check`: `NULL` or 1 to 40 characters). The name is always escaped when shown. The patient's header shows it, or the part of the email before "@" when it is not set; the letter in the circle comes from the name shown. **The doctor never sees it**: the doctor's pages show the patient's email, so a patient is never known to the doctor by a nickname. It is never sent to the LLM (BR-055). The page shows the email as read-only and says that demo data, the account too, is deleted every night (BR-064). Only patients have the page: a doctor gets a 404, a visitor who is not signed in goes to the sign-in page and comes back. Only the display name can be changed there. **Shared demo accounts are read-only:** the demo patients the seed script creates (`DemoAccounts`, found by their exact email addresses, never by `@example.com`, which anyone can sign up with) are shared by every visitor ("Try as a patient"), so their name is already set, the field is locked with a sentence that says why, and the server refuses a change. |
 
 ## 8. Language
 
@@ -103,6 +104,7 @@ Every rule must have at least one automated test.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16 | 2026-12-13 | v1.0 M12: new BR-065, the patient's display name on the Account page (NFC, trimmed, at most 40 characters, no `\p{Cc}` or `\p{Cf}`; the doctor never sees it; shared demo accounts read-only) |
 | 0.15 | 2026-12-13 | v1.0 M5: new BR-064, the nightly demo reset (everything deleted, visitors' accounts too; one transaction; no id restart; told on the sign-up page) |
 | 0.14 | 2026-12-12 | BR-052, no new behavior: records that 0.13 (PR #62) **changed the rule**. Before 0.13, "at most 4 calls per summary in all" could be read as 4 calls for the life of the summary; since 0.13 it is 4 calls per round, and each Retry by the doctor starts a new round. The code already gave each Retry a new job with 4 attempts before #62; the rate limit on Retry (5 in 10 minutes per doctor) bounds the total |
 | 0.13 | 2026-12-11 | v1.0 free host (ADR-0008): BR-052 counts the LLM calls in the database (at most 4, so a lost retry gives no more), the doctor's Retry starts a new count, and a summary pending more than 10 minutes gets its job again when the job runner starts |

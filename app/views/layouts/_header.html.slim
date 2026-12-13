@@ -21,7 +21,7 @@ header class="bg-surface border-b border-line"
         / still opens and closes. aria-label: the full email, and it contains the visible short name (WCAG 2.5.3).
         details[class="account-menu relative" data-controller="disclosure"
           data-action="keydown.esc@document->disclosure#closeOnEscape click@document->disclosure#closeOnClickOutside turbo:before-cache@document->disclosure#close"]
-          summary class="btn btn-secondary btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label=t("layout.account_menu", email: Current.user.email_address)
+          summary class="btn btn-secondary btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label=account_menu_label(Current.user)
             span class="grid place-items-center size-7 shrink-0 rounded-full bg-soft text-soft-ink text-xs font-bold" aria-hidden="true"
               = account_initial(patient_short_name(Current.user))
             '
@@ -32,6 +32,8 @@ header class="bg-surface border-b border-line"
             p class="text-sm"
               span class="block text-muted" = t("layout.signed_in_as")
               span class="block font-semibold text-ink break-all" = Current.user.email_address
+            = link_to t("layout.account"), account_path, class: "btn btn-secondary w-full",
+                aria: { current: ("page" if controller_name == "accounts") }
             = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
       - elsif Current.user
         span class="text-muted"
@@ -68,6 +70,8 @@ header class="bg-surface border-b border-line"
                 span.sr-only = t("layout.signed_in_as")
                 '
                 = Current.user.email_address
+          = link_to t("layout.account"), account_path, class: "btn btn-secondary w-full",
+              aria: { current: ("page" if controller_name == "accounts") }
           = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
         - elsif Current.user
           p class="text-sm text-muted break-all"

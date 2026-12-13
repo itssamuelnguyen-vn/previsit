@@ -27,7 +27,7 @@ doctors = [
   { email_address: "doctor3@example.com", display_name: "Hoa Vo (demo)",    specialty: "dermatology",      bio: nil }
 ]
 
-patients = %w[patient1@example.com patient2@example.com]
+# The demo patients and their display names (BR-065) come from DemoAccounts, the same list that makes them read-only.
 
 ActiveRecord::Base.transaction do
   doctors.each do |attrs|
@@ -44,11 +44,12 @@ ActiveRecord::Base.transaction do
     end
   end
 
-  patients.each do |email|
+  DemoAccounts::PATIENTS.each do |email, display_name|
     User.find_or_create_by!(email_address: email) do |u|
       u.password = DEMO_PASSWORD
       u.role = "patient"
       u.confirmed_at = Time.current
+      u.display_name = display_name
     end
   end
 end

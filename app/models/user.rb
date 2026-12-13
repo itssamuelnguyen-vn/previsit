@@ -11,6 +11,18 @@ class User < ApplicationRecord
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
+  # BR-065: NFC first, so a name typed on macOS or iOS (letters plus combining accents) is stored and counted like the
+  # same name typed elsewhere; then spaces trimmed ([[:space:]] includes Unicode spaces, which String#strip leaves);
+  # a blank name is nil, "not set".
+  normalizes :display_name, with: ->(name) { name.unicode_normalize(:nfc).gsub(/\A[[:space:]]+|[[:space:]]+\z/, "").presence }
+
+  # BR-065. Cc: control characters (new line, tab, NUL). Cf: invisible format characters, such as a zero-width space
+  # or U+202E, which turns the text after it right to left and can make a name look like another one. Emoji joined
+  # with U+200D (ZWJ, a Cf) are refused too; a single emoji is fine. The length is in characters after NFC, as
+  # users_display_name_check counts it.
+  validates :display_name, length: { maximum: 40 },
+                           format: { without: /[\p{Cc}\p{Cf}]/, message: :invisible_characters }, allow_nil: true
+
   # BR-006, BR-007. No uniqueness validation: its "has already been taken" message would tell
   # anyone that an email has an account. The unique index on email_address keeps one account
   # per email (emails are lowercased first, so letter case does not matter).
@@ -33,6 +45,11 @@ class User < ApplicationRecord
   # so a token works only once.
   generates_token_for :email_confirmation, expires_in: 24.hours do
     [ email_address, confirmed_at ]
+  end
+
+  # BR-065: a shared demo patient (DemoAccounts), whose display name is read-only.
+  def demo_account?
+    DemoAccounts.include?(email_address)
   end
 
   def confirmed?

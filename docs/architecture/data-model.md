@@ -39,11 +39,13 @@ Created by the Rails 8 authentication generator, plus `role`. Column names check
 | `password_digest` | string | no | | From the generator |
 | `role` | string | no | `'patient'` | `patient` or `doctor` (BR-001). Doctors are created by the seed script |
 | `confirmed_at` | datetime | yes | | Set when the email is confirmed (BR-002, BR-008). `NULL` = cannot sign in (ADR-0005) |
+| `display_name` | string | yes | | The patient's own display name (BR-065). `NULL` = not set: the header shows the part of the email before "@". Shown to the patient only, never to the doctor, never sent to the LLM (BR-055) |
 | `created_at`, `updated_at` | datetime | no | | |
 
 **Constraints**
 
 - Check `users_role_check`: `role IN ('patient', 'doctor')` (BR-001, ADR-0003)
+- Check `users_display_name_check`: `display_name IS NULL OR char_length(display_name) BETWEEN 1 AND 40` (BR-065). The model trims the name, turns a blank one into `NULL` and counts characters after NFC first
 
 **One account per email** is enforced only by the unique index on `email_address`. There is no uniqueness validation, so the sign-up page never says that an email is taken (BR-007, ADR-0005).
 

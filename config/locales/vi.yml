@@ -25,6 +25,8 @@ vi:
     skip_to_content: Chuyển đến nội dung chính
     menu: Menu
     language: Ngôn ngữ
+    account: Tài khoản
+    account_menu_named: "Menu tài khoản: %{name} (%{email})"
     account_menu: "Menu tài khoản: %{email}"
     signed_in_as: 'Đang đăng nhập:'
     sign_in: Đăng nhập
@@ -36,6 +38,18 @@ vi:
     footer_note: PreVisit là bản demo, dùng dữ liệu giả. Bản tóm tắt AI không đưa ra chẩn đoán.
     clinic_contact_html: "[DEMO] Phòng khám PreVisit · %{phone} · %{address}"
     privacy: Quyền riêng tư
+  accounts:
+    show:
+      title: Tài khoản
+      heading: Tài khoản
+      demo_reset_notice: "Đây là bản demo: mọi dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam)."
+      errors_heading: Vui lòng kiểm tra lại thông tin bên dưới.
+      email: Email
+      display_name_hint: Hiện ở đầu trang thay cho email của bạn. Tối đa 40 ký tự. Bác sĩ vẫn thấy email của bạn.
+      demo_locked: Tài khoản demo này dùng chung cho mọi khách, nên không đổi được tên. Hãy đăng ký tài khoản riêng để thử.
+      submit: Lưu
+    update:
+      saved: Đã lưu tên hiển thị.
   privacy:
     show:
       title: Quyền riêng tư
@@ -390,6 +404,7 @@ vi:
         status: Trạng thái
       user:
         email_address: Email
+        display_name: Tên hiển thị
         password: Mật khẩu
         password_confirmation: Nhập lại mật khẩu
         role: Vai trò
@@ -456,5 +471,8 @@ vi:
               password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
               only_spaces: Mật khẩu không thể chỉ có khoảng trắng.
               too_common: Mật khẩu này quá phổ biến, rất dễ bị đoán. Bạn hãy chọn mật khẩu khác.
+            display_name:
+              too_long: Tên hiển thị chỉ được tối đa %{count} ký tự.
+              invisible_characters: Tên hiển thị không được có dấu xuống dòng hay ký tự vô hình.
             password_confirmation:
               confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.
