@@ -44,9 +44,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
-          # The branch Render deploys, whatever branch "Run workflow" picks. develop until v1.0.0, then main, changed
-          # together with render.yaml (docs/release.md, "Deploys").
-          ref: develop
+          # The branch Render deploys, whatever branch "Run workflow" picks: main from v1.0.0 on (develop before),
+          # changed together with render.yaml (docs/release.md, "Deploys"). The schedule itself runs this file from
+          # the default branch, develop, so this line must be on develop.
+          ref: main
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1

@@ -159,7 +159,10 @@ password that `script/check_rate_limits.sh` and its spec send on purpose (added 
 ## Deploys
 
 Render deploys the branch named in `render.yaml` (`branch:`), and only after GitHub's checks pass on the new commit
-(`autoDeployTrigger: checksPass`; no checks, or one failed, means no deploy).
+(`autoDeployTrigger: checksPass`; no checks, or one failed, means no deploy). CI (`.github/workflows/ci.yml`) runs on
+every pull request and on every **push to `main` and `develop`**, so a release merge commit on `main` gets its own
+checks (checked 2026-12-13: the `v0.1.0` and `v0.2.0` merges each have a green CI run on `main`). Keep `main` in
+`on: push: branches`, or Render never deploys a release.
 
 - **Until `v1.0.0`: `develop`.** `main` holds `v0.2.0`, which has no production config (PR #62). The first deploys
   (M3 onward) come from `develop`, so every merged PR goes live once CI is green.
