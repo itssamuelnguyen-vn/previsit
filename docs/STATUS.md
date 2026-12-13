@@ -331,8 +331,9 @@
    `ProductionCache`, no `ForwardedForWarning`), the link preview (`docs/release.md`, "Before sharing a link"), and
    that the nightly reset ran (Actions, 03:17).
 3. Release `v1.0.0` (by 2026-12-15) in the order of `docs/release.md`, "Switching to `main` at `v1.0.0`": Auto
-   Sync off on the Blueprint; a PR into `develop` with `branch: main` (`render.yaml`) and `ref: main`
-   (`demo-reset.yml`); the release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
+   Sync off on the Blueprint (the owner, in the dashboard); then merge the open PR `chore/deploy-from-main`
+   (`branch: main` in `render.yaml`, `ref: main` in `demo-reset.yml`; CI already runs on pushes to `main`); the
+   release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
    dashboard, Manual sync, Auto Sync on. The default branch is `develop` (checked 2026-12-13), so the 03:17 reset
    runs `develop`'s workflow file: it keeps running tonight, and `ref: main` must be committed on `develop`.
    Release notes draft: `notes/release-v1.0.0-draft.md` (local).
