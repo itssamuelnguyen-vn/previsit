@@ -275,6 +275,11 @@ The canonical link, the `hreflang` links and the designed `og:image` are in "Lat
   without guessing from behavior (owner, 2026-12-13)
 - The sender's logo in Gmail (BIMI): needs DMARC at `quarantine` or `reject` (today `p=none`) and a paid VMC or CMC
   certificate (owner, 2026-12-13)
+- An "Account" page (v1.1, owner, 2026-12-13): the patient sets a display name, shown in the header instead of the
+  part of the email before "@" (M11); the doctor's pages still show the patient's email. The page says that demo
+  data, the account too, is deleted every night (BR-064). Never sent to the LLM (BR-055)
+- The account menu and the phone menu close on Esc and on a click outside them (today both are `<details>`, which
+  stay open until their button is pressed again), if M11 uses `<details>`
 - F-08 parts cut on 2026-12-11: a canonical link per page and locale, `hreflang` links for `en`, `vi` and
   `x-default` (to `/`), and a 1200×630 `og:image` designed for PreVisit (`public/icon.png` until then)
 - Mount `/sidekiq` (Sidekiq::Web) again for staff. Not on the public demo: "Try as a doctor" makes any visitor a
