@@ -35,7 +35,7 @@ RSpec.describe "db/seeds.rb" do
 
     def summaries = VisitSummary.where(intake_form: IntakeForm.where(appointment: appointments))
 
-    it "creates 5 appointments with Lan Pham: summaries ready (VI with a red flag, EN), two failed, and one with no form",
+    it "creates 5 appointments with Lan Pham: three summaries ready (VI with a red flag, two EN), one failed, one with no form",
        :aggregate_failures do
       load_seeds
 
@@ -43,8 +43,8 @@ RSpec.describe "db/seeds.rb" do
       expect(appointments.left_joins(:intake_form).where(intake_forms: { id: nil }).count).to eq(1)
 
       ready = summaries.ready.includes(:intake_form)
-      expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en")
-      expect(summaries.failed.pluck(:error_code)).to contain_exactly("rate_limited", "timeout")
+      expect(ready.map { it.intake_form.locale }).to contain_exactly("vi", "en", "en")
+      expect(summaries.failed.pluck(:error_code)).to contain_exactly("rate_limited")
       expect(summaries.failed).to all(be_retriable) # Try again is offered on the demo
     end
 
@@ -53,12 +53,13 @@ RSpec.describe "db/seeds.rb" do
        :aggregate_failures do
       load_seeds
 
-      ready = summaries.ready.includes(:intake_form).index_by { it.intake_form.locale }
-      expect(ready["vi"].intake_form.story).to be_present
-      expect(ready["vi"].content.lines.map(&:strip)).to all(start_with("• "))
-      expect(ready["vi"].content.lines.count).to be_between(1, 4)
-      expect(ready["en"].intake_form.story).to be_empty
-      expect(ready["en"].content).to eq("")
+      with_story, without_story = summaries.ready.includes(:intake_form).partition { it.intake_form.story.present? }
+      # One in each language with AI points (the README's doctor screenshot uses the English one).
+      expect(with_story.map { it.intake_form.locale }).to contain_exactly("vi", "en")
+      expect(with_story.flat_map { it.content.lines.map(&:strip) }).to all(start_with("• "))
+      expect(with_story.map { it.content.lines.count }).to all(be_between(1, 4))
+      # BR-053: no story, no LLM call, so a ready summary with no AI text. One stays in the demo to show it.
+      expect(without_story.map { [ it.intake_form.locale, it.content ] }).to eq([ [ "en", "" ] ])
     end
 
     it "gives the VI story the red flags a patient typed without accents (BR-054)" do

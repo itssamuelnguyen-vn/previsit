@@ -60,7 +60,7 @@ Run before every release and after any change to proxies, the cache or the host 
 1. **Cloudflare's ranges.** Compare `config/cloudflare_ips.rb` with https://www.cloudflare.com/ips-v4 and
    https://www.cloudflare.com/ips-v6; on a difference, update the list and `FETCHED_ON` in a PR.
 2. **Rate limits.** From your own machine (afterwards your IP is refused on these forms for 3 minutes):
-   `script/check_rate_limits.sh https://previsit-18hg.onrender.com`. It sends 11 tries to sign in, sign up,
+   `script/check_rate_limits.sh https://previsit.io.vn`. It sends 11 tries to sign in, sign up,
    password reset and demo sign in; each line must say `PASS` (the 11th try refused, none of the first 10). It needs
    no secret and creates no account.
 3. **The Render log** for the time of the check: no `ProductionCache` line (the cache failed and the limits were
@@ -152,6 +152,10 @@ all the spec fixture password `fixture-pass-123`); no key or `.env` file ever co
 commits, not 73: the two release merges (#46, #59) were skipped, as said above. Run again with `-m`: 73 commits,
 no leaks (the merges add no change of their own: their combined diff is empty).
 
+Scan of 2026-12-13 (before `v1.0.0`), gitleaks 8.30.1, 110 commits: 4 findings, all `wrong-pass-123`, the wrong
+password that `script/check_rate_limits.sh` and its spec send on purpose (added 2026-12-12). Allowlisted in
+`.gitleaks.toml` for those two files only; then no leaks. The file-name check printed nothing.
+
 ## Deploys
 
 Render deploys the branch named in `render.yaml` (`branch:`), and only after GitHub's checks pass on the new commit
@@ -159,11 +163,31 @@ Render deploys the branch named in `render.yaml` (`branch:`), and only after Git
 
 - **Until `v1.0.0`: `develop`.** `main` holds `v0.2.0`, which has no production config (PR #62). The first deploys
   (M3 onward) come from `develop`, so every merged PR goes live once CI is green.
-- **At `v1.0.0`: `main`.** The release PR sets `branch: main` in `render.yaml` **and** `ref: main` in
-  `.github/workflows/demo-reset.yml` (the code the nightly reset runs must be the code Render runs); after the
-  release merge, check in the Render dashboard (Settings, "Branch") that the service follows `main`, and change it
-  there if the Blueprint sync did not. The scheduled workflow itself always runs from the default branch
-  (`develop`); only its `ref:` decides which code it checks out.
+- **At `v1.0.0`: `main`.** Both the **Blueprint** and the **`previsit` service** must follow `main`, and the nightly
+  reset must check out `main` (the code the reset runs must be the code Render runs).
+
+**Switching to `main` at `v1.0.0`, in this order** (checked 2026-12-13). Two facts set the order:
+
+- The repository's **default branch is `develop`**, and GitHub runs a scheduled workflow only from the default
+  branch's copy of the file. So the nightly reset always runs `develop`'s `demo-reset.yml`; its `ref:` only says
+  which code it checks out. `ref: main` must therefore be committed **on `develop`**. Until then the reset keeps
+  running with `ref: develop`, as it does tonight.
+- Render's Blueprint follows `develop` today, and with **Auto Sync** on, Render applies every `render.yaml` change
+  pushed to that branch and redeploys the services it touches. A `branch: main` merged into `develop` would at once
+  move the service to `main`, which still holds `v0.2.0` (no production config) until the release merge.
+
+1. Render dashboard, the Blueprint's **Settings**: set **Auto Sync** to **No**.
+2. A PR into `develop` sets `branch: main` in `render.yaml` and `ref: main` in `.github/workflows/demo-reset.yml`.
+   Merge it when CI is green. Nothing moves yet: the Blueprint is not synced, and the service still deploys
+   `develop` (the same code, a harmless redeploy).
+3. The release PR (`develop` → `main`), merge commit, as in "Release steps". Do steps 2 to 5 well before 03:17
+   Vietnam time: between step 2 and step 3, a reset would check out `main` (`v0.2.0`, no `demo:reset` task) and
+   fail without changing anything.
+4. Render dashboard: the Blueprint's branch → `main`; the `previsit` service, Settings, **Branch** → `main`. Then
+   **Manual sync** on the Blueprint page, and check that the deploy of the release merge commit is live
+   (`https://previsit.io.vn/up` answers 200, the Events tab names the merge commit).
+5. Set **Auto Sync** back to **Yes**: from now on the Blueprint reads `render.yaml` from `main`.
+6. The next morning: Actions, "Nightly demo reset", the 03:17 run checked out `main` and passed.
 
 **Exception for M3 (owner, 2026-12-12).** The PR of the first deploy is merged when CI is green, without waiting for
 the advisor's check in the browser: there is nothing to check until it is deployed. The advisor then checks

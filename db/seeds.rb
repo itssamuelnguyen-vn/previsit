@@ -79,8 +79,9 @@ end
 # never called. Pressing "Try again" on one of them does call it, when a key is set. Summaries have the v0.2 format
 # (BR-053): the digest line is made by code from the answers (IntakeForm#digest), and the AI writes only 1 to 4 "•"
 # points from the patient's own words (other_notes). The VI story is typed the way many patients type: no accents,
-# rambling, with red flags in it (BR-054). The EN form has no story, so its summary is ready with no AI text, as the
-# job leaves it. The patients' answers are fake (BR-060).
+# rambling, with red flags in it (BR-054). patient2's EN form has a story and AI points; patient1's EN form has no
+# story, so its summary is ready with no AI text, as the job leaves it (no LLM call). The patients' answers are fake
+# (BR-060).
 DEMO_APPOINTMENTS = [
   { days: 2, time: "07:00", patient: "patient2@example.com", summary: :ready, locale: "vi",
     answers: { main_symptom: "Đau ngực nhẹ khi leo cầu thang, kèm ho khan về đêm", symptom_start: "4_7_days", severity: 5,
@@ -94,9 +95,16 @@ DEMO_APPOINTMENTS = [
     answers: { main_symptom: "Sore throat and a dry cough", symptom_start: "1_3_days", severity: 3,
                current_medicines: "Honey and warm water", allergies: "" },
     content: "" },
-  { days: 2, time: "08:00", patient: "patient2@example.com", summary: :failed, error_code: "timeout", locale: "en",
+  # The English summary with AI points (the README's doctor screenshot). Written by hand like the others, in the
+  # format the job saves: third person, only what the patient said, no diagnosis (BR-053).
+  { days: 2, time: "08:00", patient: "patient2@example.com", summary: :ready, locale: "en",
     answers: { main_symptom: "Itchy rash on both arms", symptom_start: "1_4_weeks", severity: 4,
-               other_notes: "It started after I changed my washing powder. It itches more at night." } },
+               current_medicines: "Antihistamine cream from the pharmacy", allergies: "None known",
+               other_notes: "It started about a week after I changed my washing powder. It itches more at night and " \
+                            "wakes me up. The cream from the pharmacy has not helped much." },
+    content: "• The patient says the rash started about a week after they changed their washing powder.\n" \
+             "• The patient says it itches more at night and wakes them up.\n" \
+             "• The patient says the cream from the pharmacy has not helped much." },
   { days: 3, time: "08:30", patient: "patient2@example.com", summary: :failed, error_code: "rate_limited", locale: "vi",
     answers: { main_symptom: "Đau đầu vào buổi chiều", symptom_start: "today", severity: 6,
                other_notes: "Tôi làm việc với máy tính cả ngày, chiều nào cũng đau đầu, nghỉ một lúc thì đỡ." } },

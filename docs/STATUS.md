@@ -305,7 +305,7 @@
   | M10 | **Done: merged 2026-12-13 (PR #73)**, after the advisor's check in the browser (behavior, focus, caret, keyboard, padding, 375px) and two fixes: the icon is picked by CSS from `aria-pressed` (an `<svg>` has no `hidden` property, so JavaScript could not), and the confirmation field's button has its own name ("Show password confirmation" / "Hiện mật khẩu nhập lại"). a show/hide button on all 5 password fields (sign in, sign up ×2, new password ×2), `shared/_password_field.html.slim` and `password_toggle_controller.js`: a fixed label ("Show password" / "Hiện mật khẩu") and `aria-pressed` (advisor, 2026-12-13: not a label that changes too), hidden until the controller connects, the focus kept in the field on a click and on the button from the keyboard, the caret put back, `type="password"` again before sending and before Turbo's cache, spell check and auto-capitalization off, `pr-12` so the text stays clear of the 44px button, `autocomplete` unchanged. First system specs: `capybara` + `selenium-webdriver` (test group, owner's choice A), headless Chrome; pending outside CI when Chrome cannot start, failing on CI | S | 13 |
   | M11 | **Done: merged 2026-12-13 (PR #74)**, after the advisor's check on localhost (Tab and focus ring, Esc returns the focus, click outside, the card over the content and inside narrow desktop widths, 375px, EN/VI, the doctor's header unchanged). The patient's header shows a circle with the first letter and a short name, which opens a card with the full email, Account (M12) and Sign out; the same block in the phone menu. `<details>` disclosure plus `disclosure_controller.js` (Esc, click outside, `turbo:before-cache`); `aria-label` with the full email (WCAG 2.5.3); the letter is a whole grapheme. The phone menu's own Esc stays in the PRD "Later" | S | 13 |
   | M12 | **Done: merged 2026-12-13 (PR #75)**, added to v1.0 by the owner that day. `/:locale/account`: the email read-only, the display name (`users.display_name`, BR-065: NFC, Unicode trim, blank → NULL, at most 40 characters, no `\p{Cc}`/`\p{Cf}`, `users_display_name_check`), Save, the BR-064 notice. A doctor gets a 404 (`AccountPolicy::Scope`), a visitor signs in and comes back; strong params take only `display_name`; the shared demo patients (`DemoAccounts`, by exact email) are read-only. The header shows the name; the doctor's pages still show the email. The advisor's first check found "saved" with nothing stored: the dev server predated the migration (restart `bin/dev` after a migration); passed on the second check, 375px EN/VI too | M | 13 |
-  | M7 | README: screenshots, the demo link, a short architecture, how to run it, "the first visit can wait about a minute"; ADR-0006 (Sidekiq) and ADR-0008 (free host) | M | 15 |
+  | M7 | **Done: merged 2026-12-13 (PR #77)**, after the advisor read the README rendered on GitHub. README for a one-minute read: the demo link, "the first visit may take up to a minute", "Try as a patient / doctor", features, 5 screenshots (4 EN at 1280×800, the booking page in VI at 375px; all "Demo data") taken by `script/screenshots.rb`, a Mermaid architecture, decisions with ADR links, security, run and test locally, known limitations, "How this was built". ADR-0006 (Sidekiq, not Solid Queue). Seeds: patient2's EN form now has a story and three hand-written AI points (the doctor screenshot); patient1's EN form keeps no story (BR-053); the failed `timeout` example is gone. Production checks run the same day: Cloudflare ranges unchanged, rate limits 4 PASS on `https://previsit.io.vn` (the onrender.com address now 301s, so `docs/release.md` moved to the domain), gitleaks no leaks after allowlisting `wrong-pass-123` | M | 13 |
 
   **Nice items: all moved to the PRD "Later" list by the owner on 2026-12-13** (the `/book` overlap mark,
   `request_authentication` with GET only, the language switch keeping URL parameters, the start page after sign in by
@@ -325,12 +325,17 @@
 
 ## Next 3 tasks
 
-1. Next session (2026-12-14): M7, the README with screenshots (the new header and Account page), the demo link,
-   "the first visit can wait about a minute", a short architecture, ADR-0006 (Sidekiq); STATUS.
-2. The advisor checks everything on production in EN and VI, including the link preview (`docs/release.md`, "Before
-   sharing a link"); check that the nightly reset ran (Actions, 03:17).
-3. Release `v1.0.0` on 2026-12-15 at the latest (`render.yaml` and `demo-reset.yml` move to `main` together,
-   `docs/release.md`).
+1. Production after the M7 merge: the new seeds reach the demo at the next nightly reset (the boot seeds only add
+   missing rows).
+2. The advisor checks production in EN and VI, the Render log for the rate-limit check (2026-12-13 02:57 UTC: no
+   `ProductionCache`, no `ForwardedForWarning`), the link preview (`docs/release.md`, "Before sharing a link"), and
+   that the nightly reset ran (Actions, 03:17).
+3. Release `v1.0.0` (by 2026-12-15) in the order of `docs/release.md`, "Switching to `main` at `v1.0.0`": Auto
+   Sync off on the Blueprint; a PR into `develop` with `branch: main` (`render.yaml`) and `ref: main`
+   (`demo-reset.yml`); the release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
+   dashboard, Manual sync, Auto Sync on. The default branch is `develop` (checked 2026-12-13), so the 03:17 reset
+   runs `develop`'s workflow file: it keeps running tonight, and `ref: main` must be committed on `develop`.
+   Release notes draft: `notes/release-v1.0.0-draft.md` (local).
 
 ## Milestones
 
