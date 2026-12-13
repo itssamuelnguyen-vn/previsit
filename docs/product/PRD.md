@@ -154,6 +154,11 @@ date: v1.0 builds the allowlist, the title and description, `APP_URL` with `conf
 (`og:title`, `og:description`, `og:url`, `og:type`, `og:site_name`, `og:locale`) with `public/icon.png` as the image.
 The canonical link, the `hreflang` links and the designed `og:image` are in "Later" (section 11).
 
+**Built in v1.0 M8 (2026-12-13):** `SearchIndexing::ALLOWLIST` (`home#index`, `sessions#new`, `registrations#new`)
+in `app/models/search_indexing.rb`, the tags in `app/views/layouts/_search_and_sharing.html.slim`, the texts under
+`seo` in the locale files, and `config.x.app_url` for the absolute URLs. Sharing the link while the free host sleeps:
+`docs/release.md`, "Before sharing a link".
+
 - **Allowlist.** Only the home page, sign in and sign up may be indexed. Every other page has
   `<meta name="robots" content="noindex">` by default: pages that need sign in, forgot password, check your email,
   and pages with a token (password reset, email confirmation). `robots.txt` does not `Disallow` them, so a crawler

@@ -50,6 +50,17 @@ vi:
       submit: Lưu
     update:
       saved: Đã lưu tên hiển thị.
+  seo:
+    image_alt: Logo PreVisit
+    home:
+      title: PreVisit · Đặt lịch khám, gửi triệu chứng trước
+      description: "Bản demo cho portfolio, dùng dữ liệu giả: đặt lịch khám 30 phút, trả lời một phiếu triệu chứng ngắn, và bác sĩ đọc bản tóm tắt AI ngắn trước khi khám. AI không bao giờ đưa ra chẩn đoán."
+    sign_in:
+      title: Đăng nhập · PreVisit
+      description: Đăng nhập để đặt lịch khám hoặc xem lịch hẹn của bạn. Bản demo cho portfolio, dùng dữ liệu giả.
+    sign_up:
+      title: Tạo tài khoản bệnh nhân · PreVisit
+      description: "Tạo tài khoản bệnh nhân để thử đặt lịch khám. Bản demo cho portfolio: mọi dữ liệu bị xoá mỗi đêm."
   privacy:
     show:
       title: Quyền riêng tư
