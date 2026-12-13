@@ -10,3 +10,9 @@ description = "Spec fixture password, not a real secret"
 condition = "AND"
 paths = ['''^spec/''']
 regexes = ['''^fixture-pass-123$''']
+
+[[allowlists]]
+description = "The wrong password the rate-limit check sends on purpose (docs/release.md, Production checks), not a secret"
+condition = "AND"
+paths = ['''^spec/requests/rate_limits_spec\.rb$''', '''^script/check_rate_limits\.sh$''']
+regexes = ['''^wrong-pass-123$''']
