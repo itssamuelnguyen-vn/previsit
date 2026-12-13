@@ -156,8 +156,8 @@ Actions) runs all of the above, plus `bundler-audit` and `importmap audit`, on e
 
 The code was written by [Claude Code](https://claude.com/claude-code), an AI coding assistant. The owner of the
 project owns the product: the PRD, the business rules and the ADRs in [`docs/`](docs/) are the owner's decisions.
-The owner reviewed every pull request, and every release was checked in the browser, in English and Vietnamese,
-before it was tagged (the release notes say who checked it and when).
+The owner reviewed every pull request. Since v0.2.0, every release has been checked in the browser, in English and
+Vietnamese, before it was tagged (the release notes say who checked it and when).
 
 ## Project documents
 
