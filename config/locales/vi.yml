@@ -46,11 +46,11 @@ vi:
         account: "Tài khoản của bạn: địa chỉ email, và mật khẩu chỉ được lưu dưới dạng mã băm bcrypt, không bao giờ lưu nguyên văn."
         appointments: Lịch hẹn của bạn, câu trả lời trong phiếu khám trước, và bản tóm tắt AI làm từ các câu trả lời đó.
         sessions: "Mỗi lần đăng nhập: tên trình duyệt (user agent) và địa chỉ IP của bạn, lưu cùng phiên đăng nhập."
-        logs: "Nhật ký (log) của máy chủ: địa chỉ IP, trang và thời điểm của mỗi yêu cầu. Câu trả lời trong phiếu, địa chỉ email và mật khẩu không bao giờ được ghi vào nhật ký."
+        logs: "Nhật ký (log) của máy chủ: địa chỉ IP, trang và thời điểm của mỗi yêu cầu, Render giữ trong 7 ngày. Câu trả lời trong phiếu, địa chỉ email và mật khẩu không bao giờ được ghi vào nhật ký."
       processors:
         heading: Ai xử lý dữ liệu
         hosting: Render chạy ứng dụng và Neon lưu cơ sở dữ liệu, cả hai ở Singapore. Yêu cầu tới Render đi qua mạng của Cloudflare.
-        email: "Resend gửi email của ứng dụng (xác nhận đăng ký, đặt lại mật khẩu) từ khu vực Tokyo. Resend nhận địa chỉ email của bạn và nội dung email."
+        email: "Resend gửi email của ứng dụng (xác nhận đăng ký, đặt lại mật khẩu) từ khu vực Tokyo. Resend nhận địa chỉ email của bạn và nội dung email, và giữ bản ghi của mỗi email đã gửi trong 30 ngày."
         ai: "Google xử lý bản tóm tắt AI, qua gói miễn phí của Gemini API. Google chỉ nhận phần bạn viết ở ô \"Kể thêm bằng lời của bạn\" trong phiếu khám và ngôn ngữ của phiếu: không bao giờ nhận tên hay địa chỉ email của bạn. Google có thể dùng dữ liệu nhận được để cải thiện sản phẩm của họ."
       cookies:
         heading: Cookie
@@ -59,7 +59,7 @@ vi:
         sign_in: Chỉ có khi bạn đăng nhập, để trang web biết đó là bạn. Cookie còn đến khi bạn đăng xuất; sau lần xoá dữ liệu mỗi đêm, nó không còn giúp bạn đăng nhập.
       retention:
         heading: Lưu trong bao lâu
-        nightly: "Mọi dữ liệu trong cơ sở dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam)."
+        nightly: "Mọi dữ liệu trong cơ sở dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam). Sau đó Neon vẫn có thể khôi phục dữ liệu đã xoá trong tối đa 6 giờ, từ lịch sử thay đổi của họ."
         rate_limits: "Bộ đếm dùng để làm chậm việc thử lại nhiều lần (đăng nhập, đăng ký, đặt lại mật khẩu) được giữ tối đa 1 giờ, theo địa chỉ IP, và khi đăng ký thì theo cả địa chỉ email."
       contact:
         heading: Câu hỏi

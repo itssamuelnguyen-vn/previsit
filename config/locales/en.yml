@@ -46,11 +46,11 @@ en:
         account: "Your account: your email address, and your password stored only as a bcrypt hash, never as written."
         appointments: Your appointments, the answers in your intake forms, and the AI summaries made from them.
         sessions: "For each sign-in: the name of your browser (user agent) and your IP address, kept with the session."
-        logs: "The host's logs: the IP address, page and time of each request. Form answers, email addresses and passwords are never written to the logs."
+        logs: "The host's logs: the IP address, page and time of each request, kept by Render for 7 days. Form answers, email addresses and passwords are never written to the logs."
       processors:
         heading: Who processes it
         hosting: Render runs the app and Neon stores the database, both in Singapore. Requests reach Render through Cloudflare's network.
-        email: "Resend sends the app's emails (sign-up confirmation, password reset) from its Tokyo region. It receives your email address and the text of the email."
+        email: "Resend sends the app's emails (sign-up confirmation, password reset) from its Tokyo region. It receives your email address and the text of the email, and keeps a record of each email it sent for 30 days."
         ai: "Google processes the AI summary, through the free tier of the Gemini API. It receives only what you write in \"In your own words\" on the intake form, and the form's language: never your name or email address. Google may use what it receives to improve its products."
       cookies:
         heading: Cookies
@@ -59,7 +59,7 @@ en:
         sign_in: Set only when you sign in, so the site knows it is you. It stays until you sign out; after the nightly reset it no longer signs you in.
       retention:
         heading: How long it is kept
-        nightly: "Everything in the database, your account too, is deleted every night at about 3:00 (Vietnam time)."
+        nightly: "Everything in the database, your account too, is deleted every night at about 3:00 (Vietnam time). Neon can still restore deleted data for up to 6 hours afterwards, from its history of changes."
         rate_limits: "Counters that slow down repeated tries (sign in, sign up, password reset) are kept for at most 1 hour, by IP address, and on sign up also by email address."
       contact:
         heading: Questions

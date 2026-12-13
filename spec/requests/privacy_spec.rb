@@ -56,6 +56,10 @@ RSpec.describe "Privacy page", type: :request do
       expect(text).to include("from its Tokyo region")
       expect(text).to include("Google processes the AI summary")
       expect(text).to include("deleted every night at about 3:00 (Vietnam time)")
+      # How long each service keeps what it got, from its own documentation (PR #72 lists the sources).
+      expect(text).to include("kept by Render for 7 days")
+      expect(text).to include("keeps a record of each email it sent for 30 days")
+      expect(text).to include("Neon can still restore deleted data for up to 6 hours")
     end
 
     it "says that the IP address and the browser are kept with each sign-in" do
