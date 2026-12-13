@@ -66,6 +66,22 @@ Run before every release and after any change to proxies, the cache or the host 
 3. **The Render log** for the time of the check: no `ProductionCache` line (the cache failed and the limits were
    open) and no `ForwardedForWarning` line (a request named its own IP).
 
+## Before sharing a link
+
+Render Free puts the web service to sleep after 15 minutes with no visit (ADR-0008). While it wakes up, Render
+answers with its own waiting page ("APPLICATION LOADING") and with a `robots.txt` that disallows everything, not the
+app's (owner, 2026-12-13). A link preview bot (LinkedIn, Facebook, Zalo) that comes at that moment can save a wrong
+preview: that waiting page as the title, no description, no image. The app's own tags (PRD F-08: title,
+description, Open Graph with `public/icon.png`) are only seen once it is awake.
+
+Before posting the link, or after a wrong preview:
+
+1. Open https://previsit.io.vn and wait until the app's home page is shown (the first visit can take about a minute).
+2. Paste the link into LinkedIn Post Inspector (https://www.linkedin.com/post-inspector/) to make LinkedIn read the
+   page again. It should show "PreVisit · Book a visit, send your symptoms first" (or the Vietnamese title for
+   `/vi`), the description and the PreVisit logo. Facebook has the same kind of tool (Sharing Debugger).
+3. Post the link within the next few minutes, while the app is still awake.
+
 ## Credentials
 
 API keys never go to Git, **not even encrypted**: the repository will be public. (Owner's rule, 2026-12-10.)
