@@ -67,6 +67,26 @@ RSpec.describe "Account page", type: :request do
       expect(page_html.at_css("[role='status']").text.strip).to eq("Đã lưu tên hiển thị.")
     end
 
+    # The advisor's finding on PR #75: "saved" was shown, but the name never reached the database (the dev server
+    # still had the users columns from before the migration, so display_name was only an attribute in memory). Each
+    # value is read back from the database, then shown by the header on a new request.
+    {
+      "  Nguyễn Thị Ánh  " => "Nguyễn Thị Ánh",
+      "AnhTest" => "AnhTest",
+      "Anh Test" => "Anh Test"
+    }.each do |sent, stored|
+      it "BR-065: stores #{sent.inspect} as #{stored.inspect} in the database, and the header shows it after a reload",
+         :aggregate_failures do
+        save(sent, locale: :vi)
+
+        expect(User.find(patient.id).display_name).to eq(stored)
+        expect(User.where(id: patient.id).pick(:display_name)).to eq(stored) # straight from the column, no model
+        get account_path(locale: :vi)
+        expect(page_html.at_css("details.account-menu > summary").text.squish).to eq("#{stored[0]} #{stored}")
+        expect(page_html.at_css("input#user_display_name")["value"]).to eq(stored)
+      end
+    end
+
     it "BR-065: refuses 41 characters with the reason next to the field, and saves nothing", :aggregate_failures do
       save("a" * 41)
 
