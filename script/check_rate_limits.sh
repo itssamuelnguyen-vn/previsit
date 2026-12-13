@@ -3,7 +3,7 @@
 # sign in, sign up, password reset, demo sign in. Run it from your own machine, never from a shared network:
 # afterwards your IP is refused on these four forms for 3 minutes.
 #
-#   script/check_rate_limits.sh https://previsit-18hg.onrender.com
+#   script/check_rate_limits.sh https://previsit.io.vn
 #
 # Needs no secret and creates nothing: a wrong password for an @example.com address, a sign-up whose two passwords
 # differ (refused before any account is made), a reset for an address with no account. The demo sign in, when it is

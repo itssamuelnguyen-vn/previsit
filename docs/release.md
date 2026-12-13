@@ -60,7 +60,7 @@ Run before every release and after any change to proxies, the cache or the host 
 1. **Cloudflare's ranges.** Compare `config/cloudflare_ips.rb` with https://www.cloudflare.com/ips-v4 and
    https://www.cloudflare.com/ips-v6; on a difference, update the list and `FETCHED_ON` in a PR.
 2. **Rate limits.** From your own machine (afterwards your IP is refused on these forms for 3 minutes):
-   `script/check_rate_limits.sh https://previsit-18hg.onrender.com`. It sends 11 tries to sign in, sign up,
+   `script/check_rate_limits.sh https://previsit.io.vn`. It sends 11 tries to sign in, sign up,
    password reset and demo sign in; each line must say `PASS` (the 11th try refused, none of the first 10). It needs
    no secret and creates no account.
 3. **The Render log** for the time of the check: no `ProductionCache` line (the cache failed and the limits were
@@ -151,6 +151,10 @@ First full scan: 2026-12-11, gitleaks 8.30.1, every branch and tag: no leaks (74
 all the spec fixture password `fixture-pass-123`); no key or `.env` file ever committed. The first run scanned 71
 commits, not 73: the two release merges (#46, #59) were skipped, as said above. Run again with `-m`: 73 commits,
 no leaks (the merges add no change of their own: their combined diff is empty).
+
+Scan of 2026-12-13 (before `v1.0.0`), gitleaks 8.30.1, 110 commits: 4 findings, all `wrong-pass-123`, the wrong
+password that `script/check_rate_limits.sh` and its spec send on purpose (added 2026-12-12). Allowlisted in
+`.gitleaks.toml` for those two files only; then no leaks. The file-name check printed nothing.
 
 ## Deploys
 
