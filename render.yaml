@@ -16,8 +16,9 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    # develop until v1.0.0, then main (docs/release.md, "Deploys"). Deploys only after the commit's GitHub checks pass.
-    branch: develop
+    # main from v1.0.0 on (develop before; docs/release.md, "Deploys"). Deploys only after the commit's GitHub checks
+    # pass: ci.yml runs on every push to main, so the release merge commit gets them.
+    branch: main
     autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     # Puma straight on Render's PORT, without Thruster: Thruster listens on its own port and expects Puma on 3000,
