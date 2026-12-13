@@ -1,0 +1,46 @@
+- content_for :title, t(".title")
+
+/ A reading column, wider than a form's (page-column) and narrow enough for long lines of text.
+article class="grid gap-6 max-w-2xl mx-auto"
+  header
+    h1.page-title = t(".heading")
+    p.page-sub = t(".updated")
+  p = t(".intro")
+
+  section class="grid gap-2" aria-labelledby="privacy-stored"
+    h2#privacy-stored class="text-lg font-semibold" = t(".stored.heading")
+    ul class="list-disc pl-5 grid gap-1"
+      - %w[account appointments sessions logs].each do |item|
+        li = t(".stored.#{item}")
+
+  section class="grid gap-2" aria-labelledby="privacy-processors"
+    h2#privacy-processors class="text-lg font-semibold" = t(".processors.heading")
+    ul class="list-disc pl-5 grid gap-1"
+      - %w[hosting email ai].each do |item|
+        li = t(".processors.#{item}")
+
+  / BR-063: the session cookie every visitor gets; the sign-in cookie (Authentication#start_new_session_for).
+  section class="grid gap-2" aria-labelledby="privacy-cookies"
+    h2#privacy-cookies class="text-lg font-semibold" = t(".cookies.heading")
+    p = t(".cookies.intro")
+    ul class="list-disc pl-5 grid gap-1"
+      li#cookie-session
+        code = Rails.application.config.session_options[:key]
+        = ": #{t('.cookies.session')}"
+      li#cookie-sign-in
+        code session_id
+        = ": #{t('.cookies.sign_in')}"
+
+  / BR-064: the nightly reset. The rate-limit counters live in Redis, which the reset does not touch.
+  section class="grid gap-2" aria-labelledby="privacy-retention"
+    h2#privacy-retention class="text-lg font-semibold" = t(".retention.heading")
+    ul class="list-disc pl-5 grid gap-1"
+      - %w[nightly rate_limits].each do |item|
+        li = t(".retention.#{item}")
+
+  section class="grid gap-2" aria-labelledby="privacy-contact"
+    h2#privacy-contact class="text-lg font-semibold" = t(".contact.heading")
+    p
+      = t(".contact.body")
+      '
+      = link_to t(".contact.link"), "https://github.com/itssamuelnguyen-vn/previsit/issues", class: "underline"

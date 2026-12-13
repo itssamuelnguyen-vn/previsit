@@ -34,6 +34,14 @@ RSpec.describe "Layout", type: :request do
       expect(contact.at_css('span[lang="vi"]').text).to eq("1 Đường Mẫu, Phường Sài Gòn, TP. Hồ Chí Minh")
     end
 
+    it "links to the privacy page from the footer, in the page's language", :aggregate_failures do
+      get root_path(locale: :en)
+      expect(Nokogiri::HTML(response.body).at_css('footer a[href="/en/privacy"]').text).to eq("Privacy")
+
+      get new_session_path(locale: :vi)
+      expect(Nokogiri::HTML(response.body).at_css('footer a[href="/vi/privacy"]').text).to eq("Quyền riêng tư")
+    end
+
     it "uses the self-hosted Be Vietnam Pro font, not Google Fonts", :aggregate_failures do
       get root_path
 
