@@ -50,6 +50,17 @@ en:
       submit: Save
     update:
       saved: Your display name is saved.
+  seo:
+    image_alt: The PreVisit logo
+    home:
+      title: PreVisit · Book a visit, send your symptoms first
+      description: "A portfolio demo with fake data: book a 30-minute visit, answer a short symptom form, and the doctor reads a short AI summary first. The AI never gives a diagnosis."
+    sign_in:
+      title: Sign in · PreVisit
+      description: Sign in to book a visit or see your appointments. A portfolio demo with fake data.
+    sign_up:
+      title: Create a patient account · PreVisit
+      description: "Create a patient account to try booking a visit. A portfolio demo: all data is deleted every night."
   privacy:
     show:
       title: Privacy

@@ -83,6 +83,8 @@ Rails.application.configure do
   # Only APP_URL's host (PRD F-08): a request with another Host header is refused, so no link or redirect can be built
   # from a host an attacker chose. The health check reaches /up through the host's own address: not checked.
   config.hosts = [ APP_URL.host ]
+  # The same address in the pages' share tags (og:url, og:image; PRD F-08).
+  config.x.app_url = APP_URL
   config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 
   # Render's own onrender.com address and www lead to APP_URL with a 301, before the host check refuses them

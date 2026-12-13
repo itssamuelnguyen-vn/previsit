@@ -1,11 +1,12 @@
 doctype html
 html lang=I18n.locale
   head
-    title = [ content_for(:title), "PreVisit" ].compact_blank.join(" · ")
+    title = document_title
     meta name="viewport" content="width=device-width,initial-scale=1"
     meta name="apple-mobile-web-app-capable" content="yes"
     meta name="application-name" content="PreVisit"
     meta name="mobile-web-app-capable" content="yes"
+    = render "layouts/search_and_sharing"
     = csrf_meta_tags
     = csp_meta_tag
     / Signed in: Turbo keeps no snapshot of the page, so a page with health data cannot come back from Turbo's

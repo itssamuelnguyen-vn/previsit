@@ -79,5 +79,9 @@ module Previsit
     # The app has no image uploads, and image_processing was removed in PR #16.
     # Without this, Rails tries the default :vips processor and logs a warning at boot.
     config.active_storage.variant_processor = :disabled
+
+    # PRD F-08: the app's public address, for absolute URLs in pages (og:url, og:image), never request.base_url. The
+    # address bin/dev serves; production sets APP_URL's value (config/environments/production.rb), test its own.
+    config.x.app_url = URI("http://localhost:3000")
   end
 end
