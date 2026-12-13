@@ -456,5 +456,8 @@ en:
               password_too_long: Your password is too long. Please use a shorter one.
               only_spaces: Your password cannot be only spaces.
               too_common: This password is too common and easy to guess. Please choose another one.
+            display_name:
+              too_long: Your display name can have at most %{count} characters.
+              invisible_characters: Your display name cannot contain line breaks or invisible characters.
             password_confirmation:
               confirmation: Passwords don't match. Please enter both again.

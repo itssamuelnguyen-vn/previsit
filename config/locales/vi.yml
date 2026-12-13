@@ -456,5 +456,8 @@ vi:
               password_too_long: Mật khẩu quá dài. Bạn hãy chọn mật khẩu ngắn hơn.
               only_spaces: Mật khẩu không thể chỉ có khoảng trắng.
               too_common: Mật khẩu này quá phổ biến, rất dễ bị đoán. Bạn hãy chọn mật khẩu khác.
+            display_name:
+              too_long: Tên hiển thị chỉ được tối đa %{count} ký tự.
+              invisible_characters: Tên hiển thị không được có dấu xuống dòng hay ký tự vô hình.
             password_confirmation:
               confirmation: Mật khẩu nhập lại không khớp. Vui lòng nhập lại cả hai ô.

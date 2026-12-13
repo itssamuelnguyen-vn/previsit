@@ -114,6 +114,75 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe "BR-065: display name" do
+    def user_with(name) = build(:user, display_name: name)
+
+    it "is optional: nil is valid" do
+      expect(user_with(nil)).to be_valid
+    end
+
+    it "trims spaces, Unicode ones too, and turns a blank name into nil", :aggregate_failures do
+      expect(user_with("  Ngọc Anh \t").display_name).to eq("Ngọc Anh")
+      expect(user_with("\u00a0Lan\u3000").display_name).to eq("Lan") # no-break space, ideographic space
+      expect(user_with("   ").display_name).to be_nil
+      expect(user_with("").display_name).to be_nil
+    end
+
+    it "stores Vietnamese letters in NFC, the same whatever form the browser sent" do
+      nfd = "Nguye\u0302\u0303n" # "Nguyễn" as base letters plus combining marks (macOS, iOS)
+
+      expect(user_with(nfd).display_name).to eq("Nguyễn").and have_attributes(length: 6)
+    end
+
+    it "accepts 40 characters and refuses 41, counted after NFC", :aggregate_failures do
+      expect(user_with("ễ" * 40)).to be_valid
+      expect(user_with("e\u0302\u0303" * 40)).to be_valid # 120 code points sent, 40 characters stored
+
+      too_long = user_with("a" * 41)
+      expect(too_long).not_to be_valid
+      expect(too_long.errors.details[:display_name]).to eq([ { error: :too_long, count: 40 } ])
+    end
+
+    it "refuses control characters (Cc) and invisible format characters (Cf)", :aggregate_failures do
+      [ "Lan\nAnh", "Lan\u0000", "Lan\u200bAnh", "\u202eLan", "👨\u200d👩\u200d👧" ].each do |name|
+        user = user_with(name)
+        expect(user).not_to be_valid, "expected #{name.inspect} to be refused"
+        expect(user.errors.messages_for(:display_name))
+          .to eq([ "Your display name cannot contain line breaks or invisible characters." ])
+      end
+    end
+
+    it "accepts a single emoji and punctuation" do
+      expect(user_with("Lan 🌿 (demo)")).to be_valid
+    end
+
+    # SQL strings, so the value reaches PostgreSQL as written: normalizes runs even for update_column and for
+    # update_all with a hash, and would turn "" into nil first.
+    # One write per example: after the first error PostgreSQL refuses every command until the test's transaction ends.
+    context "when validations are skipped" do
+      let(:users) { described_class.where(id: create(:user).id) }
+
+      it "refuses an empty name in the database (users_display_name_check)" do
+        expect { users.update_all("display_name = ''") }
+          .to raise_error(ActiveRecord::CheckViolation, /users_display_name_check/)
+      end
+
+      it "refuses 41 characters in the database (users_display_name_check)" do
+        expect { users.update_all([ "display_name = ?", "a" * 41 ]) }
+          .to raise_error(ActiveRecord::CheckViolation, /users_display_name_check/)
+      end
+    end
+  end
+
+  describe "BR-065: shared demo accounts" do
+    it "are the demo patients listed in DemoAccounts, by exact email, nothing else", :aggregate_failures do
+      expect(build(:user, email_address: "patient1@example.com")).to be_demo_account
+      expect(build(:user, email_address: "patient2@example.com")).to be_demo_account
+      expect(build(:user, email_address: "patient3@example.com")).not_to be_demo_account
+      expect(build(:user, email_address: "an.nguyen@example.com")).not_to be_demo_account
+    end
+  end
+
   describe "associations" do
     context "when a doctor with a profile is destroyed" do
       let!(:profile) { create(:doctor_profile) }
