@@ -74,6 +74,7 @@ vi:
       invalid: Email hoặc mật khẩu không đúng. Vui lòng thử lại.
   registrations:
     new:
+      demo_reset_notice: "Đây là bản demo: mọi dữ liệu, kể cả tài khoản của bạn, bị xoá mỗi đêm vào khoảng 3 giờ sáng (giờ Việt Nam)."
       title: Đăng ký
       heading: Đăng ký tài khoản bệnh nhân
       errors_heading: Vui lòng kiểm tra lại thông tin bên dưới.

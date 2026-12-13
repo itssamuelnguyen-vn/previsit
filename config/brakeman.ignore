@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "3b881a687187284b2ee6bdaf37a81c2ef64a9e72c9f82bb37b13e8b7366fe94a",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/services/demo_reset.rb",
+      "line": 34,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "ActiveRecord::Base.connection.execute(\"TRUNCATE TABLE #{(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "DemoReset",
+        "method": "call"
+      },
+      "user_input": "(ActiveRecord::Base.connection.tables - [\"schema_migrations\", \"ar_internal_metadata\"]).map do\n ActiveRecord::Base.connection.quote_table_name(it)\n end.join(\", \")",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "BR-064 nightly reset (app/services/demo_reset.rb). The table names come from the database catalog (connection.tables), never from a request, and each one is quoted with quote_table_name. Rails builds the same statement in its own truncate_tables, which is :nodoc: and also disables every trigger."
+    }
+  ],
+  "brakeman_version": "8.1.1"
+}

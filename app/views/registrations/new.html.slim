@@ -3,6 +3,8 @@
 div class="page-column"
   h1.page-title = t(".heading")
   = render_flash_once
+  / BR-064: every account is deleted by the nightly demo reset; the visitor is told before signing up.
+  p#demo-reset-notice class="flash flash-info" role="note" = t(".demo_reset_notice")
 
   - if @user.errors.any?
     div class="flash flash-alert" role="alert" = t(".errors_heading")
