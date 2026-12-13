@@ -15,7 +15,25 @@ header class="bg-surface border-b border-line"
             aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
         = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary btn-sm",
             aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
-      - if Current.user
+      - if Current.user&.patient?
+        / M11: no full email in the header. A disclosure (<details>), not an ARIA menu: <summary> is already a button
+        / that says whether it is open. disclosure_controller.js only adds ways to close it; without JavaScript it
+        / still opens and closes. aria-label: the full email, and it contains the visible short name (WCAG 2.5.3).
+        details[class="account-menu relative" data-controller="disclosure"
+          data-action="keydown.esc@document->disclosure#closeOnEscape click@document->disclosure#closeOnClickOutside turbo:before-cache@document->disclosure#close"]
+          summary class="btn btn-secondary btn-sm list-none [&::-webkit-details-marker]:hidden" aria-label=t("layout.account_menu", email: Current.user.email_address)
+            span class="grid place-items-center size-7 shrink-0 rounded-full bg-soft text-soft-ink text-xs font-bold" aria-hidden="true"
+              = account_initial(patient_short_name(Current.user))
+            '
+            span class="truncate max-w-[10rem]" = patient_short_name(Current.user)
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+          / Right edge on the button's, under it, above the page; never wider than the window.
+          div class="card absolute right-0 top-full mt-2 z-40 w-72 max-w-[calc(100vw-2rem)] grid gap-4 shadow-lg"
+            p class="text-sm"
+              span class="block text-muted" = t("layout.signed_in_as")
+              span class="block font-semibold text-ink break-all" = Current.user.email_address
+            = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
+      - elsif Current.user
         span class="text-muted"
           span.sr-only = t("layout.signed_in_as")
           '
@@ -39,7 +57,19 @@ header class="bg-surface border-b border-line"
               aria: { current: ("page" if controller_name == "appointments" && action_name == "new") }
           = link_to t("layout.my_appointments"), appointments_path, class: "btn btn-secondary w-full",
               aria: { current: ("page" if controller_name == "appointments" && action_name == "index") }
-        - if Current.user
+        - if Current.user&.patient?
+          / M11: the same account block as the desktop menu (the phone menu is already behind a button).
+          div class="account-block flex items-center gap-3 border-t border-line pt-4"
+            span class="grid place-items-center size-10 shrink-0 rounded-full bg-soft text-soft-ink text-sm font-bold" aria-hidden="true"
+              = account_initial(patient_short_name(Current.user))
+            p class="min-w-0 text-sm"
+              span class="block font-semibold text-ink truncate" = patient_short_name(Current.user)
+              span class="block text-muted break-all"
+                span.sr-only = t("layout.signed_in_as")
+                '
+                = Current.user.email_address
+          = button_to t("layout.sign_out"), session_path, method: :delete, class: "btn btn-secondary w-full"
+        - elsif Current.user
           p class="text-sm text-muted break-all"
             span.sr-only = t("layout.signed_in_as")
             '

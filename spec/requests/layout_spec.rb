@@ -212,10 +212,66 @@ RSpec.describe "Layout", type: :request do
       expect(Nokogiri::HTML(response.body).css("header").text).to include("BS. Lan Pham (demo)")
     end
 
-    it "shows a patient's email" do
-      sign_in_as(create(:user, email_address: "an.nguyen@example.com", password: "fixture-pass-123"))
+    it "shows a doctor's name and Sign out as before, with no account menu", :aggregate_failures do
+      doctor = create(:user, :doctor, password: "fixture-pass-123")
+      create(:doctor_profile, user: doctor, display_name: "Lan Pham (demo)")
+      sign_in_as(doctor)
 
-      expect(Nokogiri::HTML(response.body).css("header").text).to include("an.nguyen@example.com")
+      expect(count("header details.account-menu")).to eq(0)
+      expect(count(%(header form[action="#{session_path}"]))).to eq(2) # desktop and phone menu
+    end
+  end
+
+  # M11: the header does not print a patient's full email. The behavior (Esc, a click outside) is in
+  # spec/system/account_menu_spec.rb.
+  describe "M11: the patient's account menu" do
+    # TEST FIXTURE ONLY — not a real secret
+    def sign_in_as(email, locale: :en)
+      create(:user, email_address: email, password: "fixture-pass-123")
+      post session_path, params: { email_address: email, password: "fixture-pass-123" }
+      get root_path(locale: locale)
+    end
+
+    def header = Nokogiri::HTML(response.body).at_css("header")
+    def summary = header.at_css("details.account-menu > summary")
+
+    it "shows the first letter and the part before \"@\" on the button, never the full email", :aggregate_failures do
+      sign_in_as("an.nguyen@example.com")
+
+      expect(summary.at_css("[aria-hidden='true']").text.strip).to eq("A")
+      expect(summary.text.squish).to eq("A an.nguyen")
+      expect(summary.text).not_to include("@")
+    end
+
+    it "gives the button an accessible name with the full email, in English and Vietnamese", :aggregate_failures do
+      sign_in_as("an.nguyen@example.com")
+      expect(summary["aria-label"]).to eq("Account menu: an.nguyen@example.com")
+
+      get root_path(locale: :vi)
+      expect(summary["aria-label"]).to eq("Menu tài khoản: an.nguyen@example.com")
+    end
+
+    it "puts the full email and Sign out inside the menu", :aggregate_failures do
+      sign_in_as("an.nguyen@example.com")
+      panel = header.at_css("details.account-menu > div")
+
+      expect(panel.text).to include("an.nguyen@example.com")
+      expect(panel.at_css(%(form[action="#{session_path}"] button)).text).to eq("Sign out")
+    end
+
+    it "shows the same account block in the phone menu: letter, short name, full email, Sign out", :aggregate_failures do
+      sign_in_as("an.nguyen@example.com", locale: :vi)
+      block = header.at_css("details.phone-menu .account-block")
+
+      expect(block.at_css("[aria-hidden='true']").text.strip).to eq("A")
+      expect(block.text).to include("an.nguyen", "an.nguyen@example.com", "Đang đăng nhập:")
+      expect(count(%(header details.phone-menu form[action="#{session_path(locale: :vi)}"]))).to eq(1)
+    end
+
+    it "takes the first letter or digit, as a capital, after any punctuation" do
+      sign_in_as("_minh.le@example.com")
+
+      expect(summary.at_css("[aria-hidden='true']").text.strip).to eq("M")
     end
   end
 
