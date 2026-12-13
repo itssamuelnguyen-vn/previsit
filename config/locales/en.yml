@@ -65,6 +65,8 @@ en:
         heading: Questions
         body: Ask on the project's GitHub page.
         link: Open an issue on GitHub
+  password_field:
+    show: Show password
   rate_limit:
     try_again_later: Too many tries. Please wait a few minutes and try again.
   home:

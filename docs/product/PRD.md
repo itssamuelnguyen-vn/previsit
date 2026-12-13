@@ -75,6 +75,10 @@ The exact rules for each feature are in [`business-rules.md`](../business-rules.
 
 **US-02** As a user, I want to log in and log out, so that my data is safe.
 
+- Every password field (sign in, sign up, new password) has a button to show or hide what I typed, so I can check it
+  before I send it. Its label stays "Show password" / "Hiện mật khẩu"; screen readers hear whether it is pressed.
+  Without JavaScript the button is not shown. (v1.0 M10, owner, 2026-12-13)
+
 ### F-02 Doctor availability
 
 **US-03** As a doctor, I want to create time slots, so that patients can book them.
