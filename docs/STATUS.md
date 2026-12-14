@@ -1,6 +1,6 @@
 # PreVisit — Status
 
-**Last updated:** 2026-12-13
+**Last updated:** 2026-12-14
 
 ## Done
 
@@ -274,10 +274,12 @@
   alike. In-app browsers report the iOS version (iOS) or the WebView's Chrome version (Android). The app needs no
   feature the block protected (plain HTML forms); an old browser gets a plainer page instead (Tailwind 4 targets
   Safari 16.4+, Chrome 111+). `spec/requests/browsers_spec.rb`: 17 User-Agents, 7 of them refused before.
+- **v1.0 released on 2026-12-13 as `v1.0.0`** (target 2026-12-15: 2 days early). Release PR #79 (merge commit
+  `57ba7f6` on `main`), annotated tag `v1.0.0` (tag object `f23d0f0`), GitHub release "v1.0.0: Live on
+  previsit.io.vn with a one-click demo", published 2026-12-13 04:04 UTC. Render and the nightly reset deploy from
+  `main` (PR #78).
 
-## In progress
-
-- **v1.0: release on 2026-12-15** (owner, 2026-12-13: M12, the patient's Account page, added to v1.0, so the release
+  How v1.0 went (target 2026-12-15; owner, 2026-12-13: M12, the patient's Account page, added to v1.0, so the release
   moves from 2026-12-14 to 2026-12-15; earlier that day it was moved from 2026-12-20, to send CVs). Every Nice item moved to the PRD "Later" list; a show/hide password button added as Must
   (M10). Triage, host and day plan **approved by the owner on 2026-12-11**, with the owner's
   changes: free hosting, Resend by HTTP API, a nightly reset of everything by a GitHub Actions schedule, F-08
@@ -323,20 +325,23 @@
   | 13–14 Dec | M11 header, M12 Account page, M8 F-08 trimmed (in that order) | Reviews each PR; the advisor looks at each UI change on localhost:3000 before merge |
   | **15 Dec** | M7 README with screenshots (the new header and Account page) and ADR-0006, STATUS; the advisor checks production in EN and VI; release `v1.0.0` | Approves the notes |
 
+## In progress
+
+None: v1.0 is released.
+
 ## Next 3 tasks
 
-1. Production after the M7 merge: the new seeds reach the demo at the next nightly reset (the boot seeds only add
-   missing rows).
-2. The advisor checks production in EN and VI, the Render log for the rate-limit check (2026-12-13 02:57 UTC: no
-   `ProductionCache`, no `ForwardedForWarning`), the link preview (`docs/release.md`, "Before sharing a link"), and
-   that the nightly reset ran (Actions, 03:17).
-3. Release `v1.0.0` (by 2026-12-15) in the order of `docs/release.md`, "Switching to `main` at `v1.0.0`": Auto
-   Sync off on the Blueprint (the owner, in the dashboard); then merge the open PR `chore/deploy-from-main`
-   (`branch: main` in `render.yaml`, `ref: main` in `demo-reset.yml`; CI already runs on pushes to `main`); the
-   release PR; then the Blueprint **and** the `previsit` service to `main` in the Render
-   dashboard, Manual sync, Auto Sync on. The default branch is `develop` (checked 2026-12-13), so the 03:17 reset
-   runs `develop`'s workflow file: it keeps running tonight, and `ref: main` must be committed on `develop`.
-   Release notes draft: `notes/release-v1.0.0-draft.md` (local).
+1. Check Actions after 03:17 Vietnam time on 2026-12-15 for a run with the event `schedule` (see "Known issues").
+   Change nothing until the owner decides.
+2. Before sharing a link: wake the app, then refresh the preview with LinkedIn Post Inspector (`docs/release.md`,
+   "Before sharing a link").
+
+## Known issues
+
+- The scheduled run due 2026-12-13 20:17 UTC (03:17 Vietnam time on 2026-12-14) did not fire; watching.
+  `demo-reset.yml` on `develop` has the right cron (`17 20 * * *`, 03:17 Vietnam time), but Actions shows only the
+  3 runs started by hand (`workflow_dispatch`, 2026-12-13 00:45, 03:42 and 03:57 UTC) and no `schedule` run.
+  Nothing changed yet.
 
 ## Milestones
 
@@ -345,7 +350,7 @@
 | Setup | Docs, repo, CI, Docker Compose | 2026-11-29 (done 2026-11-17) |
 | v0.1 | Accounts, roles, slots, booking with no double booking | 2026-12-06 (released 2026-12-10, `v0.1.0`) |
 | v0.2 | Intake form, AI pre-visit summary with Sidekiq, the doctor's appointment page | 2026-12-13 (released 2026-12-11, `v0.2.0`) |
-| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-15 (was 2026-12-20, then 2026-12-14) |
+| v1.0 | Deployed, README, demo accounts, search engines and sharing (PRD F-08) | 2026-12-15 (released 2026-12-13, `v1.0.0`; was 2026-12-20, then 2026-12-14) |
 
 ## Notes
 
