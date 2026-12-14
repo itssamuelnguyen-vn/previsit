@@ -331,18 +331,17 @@ None: v1.0 is released.
 
 ## Next 3 tasks
 
-1. Watch the nightly demo reset (see "Known issues"): check Actions after 03:17 Vietnam time for a run with the
-   event `schedule`. Change nothing until the owner decides.
-2. Production after the M7 merge: the new seeds reach the demo at the next nightly reset (the boot seeds only add
-   missing rows). This waits on task 1.
-3. The advisor checks production in EN and VI, the Render log for the rate-limit check (2026-12-13 02:57 UTC: no
-   `ProductionCache`, no `ForwardedForWarning`), and the link preview (`docs/release.md`, "Before sharing a link").
+1. Check Actions after 03:17 Vietnam time on 2026-12-15 for a run with the event `schedule` (see "Known issues").
+   Change nothing until the owner decides.
+2. Before sharing a link: wake the app, then refresh the preview with LinkedIn Post Inspector (`docs/release.md`,
+   "Before sharing a link").
 
 ## Known issues
 
-- Scheduled run on 2026-12-13 did not fire; watching. `demo-reset.yml` on `develop` has the right cron
-  (`17 20 * * *`, 03:17 Vietnam time), but Actions shows only the 3 runs started by hand (`workflow_dispatch`,
-  2026-12-13 00:45, 03:42 and 03:57 UTC) and no `schedule` run. Nothing changed yet.
+- The scheduled run due 2026-12-13 20:17 UTC (03:17 Vietnam time on 2026-12-14) did not fire; watching.
+  `demo-reset.yml` on `develop` has the right cron (`17 20 * * *`, 03:17 Vietnam time), but Actions shows only the
+  3 runs started by hand (`workflow_dispatch`, 2026-12-13 00:45, 03:42 and 03:57 UTC) and no `schedule` run.
+  Nothing changed yet.
 
 ## Milestones
 
