@@ -72,7 +72,7 @@ end
 gem "sidekiq", "~> 8.1"
 
 # The production Rails.cache (rate limits) on the same Redis as Sidekiq, which uses only redis-client (ADR-0008)
-gem "redis", "~> 5.4"
+gem "redis", "~> 6.1"
 
 gem "pundit", "~> 2.5"
 
