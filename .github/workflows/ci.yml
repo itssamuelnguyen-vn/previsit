@@ -115,7 +115,7 @@ jobs:
       # System specs (spec/system) run a real headless Chrome, already on the runner. A failed one leaves a
       # screenshot of the page in tmp/capybara (Capybara.save_path, where Rails' system tests write it).
       - name: Keep screenshots from failed system specs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: screenshots
