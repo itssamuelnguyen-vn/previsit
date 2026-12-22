@@ -79,4 +79,4 @@ gem "pundit", "~> 2.5"
 gem "ruby_llm", "~> 2.2"
 
 # Email in production through Resend's HTTP API: Render Free blocks the SMTP ports (ADR-0009)
-gem "resend", "~> 1.23"
+gem "resend", "~> 1.24"
